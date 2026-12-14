@@ -1,0 +1,3 @@
+import FormalResearch
+
+#print axioms FormalResearch.Discrete.positive_left_of_shortest_split

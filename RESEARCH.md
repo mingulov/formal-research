@@ -11,7 +11,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Linear offset maximum-segment index | [#15](https://github.com/mingulov/impwaf/pull/15) | Local split lemma candidate, checks pending |
 | Streaming MPHF construction | [#16](https://github.com/mingulov/impwaf/pull/16) | Not started |
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
-| Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Full witness compiled; fresh replay pending |
+| Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Theorem checked: exact qubit-to-qutrit witness |
 | Binary information combining | #18, ERASURE.md | Not started |
 | Qubit capacity horizon | #18, QUANTUM_HORIZON.md | Not started |
 | Fisher information and secret key | #18, FISHER_KEY.md | Not started |
@@ -89,8 +89,7 @@ uses ten separate nine-row certificates and recombines them with
 `band_all` and `lift_checked`. This partitions the universal quantifier;
 it omits no entry and introduces no assumption. For a memory-constrained
 machine run the commands consecutively with `LEAN_NUM_THREADS=1`.
-
-Pinned Lean 4.33.0: 2,727 jobs succeeded. All 105 named quantum declarations were audited. The main theorem uses only propext, Classical.choice and Quot.sound. This checkpoint does **not** claim a fresh replay yet. A serial `leanchecker --fresh` is running.
+Lean 4.33.0 / pinned Mathlib. 2727 build jobs succeeded. 105 named quantum declarations were audited. The main theorem uses only propext, Classical.choice and Quot.sound. Fresh kernel replay and the import checker exited 0.
 
 ```sh
 lake exe cache get Mathlib.Analysis.Matrix.Order Mathlib.LinearAlgebra.Matrix.Gershgorin Mathlib.Analysis.Complex.Basic Mathlib.LinearAlgebra.Matrix.PosDef Mathlib.LinearAlgebra.Matrix.Trace Mathlib.Data.Fin.VecNotation Mathlib.Logic.Equiv.Fin.Basic Mathlib.Tactic.Ring Mathlib.Tactic.Abel Mathlib.Tactic.Linarith

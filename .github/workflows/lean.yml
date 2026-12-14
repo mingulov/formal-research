@@ -1,0 +1,37 @@
+name: Lean proof checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lean-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          build: true
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: true
+          leanchecker: true
+          leanchecker-args: "--fresh FormalResearch"
+          axiom-audit: true
+          axiom-audit-root: FormalResearch
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
+      - name: Print named theorem dependencies
+        run: lake env lean FormalResearch/Audit.lean
+      - name: Ensure proof modules are imported
+        run: python3 scripts/check_imports.py

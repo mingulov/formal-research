@@ -6,3 +6,4 @@ import FormalResearch.Optimization.ChargingLift
 import FormalResearch.Optimization.ChargingModel
 import FormalResearch.Optimization.ChargingMesh
 import FormalResearch.Optimization.ChargingLower
+import FormalResearch.Optimization.ChargingOrdered

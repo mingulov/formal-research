@@ -5,7 +5,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Candidate | Source | Status |
 |---|---|---|
 | Chronological prefix sharing, pointwise predecessor dominance | [#12](https://github.com/mingulov/impwaf/pull/12) | Not started |
-| Robust charging minimax / nonmonotone labels | [#12](https://github.com/mingulov/impwaf/pull/12) | Theorem checked: both contracts; unrestricted messages |
+| Robust charging minimax / nonmonotone labels | [#12](https://github.com/mingulov/impwaf/pull/12) | Theorem checked: both contracts; exact ordered separation at β=1 and α≥1/2 |
 | Moving-arc discrepancy | [#13](https://github.com/mingulov/impwaf/pull/13) | Not started |
 | Metric tours on finite abelian groups | [#14](https://github.com/mingulov/impwaf/pull/14) | Not started |
 | Linear offset maximum-segment index | [#15](https://github.com/mingulov/impwaf/pull/15) | Local split lemma candidate, checks pending |
@@ -70,6 +70,13 @@ or CI. The starter proof's umbrella import is narrowed, not its statement.
   `middle_lift` uses start max(0,s−w), not a purported oracle schedule.
   `Flow.lead_ready` checks the floor before reserve and `Grid.lifted_bill`
   telescopes the actual extra cost before truncation.
+* `sorted_minimax` at β=1, α≥1/2, K≥2: contiguous fibers cost exactly
+  F/(K−1+1/δ). The upper fixes the code before prices. The lower allows
+  any renaming and price-aware thresholds. `Strips.obstruction` uses one
+  two-free-strip tariff for every z below that value, choosing ε>0 only
+  after z. No endpoint at d=0 or false attainment claim is used.
+  `ordered_strict` and `two_symbol_values` verify the strict price and
+  K=2, α=3/4 specialization (F/5 versus F/6).
 
 ### Checks and remaining work
 
@@ -79,8 +86,8 @@ used. No claim for disconnected support, the later general sorted formula
 with arbitrary β and α, economic replay, or any device or product.
 This proof does not implement a numerical optimizer or claim novelty.
 
-Lean 4.33.0 / pinned Mathlib. Local 1399 jobs succeeded;
-named axiom reports for 110 charging theorems contain no dependencies
+Lean 4.33.0 / pinned Mathlib. Local 1400 jobs succeeded;
+named axiom reports for 127 charging theorems contain no dependencies
 outside propext, Classical.choice, Quot.sound. Fresh kernel replay and
 the import checker exited 0. To recover at this draft head:
 

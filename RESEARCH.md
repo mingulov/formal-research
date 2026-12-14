@@ -8,7 +8,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Robust charging minimax / nonmonotone labels | [#12](https://github.com/mingulov/impwaf/pull/12) | Not started |
 | Moving-arc discrepancy | [#13](https://github.com/mingulov/impwaf/pull/13) | Not started |
 | Metric tours on finite abelian groups | [#14](https://github.com/mingulov/impwaf/pull/14) | Not started |
-| Linear offset maximum-segment index | [#15](https://github.com/mingulov/impwaf/pull/15) | Cut certificate theorem checked; algorithm pending |
+| Linear offset maximum-segment index | [#15](https://github.com/mingulov/impwaf/pull/15) | Cut, Cartesian construction and density passes checked; envelope pending |
 | Streaming MPHF construction | [#16](https://github.com/mingulov/impwaf/pull/16) | Not started |
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
@@ -39,3 +39,16 @@ lake env lean FormalResearch/Audit.lean
 lake env leanchecker --fresh FormalResearch
 python3 scripts/check_imports.py
 ```
+
+### Cartesian candidates and weight scans
+
+Same source, “Two linear scans give the cut values” and “One Cartesian tree gives the candidates”. All names below are in `FormalResearch.Discrete.Offset`.
+
+- `Cartesian.component_mem` covers arbitrary tied weights and any valid recursively minimum-split tree. Crucially, a subtree lies within the global input, so cuts at its internal boundaries really are input cuts. `Cartesian.size`, `Cartesian.nodup` and `Cartesian.bounds` establish exactly 2n−1 distinct legal node intervals.
+- `all_offsets_candidates` proves that one explicit monotone stack works at **all** real offsets; it keeps the earlier cut on equality. Frames retain already-completed left subtrees. Popping uses both the old ancestor bound and the new cut bound: the latter alone does not justify a heap for the popped subtree. `scan_correct` counts exactly 2(n−1) pushes, pops and final frame closures. `Tree.visit_eq` justifies the accumulator traversal rather than repeated concatenation.
+- Negative check: independently compared recursive and stack construction, including both tie directions, for all 1–8 vertex paths with weights in `{-1,0,1}` and four thresholds (26,240 cases). No candidate or component mismatch.
+- Validation checkpoint: `lake build` passed (850 jobs); the named audit printed 18 declarations, all restricted to the three permitted axioms. Fresh kernel replay and import check both passed. Resume with the density scans and ordered envelope.
+- `density_correct` proves that every incoming hull edge has the globally maximum mean at its endpoint. `pop_safe` and `stop_safe` justify removing a non-increasing slope, including equality, and terminating on a strictly increasing one. `reversed_left` handles reversal by negating reflected prefix values, without rebuilding sums. `cutArray_correct` proves all n−1 indexed thresholds, not merely a sufficient approximation.
+- `linear_candidates` composes those passes with Cartesian construction: all 2n−1 legal distinct candidates for all real offsets, with at most 6(n−1) stack steps counting all pushes, pops and final Cartesian closures. Reversing, zipping and packing the weight array are separate linear traversals. The source's exact-real arithmetic and indexed prefix/weight reads are the cost model, not machine floating point or bit complexity.
+- Independent end-to-end negative search: 1,092 ternary inputs of lengths 1–6, every pairwise intersection plus offsets −10, 0, 10 and all neighboring midpoints, 32,244 comparisons against direct enumeration with the earliest-start tie-break. No counterexample. This test extends beyond the part proved at this checkpoint.
+- Validation checkpoint: `lake build` passed (851 jobs); all 33 named declarations use only allowed axioms. Fresh kernel replay and import check both passed. The commands above remain valid. Resume with length buckets, an ordered upper envelope and logarithmic queries.

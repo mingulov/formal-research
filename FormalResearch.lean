@@ -22,3 +22,16 @@ import FormalResearch.Quantum.BinaryXor
 import FormalResearch.Quantum.BlockEntropy
 import FormalResearch.Quantum.ScalarRemainder
 import FormalResearch.Quantum.QuantitativeErasure
+import FormalResearch.Quantum.IntrinsicGap
+import FormalResearch.Quantum.PencilKernels
+import FormalResearch.Quantum.TernaryObservable
+import FormalResearch.Quantum.OrthogonalEntropy
+import FormalResearch.Quantum.ErasureSectors
+import FormalResearch.Quantum.ErasureSufficiency
+import FormalResearch.Quantum.SupportCompletion
+import FormalResearch.Quantum.ErasureEquality
+import FormalResearch.Quantum.ProbeParameters
+import FormalResearch.Quantum.ProbeCurvature
+import FormalResearch.Quantum.ProbeBounds
+import FormalResearch.Quantum.ProbeCalibration
+import FormalResearch.Quantum.EntropyProbes

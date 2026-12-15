@@ -12,7 +12,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Streaming MPHF construction | [#16](https://github.com/mingulov/impwaf/pull/16) | Not started |
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
-| Binary information combining | #18, ERASURE.md | Theorem checked: full finite-dimensional XOR upper bound; quantitative slack on support |
+| Binary information combining | #18, ERASURE.md | Theorem checked: upper bound, equality iff, two-noise slack certificate |
 | Qubit capacity horizon | #18, QUANTUM_HORIZON.md | Not started |
 | Fisher information and secret key | #18, FISHER_KEY.md | Not started |
 | Secret key at rank ≤4 | #18, RANK_FOUR.md | Not started |
@@ -89,7 +89,7 @@ python3 scripts/check_imports.py
 Based on [draft #6](https://github.com/mingulov/formal-research/pull/6)
 at `6745972bf46fc2cd9010d7a466e761bf5925d710`. The pointwise proof is
 unchanged. No lost or uncommitted continuation is used. Source: the
-pinned ERASURE.md above, §§1–3, and [Hirche–Reeb VII.2, (73)](https://arxiv.org/pdf/1706.09752#page=15).
+pinned ERASURE.md above, §§1–4, and [Hirche–Reeb VII.2, (73)](https://arxiv.org/pdf/1706.09752#page=15).
 This is the **upper bound**, not the lower conjecture VII.1. All names
 below are in `FormalResearch.Quantum.Erasure`.
 
@@ -145,6 +145,60 @@ maximal parity entropy; one must not drop independence.
   of nonzero interior values on a 0.002 mesh) found no counterexample;
   it is not a premise.
 
+**Equality (source §4).** `binary_xor_equality` in
+`ErasureEquality.lean` proves that equality holds iff at least one of
+the two inputs is an `ErasureExperiment`. Concretely, this means
+P = A+C, Q = B+C, with PSD A, B, C on mutually orthogonal supports
+(A B = A C = B C = 0), or the analogous condition on R,S. This
+is the revealed-zero/revealed-one/fair decomposition, not an
+assumption that a prior is unbiased or that all inputs commute.
+
+* `PointLaw.gap` and `UniformAvg.gap_integral` recover the moment
+  difference as a continuous integral from centered differences of
+  resolvents. Its vanishing forces zero pointwise, including at the
+  endpoints. For A = C(M), B = C(D), d = vec D, z = A⁻¹d and
+  y = A⁻¹Bz, the two nonnegative energies of z+y at A−B and z−y at
+  A+B sum to twice this pointwise gap. `zero_energy_split`,
+  `limit_kernel` and `UniformAvg.gap_kernels` take the limit at u = 0
+  of explicit continuous vectors from both opposite kernels.
+* `ternary_of_kernels` produces a Hermitian observable T with T³ = T,
+  M T = D. `QuantumErasure.split` uses its projections
+  (T² ± T)/2, I−T² to give the orthogonal sectors. Conversely
+  `equality_of_erasure` computes the joint deficit by orthogonal
+  additivity and the unnormalized tensor entropy formula.
+* `kernel_fill`, `deficit_fill`, `pair_fill`, `rigidity` handle
+  singular marginals by adding perfectly erased mass on the kernel.
+  This preserves equality **exactly**; continuity of the inequality by
+  itself would not suffice to classify its equality cases.
+
+**Further result, not a premise of the notebook proof.** The entropy
+penalty can be certified without access to the spectral laws. Pick
+0 < t < u with 2u² ≤ 1 and write F(x) = log 2 − H after flipping
+the input bit with probability (1−x)/2. For h as in (2), put
+
+    a = [h(u)t² − h(t)u²]/2,
+    b = [h(t)u h′(u) − h(u)t h′(t)]/2,
+    W = [h(u)F(t) − h(t)F(u)] / b.
+
+* `ProbePair.lower_optimal` and `ProbePair.upper_optimal` show that
+  a,b are the best scalar lower/upper constants bounding
+  h(u)h(tx) − h(t)h(ux) by multiples of x²(1−x²). The shifted
+  curvature has strictly decreasing secant slopes as a function of
+  x². Both constants are strictly positive.
+* `FullLift.bracket` proves (a/b) Δ ≤ W ≤ Δ, with Δ the normalized
+  moment gap rescaled to the original mass after exact support filling.
+  `ProbePair.erasure_test` proves W ≥ 0 and W = 0 iff the original
+  input is an erasure. `binary_xor_quantitative` subtracts
+  (log 2 − 1/2) W₁ W₂ / (2 log 2) from the original upper bound.
+  These two operational statements use literal noisy CQ states and
+  no spectral data. Probe pairs may be chosen separately.
+* Taking (t,u) = (1/8,1/4) on both inputs retains at least
+  (a/b)² ≈ 0.93786 of the **moment correction** (not the whole true
+  entropy gap). `scripts/check_probe_constants.py` encloses this
+  example by rational arithmetic on the two positive series for h,h′;
+  the decimal illustration is independent of the symbolic Lean proof.
+  These are exact-entropy results, not guarantees under sampling noise.
+
 **Checks and recovery.** Lean 4.33.0, Mathlib
 `db584cd6d46c92f209a44c0f1c829460d327499d`. Reproduce from the
 repository root (the cache line limits downloads; unrestricted
@@ -156,16 +210,18 @@ lake build
 lake env lean FormalResearch/Audit.lean
 lake env leanchecker --fresh FormalResearch
 python3 scripts/check_imports.py
+python3 scripts/check_probe_constants.py  # numerical illustration only
 ```
 
-Local checks: build completed (2,939 jobs); all 205 named checks,
+Local checks: build completed (2,952 jobs); 317 named checks,
 including the prior results, used only propext, Classical.choice and
 Quot.sound. The direct-import check and prohibited-token scan passed.
-Fresh kernel replay exited 0.
+Fresh kernel replay exited 0. Both rational enclosures passed.
 
-Remaining at this checkpoint: the **quantum equality classification**
-in §4, not the upper inequality. Recover from the gap implication above:
-express the moment gap by positive pencil energies and pass to u = 0
-using continuous inverses. The analytic proof does not establish priority
-or resolve the lower conjecture. Earlier private development snapshots
-had elaboration failures and are superseded by this checkpoint.
+The earlier [upper-bound checkpoint](https://github.com/mingulov/formal-research/commit/e1156222c53cb6a373331e5861fbe25a3a2b0ecb)
+had 205 named checks, a successful local fresh replay, and
+[CI validation of 492 declarations](https://github.com/mingulov/formal-research/actions/runs/49435761545). Earlier
+private development snapshots with elaboration failures are superseded.
+The finite-dimensional bound, equality and two-noise results require
+no omitted lemmas. No assertion about priority, the lower conjecture,
+or infinite-dimensional systems follows.

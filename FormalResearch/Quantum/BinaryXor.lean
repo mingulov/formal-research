@@ -25,26 +25,30 @@ def xorZero (P Q : Sq ι) (R S : Sq κ) := P ⊗ₖ R + Q ⊗ₖ S
 
 def xorOne (P Q : Sq ι) (R S : Sq κ) := P ⊗ₖ S + Q ⊗ₖ R
 
-theorem trace_double (hp : P.PosSemidef) :
-    entropyTrace ((2:ℝ) • P) = 2*entropyTrace P + (2*log 2)*P.trace.re := by
+theorem trace_scale (hp : P.PosSemidef) {c : ℝ} (hc : 0 < c) :
+    entropyTrace (c • P) = c*entropyTrace P + (c*log c)*P.trace.re := by
   let f (z : ℝ) := z*log z
   have cf : Continuous f := Real.continuous_mul_log
-  have e : (fun x => f (2*x)) = fun x => 2 * f x + (2*log 2)*x := by
+  have e : (fun x => f (c*x)) = fun x => c * f x + (c*log c)*x := by
     funext x
     unfold f
     by_cases h : x = 0
     · simp [h]
-    rw [Real.log_mul (by norm_num) h]
+    rw [Real.log_mul hc.ne' h]
     ring
-  have v := cfc_comp_const_mul (2:ℝ) f P cf.continuousOn hp.isHermitian.isSelfAdjoint
-  rw [e,cfc_add P (fun x => 2*f x) (fun x => (2*log 2)*x)
+  have v := cfc_comp_const_mul c f P cf.continuousOn hp.isHermitian.isSelfAdjoint
+  rw [e,cfc_add P (fun x => c*f x) (fun x => (c*log c)*x)
     (continuous_const.mul cf).continuousOn (continuous_const.mul continuous_id').continuousOn,
-    cfc_const_mul 2 f P cf.continuousOn,
+    cfc_const_mul c f P cf.continuousOn,
     cfc_const_mul_id _ _ hp.isHermitian.isSelfAdjoint] at v
-  change (cfc f ((2:ℝ) • P)).trace.re = _
+  change (cfc f (c • P)).trace.re = _
   rw [← v,trace_add,trace_smul,trace_smul,Complex.add_re,Complex.smul_re,Complex.smul_re,
     smul_eq_mul,smul_eq_mul]
   rfl
+
+theorem trace_double (hp : P.PosSemidef) :
+    entropyTrace ((2:ℝ) • P) = 2*entropyTrace P + (2*log 2)*P.trace.re :=
+  trace_scale hp (by norm_num)
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem branches (hp : P.PosSemidef) (hq : Q.PosSemidef) :

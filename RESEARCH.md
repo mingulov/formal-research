@@ -3084,3 +3084,123 @@ named checks, only propext, Classical.choice and Quot.sound),
 `lake env leanchecker --fresh FormalResearch`,
 `python3 scripts/check_imports.py`, the proof-token scan and
 `python3 -B scripts/check_jumps.py --lp` all passed.
+
+## Pointwise path budgets XXVI: the entire fixed-gap crossover
+
+Continuation of 064a10fa18661ace402a203bda77d08c7b220150. This is a new
+comparison problem suggested by XXV, not part of Lee's question.
+The proof is for the same simultaneous-cap optimum over **all**
+supported laws. Write C_j for its price, H_j=1/C_j, L_j for the
+sharp universal price and c_j=1/L_j=1−u_j+u_j^j.
+
+### Result
+
+For any **fixed** positive integer h, k=d+h, and every sequence of
+uniform square sizes n≥2 as d tends to infinity,
+
+    [max_R C_k(R)/C_d(R)] · [c_k + n^(−h/d)] → 1.
+
+The maximum is over actual Boolean relations with 0<P<1. The error
+is relative, even for one extra leaf. There is no convergence
+hypothesis on n or on its logarithm. The upper bound is uniform
+over all finite product priors, and n there may even be replaced by
+any B≥M, where M=∑ min(1,α_i/P)≤min(n,1/P) as in XXV. For every
+fixed 0≤x<1, simultaneously for all sufficiently large d and all n≥2,
+some uniform table has cap 1 at **each** degree 1 through d but no cap
+x/(c_k+n^(−h/d)) at degree k. See
+[`ramp_upper`](FormalResearch/Discrete/FanRampUpper.lean),
+[`ramp_caps`](FormalResearch/Discrete/FanRampLower.lean) and
+[`ramp_profile`, `ramp_relative`](FormalResearch/Discrete/FanRampProfile.lean).
+
+Writing w=h log n/d−log L_k, the maximum divided by L_k tends to
+1/(1+exp(−s)) **iff** w→s finite. This fraction tends to one **iff**
+w→+∞. The maximum divided by n^(h/d) tends to one **iff** w→−∞.
+These are `ramp_logistic_iff`, `ramp_saturated_iff` and
+`ramp_exponential_iff` in
+[FanRampEnds](FormalResearch/Discrete/FanRampEnds.lean).
+In particular, at n^(h/d)∼L_k the answer is half of L_k,
+not the minimum of the two separate estimates. This is not a finite
+identity; for fixed n and large d the displayed approximation may
+be below one while monotonicity requires the true maximum to be
+at least one. XXIV gives finer *excess* estimates in a different
+regime. No uniformity in a growing h is claimed here.
+
+### Two upper bounds that can be added
+
+Let A=min(1, α{b_i≥P}/P). By the premium-row argument from XI–XIII,
+
+    H_k ≥ A + (1−A)^k.
+
+A second bound comes from taking an optimal assignment law one
+degree lower, retaining row i with probability min(1,b_i/P), and
+drawing the last leaf on its allowed set as in XXIV. Discard its
+high-row contribution and replenish it by independent conditionals,
+with total scaled mass A. Every mixed pin sees disjoint rows.
+A pin without the center can see both parts, so pay by multiplying
+the low contribution by 1−A. This is
+[`restore_prepaid`](FormalResearch/Discrete/FanRampRepair.lean).
+Truncating at ratio t∈[0,1] discards at most M t^j at stage j by
+XXV. Iterate the resulting affine inequality; this gives
+
+    H_d [A+(1−A)^(h+1) t^h] ≤ H_k + h M t^d.
+
+See [FanRampStep](FormalResearch/Discrete/FanRampStep.lean)
+`refill_normal`. Merely taking the larger of these bounds loses
+a constant. Instead take weight θ∈(0,1] on the first and 1−θ on
+the second. The first, multiplied by H_d≤1, still has the same
+premium term as the second. The tangent at
+exp((log θ)/k)·(1−A) gives
+A+θ(1−A)^k ≥ c_k+(log θ)/k. Bernoulli and A≤H_k now give
+
+    (C_k/C_d) [c_k + (log θ)/k + (1−θ)t^h]
+      ≤ 1 + (h+1)t^h + h B t^d L_k.
+
+See [FanRampClip](FormalResearch/Discrete/FanRampClip.lean)
+`ramp_floor`, `tilted_joint` and
+[FanRampContrast](FormalResearch/Discrete/FanRampContrast.lean)
+`tilted_contrast`. Take t=(Bk)^(−1/d). For X=C_k/C_d,
+XXV gives X B^(−h/d) ≤ exp(h log L_k/k). If X≤(h+1)/θ,
+X c_k is negligible. Otherwise absorb (h+1)t^h into θ X B^(−h/d).
+Since L_k/k→0, the resulting uniform ceiling tends to 1+2θ.
+Take θ arbitrarily small *after* fixing it.
+See `ramp_ceiling` and `ramp_ceiling_limit`.
+
+### A single explicit family
+
+Take the blocks of XXV with C=k, S=floor(k u_k),
+T=1+floor(k (k³/n)^(1/d)), q=T/k and N=ceil(q^(−d)).
+If T>S, then n^(−h/d) is already close to one; use a table
+accepting exactly one common column on all rows, with H_d=1.
+Otherwise, n q^d≥k³ absorbs all integer room requirements and
+the true density correction costs at most 3/k. The trial expression
+in XXV is at most
+
+    c_k + (h+2)/k + n^(−h/d) k^(3h/d).
+
+Rounding the main block down can only decrease its power term;
+rounding the tag up costs at most h/k on its h-th power. The
+extra tag costs at most u_k^k≤1/k. Thus the loss relative to
+the displayed target tends to zero **uniformly** in n.
+See [FanRampGrid](FormalResearch/Discrete/FanRampGrid.lean)
+`ramp_test`, [FanRampRoom](FormalResearch/Discrete/FanRampRoom.lean)
+`ramp_room`, [FanRampTest](FormalResearch/Discrete/FanRampTest.lean)
+`ramp_trial` and [FanRampLower](FormalResearch/Discrete/FanRampLower.lean)
+`ramp_free`.
+
+### Independent checks and recovery
+
+Run `python3 -B scripts/check_ramp.py --lp` with SciPy.
+It uses exact integer root tests, then checks 95 block pairs
+(91 strict increases) and 97 fallbacks. Separately, 176 scaled
+logarithmic diagnostics include the crossover and both tails.
+423 uncompressed LPs with 88,158 pins on independent weighted
+tables give 423 comparisons and 8,883 refill inequalities.
+These checks are controls, not hypotheses of the Lean proof.
+
+The 17 proof modules from FanRampFloor through FanRampEnds were
+checked with the same pinned versions. `lake build` (3,030 cached
+and built jobs), `lake env lean FormalResearch/Audit.lean`
+(1,883 named checks under the three-axiom allowlist),
+`lake env leanchecker --fresh FormalResearch`,
+`python3 scripts/check_imports.py`, proof-token scan and the above
+independent controls passed.

@@ -57,3 +57,13 @@ import FormalResearch.Quantum.SixthOrder
 import FormalResearch.Quantum.SixthCovariance
 import FormalResearch.Quantum.SixthProduct
 import FormalResearch.Quantum.SixthBEC
+import FormalResearch.Quantum.SeventhWords
+import FormalResearch.Quantum.SeventhTensor
+import FormalResearch.Quantum.SeventhGram
+import FormalResearch.Quantum.SeventhPhase
+import FormalResearch.Quantum.SeventhCone
+import FormalResearch.Quantum.SeventhRigidity
+import FormalResearch.Quantum.SeventhExpansion
+import FormalResearch.Quantum.SeventhCovariance
+import FormalResearch.Quantum.SeventhProduct
+import FormalResearch.Quantum.SeventhBEC

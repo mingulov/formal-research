@@ -360,13 +360,13 @@ The older rational controls were also rerun. Local build: 2,956 jobs,
 359 named checks, only propext, Classical.choice and Quot.sound.
 Direct imports and prohibited-token scan passed. Fresh kernel replay passed.
 
-## Sandwiched Rényi information combining at orders four, five and six
+## Sandwiched Rényi information combining at orders four, five, six and seven
 
 Independent extension stacked on [#7, 19d2d3d](https://github.com/mingulov/formal-research/commit/19d2d3df57bd0317186a7a553dae7836feca870b).
 This is a different entropy, not part of the private von Neumann
 notebook. Namespace `FormalResearch.Quantum.Renyi`. **Status: theorem
 checked** for the BEC upper bound, with exact equality classification,
-at orders four, five and six. No claim about other
+at orders four, five, six and seven. No claim about other
 orders, the companion BSC/PSC lower bound or priority.
 
 ### Exact correspondence
@@ -586,3 +586,65 @@ calculation on 300 complex pairs gave minimum K slack 9.71·10⁻⁷;
 300 erasure cases had maximum absolute slack below 1.27·10⁻¹⁴.
 The observed absolute remainder discrepancy was below 1.73·10⁻¹⁴.
 These are not proofs of any further orders.
+
+### Order seven: controlling a genuinely complex trace
+
+At α = 7, a = exp(−6H₁), b = exp(−6H₂), the same assumptions and
+[`hgt_V6_seven`](FormalResearch/Quantum/SeventhBEC.lean) give
+
+    H₇(X₁⊕X₂ | B₁B₂) ≤ −(1/6) log((1/64−a)(1/64−b)/(1−1/64)+1/64).
+
+`binary_xor_seven` allows arbitrary priors; `erasure_seven_iff`
+gives the same erasure criterion. Z = M^(−3/7), A = ZMZ, B = Z(P−Q)Z,
+Tr(A⁷) = 1. Now there are nine nonconstant even-parity cyclic words,
+each of multiplicity seven. Use the real parts
+
+    (a,b,c,d,e,f,g,h) = Re Tr(AAAAABB, AAAABAB, AAABAAB, AAABBBB,
+                              AABABBB, AABBABB, ABABABB, ABBBBBB),
+    S = a+b+c+d+2e+f+g+h,   64K = 1+7S.
+
+The a,b on this line are local coordinates. The missing word AABBBAB
+is the conjugate of AABABBB under trace. Putting j = Im Tr(AABABBB),
+the contribution of this pair to the parity S is **2(e₁e₂−j₁j₂)**;
+see [`seven_tensor`](FormalResearch/Quantum/SeventhTensor.lean)
+and [`seventh_k`](FormalResearch/Quantum/SeventhExpansion.lean).
+
+A control against discarding that term: A = diag(4,5,6), B with
+rows (1,1,i), (1,0,1), (−i,1,0). Both A±B are positive definite
+by strict diagonal dominance. The unnormalized trace is 2990+2i;
+replacing its real tensor square by 2990² is wrong by four, even
+before the factor two. A common positive scaling normalizes Tr A⁷.
+
+**Certificate.** Put r = (a−2b+c, b−c, d−2e+g, d−f, b−2d+f, f−g, g−h).
+Each coordinate is a nonnegative weighted Gram expression
+([`r_one` through `r_seven`](FormalResearch/Quantum/SeventhGram.lean)).
+Set z = b−2e+h, U = BBB−ABA, V = BAA−ABA. Crucially,
+
+    z ± 4j = Tr[(U ± iV)* A (U ± iV)] ≥ 0.
+
+[`chiral_bound`](FormalResearch/Quantum/SeventhPhase.lean)
+keeps both signs. With i indexing the input, denote rᵢ's first plus
+last coordinate by tᵢ. Then [`seven_identity`, `seventh_gap`](FormalResearch/Quantum/SeventhProduct.lean)
+give the K discrepancy Δ exactly:
+
+    (9216/7) Δ = 16(9S₁₂−S₁S₂)
+                = 16t₁t₂ + r₁ᵀ C r₂
+                  + 9[(z₁+4j₁)(z₂−4j₂) + (z₁−4j₁)(z₂+4j₂)].
+
+The integer C in [`sevenResidual`](FormalResearch/Quantum/SeventhCovariance.lean)
+is entrywise nonnegative. Crossing **opposite** signs supplies the
+correct negative imaginary product. Finally, [`span_seven_cubic`](FormalResearch/Quantum/SeventhRigidity.lean)
+recovers the two polynomial conditions from t = 0 without cancelling
+A or B. This proves sharpness and rigidity despite the loss of a
+real-word model.
+
+**Reproduction.** Same full build, audit, replay, imports and previous
+controls, plus `OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_renyi_seven.py`.
+Cumulative local build: 2,984 jobs, 616 named three-axiom checks.
+Imports and prohibited-token scan passed. Fresh kernel replay passed.
+The independent integer matrix check, complex counter-control above,
+and 300 complex + 300 erasure cases passed. Minimum non-erasure slack
+9.48·10⁻⁷; maximum absolute erasure slack below 1.60·10⁻¹⁴; maximum
+absolute remainder discrepancy below 1.87·10⁻¹⁴. Both phase signs
+were checked separately. No statement about noninteger or higher
+orders follows from these checks.

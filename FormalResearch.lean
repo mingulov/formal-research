@@ -45,3 +45,4 @@ import FormalResearch.Discrete.PathSampler
 import FormalResearch.Discrete.PathDegree
 import FormalResearch.Discrete.PathHost
 import FormalResearch.Discrete.PathLee
+import FormalResearch.Discrete.PathObstruction

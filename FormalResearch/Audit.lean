@@ -311,3 +311,15 @@ import FormalResearch
 #print axioms FormalResearch.Discrete.Paths.homD_le
 #print axioms FormalResearch.Discrete.Paths.positive_exponent
 #print axioms FormalResearch.Discrete.Paths.exponent_forall
+#print axioms FormalResearch.Discrete.Paths.union_mass
+#print axioms FormalResearch.Discrete.Paths.uniform_coordinate
+#print axioms FormalResearch.Discrete.Paths.mem_obstruction
+#print axioms FormalResearch.Discrete.Paths.obstruction_uniform
+#print axioms FormalResearch.Discrete.Paths.thin_mass
+#print axioms FormalResearch.Discrete.Paths.obstruction_edge
+#print axioms FormalResearch.Discrete.Paths.obstruction_pos
+#print axioms FormalResearch.Discrete.Paths.must_hit
+#print axioms FormalResearch.Discrete.Paths.obstruction_upper
+#print axioms FormalResearch.Discrete.Paths.obstruction_gap
+#print axioms FormalResearch.Discrete.Paths.unbounded_nonpartite
+#print axioms FormalResearch.Discrete.Paths.bounded_iff_partite

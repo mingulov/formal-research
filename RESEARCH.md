@@ -396,3 +396,40 @@ measure: one equality edge, earlier law (0.999,0.001), uniform last
 law. With an **untilted** anchor the earlier marginal costs about
 2.761 nats, strictly exceeding its log 2 budget. These floating-point
 tests are independent diagnostics, not premises.
+
+### The domain is exact, even using strictly positive densities
+
+Independent extension of the caveat in PATHS, following the [partite
+checkpoint](https://github.com/mingulov/formal-research/commit/011e2f5827fc853ef0e85e4052342fb93f297c78).
+[`bounded_iff_partite`](FormalResearch/Discrete/PathObstruction.lean)
+proves, for every r ≥ 2 and finite simple r-uniform F:
+
+    the set of attainable real exponents in Definition 1.2
+    is bounded above  ⇔  F admits an r-partite coloring.
+
+It would not suffice to exhibit a host with **zero** homomorphism
+density, because the definition explicitly excludes that case. The
+proof concerns boundedness of the spectrum, not the numerical value
+of Lean’s real `sSup` on an unbounded set.
+
+* Take a complete balanced r-partite host on triples (color, tag,
+  layer), with tags indexed by the pattern vertices plus one dummy,
+  and layers 0,…,n. Add all r-edges inside layer 0. This host is
+  simple and r-uniform. The edge density is at least r⁻ʳ, counting
+  just the natural color order (`obstruction_edge`).
+* Mapping every pattern vertex into color 0, its own tag and layer 0
+  is injective and valid, hence the homomorphism density is positive.
+  If F is not r-partite, every homomorphism hits layer 0, since
+  otherwise the projected colors give a valid coloring (`must_hit`).
+* A union bound over all pattern vertices gives density ≤ |V(F)|/(n+1).
+  For every natural k, choose n to make this less than (r⁻ʳ)^k.
+  `obstruction_gap` gives the finite witness; `unbounded_nonpartite`
+  then gives a positive-density exponent larger than any real bound.
+
+The earlier pinned commands passed with 2,263 jobs and 323 named
+checks, only propext, Classical.choice and Quot.sound. Fresh replay,
+direct imports and prohibited-token scan passed. Additional control:
+`python3 scripts/check_paths_obstruction.py` enumerates unordered
+edges and triangles for F = K₃, n = 0,1,3,7,15,31. The largest host
+has 256 vertices; its edge and triangle densities are respectively
+4099/8192 and 579/1048576. This is a diagnostic only.

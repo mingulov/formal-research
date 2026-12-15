@@ -747,3 +747,94 @@ The root build (2,309 jobs), 570 named checks (only propext,
 Classical.choice and Quot.sound), fresh kernel replay, import and token
 checks passed locally. With cycle base c814579: build (2,319 jobs),
 615 named checks, imports and token scan passed; PR CI checks the merge.
+
+## Pointwise path budgets IV: sharp leading constant for growing rectangles
+
+This sharpens [the preceding lower bound](https://github.com/mingulov/formal-research/commit/9a59a95d6b4a1afd2c40187af0b26a83d170b8db).
+The statements concern the same universal **pointwise** problem as
+above, not an extra hypothesis or conclusion of Lee's Problem 6.3.
+
+Let C(s,d) be the infimum of all universal factors for K_{s,d},
+oriented from s earlier slots to d later slots. In each finite
+instance (arbitrary two part laws and positive-density relation),
+**one** supported sampler must satisfy **all** cylinder bounds.
+With edge density p, pinning i earlier and j later active slots
+allows density ratio at most C p^(−i−sj) relative to the product
+prior. Labels and pins of zero probability are included. Unused
+slots of the common padded domain remain isolated.
+
+**Theorem.** For every integer sequence s=s(d) eventually positive
+and satisfying s/log d → 0,
+
+    C(s,d) log d / d → 1.
+
+* `optimal` in [FanOptimal](FormalResearch/Discrete/FanOptimal.lean)
+  is the real infimum of `Universal A C`. No attainment or exchange
+  of the quantifiers over instances and samplers is assumed.
+* `rectangle_leading` is uniform, for any labeling or repeated edge
+  indices. For every ε>0 there exist δ>0 and N≥2 such that if d≥N,
+  1≤s≤δ log d, then every universal cap is ≥(1−ε)d/log d and
+  (1+ε)d/log d is itself universal. The upper proof uses the earlier
+  exact cap L_d; its optimality at s>1 and finite d is not asserted.
+* [FanLeading](FormalResearch/Discrete/FanLeading.lean)
+  `biclique_growth` gives the displayed limit on the explicit complete
+  pattern, `fixed_biclique` the fixed-s corollary.
+* The lower bound works even if the rectangle is part of a larger
+  pattern, provided those d later rows have **exactly** the same
+  s parents. For any 0<p<1 and any universal factor C, we prove
+
+      d(1−p) ≤ C [log d − s log p + 1−p].
+
+  See [FanMarkLog](FormalResearch/Discrete/FanMarkLog.lean)
+  `repeated_log`. In particular d ≤ 2 C (log d + s + 1)
+  (`broad_lower`), so s=O(log d) already gives order d/log d.
+  The exact transition for wider rectangles is not claimed.
+
+### A single cheap pin rather than s expensive pins
+
+Fix p and 0<v≤1. Let b=pv and w=p(1−v)/(1−pv). Each earlier slot
+has an independent uniform letter among 2m letters, and independently
+is flagged with probability w. Each later slot permits every flagged
+entry, and otherwise tests the letter against a random subset with
+independent inclusion probability b. The edge density is w+(1−w)b=p.
+See [FanBadge](FormalResearch/Discrete/FanBadge.lean) and
+[FanMark](FormalResearch/Discrete/FanMark.lean).
+
+A supported assignment lies in at least one of three events:
+
+1. Some earlier entry is flagged. Pin **only this slot**, with total
+   cost at most C s w/p. Charging all s slots would introduce an
+   unnecessary factor p^(1−s).
+2. Two letters agree. Charge the full earlier tuple, at most
+   C p^(−s) s²/(2m). The coarser price suffices since m is still free.
+3. No flags and all letters distinct. Each later slot then meets all
+   s constraints with prior probability b^s. Pin every active slot,
+   at cost at most C p^(−s−sd) b^(sd).
+
+[FanTagCap](FormalResearch/Discrete/FanTagCap.lean) `split_charge`
+lifts the cylinder tests to these events. [FanMarkLimit](FormalResearch/Discrete/FanMarkLimit.lean)
+`finite_mark`, `repeated_mark` take m→∞ only **after** fixing the
+pattern and probabilities, giving
+
+    1 ≤ C [s(1−v)/(1−pv) + v^(sd)/p^s].
+
+No infinite alphabet is an input. Set
+v=exp(−(log d − s log p)/(sd)). The second term is 1/d; the first
+is at most (log d − s log p)/(d(1−p)). For the uniform statement fix
+p=min(ε/3,1/2), require log d ≥ 1/p and s ≤ p log d/(−log p).
+Then (1−3p)d ≤ C log d. See [FanWindow](FormalResearch/Discrete/FanWindow.lean).
+
+### Checks and recovery
+
+Rerun the pinned root commands and `python3 -B scripts/check_tagged.py`.
+This separate rational enumeration constructs a pin cover of every
+satisfying assignment and checks all nonzero cylinders of the clipped
+upper law: 16 instances, 19,264 satisfying assignments, 44,520 pins.
+It also tests five finite parameter choices without enumerating the
+large alphabets. At s=8,d=2048 the exact finite lower bound exceeds
+78; the full-earlier price on the flagged event would not even
+certify a loss above 1. The script is diagnostic, not trusted by Lean.
+Earlier controls were rerun. Local build: 2,317 jobs, 593 named
+checks with only propext, Classical.choice and Quot.sound, fresh
+replay, imports and prohibited-token scan passed. The combined build
+with the cycle draft at a74fd95 passed (2,366 jobs, 770 named checks).

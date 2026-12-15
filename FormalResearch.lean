@@ -92,3 +92,11 @@ import FormalResearch.Discrete.FanAsymptotic
 import FormalResearch.Discrete.FanSpread
 import FormalResearch.Discrete.FanUniformLeft
 import FormalResearch.Discrete.FanOneSide
+import FormalResearch.Discrete.FanTagCap
+import FormalResearch.Discrete.FanBadge
+import FormalResearch.Discrete.FanMark
+import FormalResearch.Discrete.FanMarkLimit
+import FormalResearch.Discrete.FanMarkLog
+import FormalResearch.Discrete.FanWindow
+import FormalResearch.Discrete.FanOptimal
+import FormalResearch.Discrete.FanLeading

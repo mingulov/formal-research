@@ -49,7 +49,7 @@ theorem Avg.upper (m : Avg a) (f : ℝ → ℝ) (c b : ℝ)
   rw [map_sub,m.const] at v
   exact sub_nonneg.mp v
 
-theorem Avg.abs_le (m : Avg a) {f : ℝ → ℝ} {b : ℝ}
+theorem Avg.bound (m : Avg a) {f : ℝ → ℝ} {b : ℝ}
     (hf : ∀ x ∈ Icc a 1, |f x| ≤ b) : |m.L f| ≤ b := by
   have v := fun x hx => abs_le.mp (hf x hx)
   exact abs_le.mpr ⟨m.lower f (-b) b v,m.upper f (-b) b v⟩
@@ -73,7 +73,7 @@ private def boundedTests : Submodule ℝ (ℝ → ℝ) where
     exact ⟨b+c,fun x hx => (abs_add_le (f x) (g x)).trans (add_le_add (hb x hx) (hc x hx))⟩
   smul_mem' := by
     rintro r f ⟨b,hb⟩
-    refine ⟨|r|*b,fun x hx => ?_⟩
+    refine ⟨|r| * b,fun x hx => ?_⟩
     change |r*f x| ≤ _
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_left (hb x hx) (abs_nonneg _)
@@ -81,7 +81,7 @@ private def boundedTests : Submodule ℝ (ℝ → ℝ) where
 private def contTests : Submodule ℝ boundedTests where
   carrier := {f | ContinuousOn (f : ℝ → ℝ) (Icc (0:ℝ) 1)}
   zero_mem' := continuousOn_const
-  add_mem' := fun _ _ hf hg => ContinuousOn.add hf hg
+  add_mem' := fun hf hg => ContinuousOn.add hf hg
   smul_mem' := fun r _ hf => continuousOn_const.mul hf
 
 private def testCone : PointedCone ℝ boundedTests where

@@ -27,7 +27,7 @@ theorem Avg.continuousOn {X : Type} [MetricSpace X] {s : Set X} (m : Avg a)
   refine ⟨δ,hδ,fun x hx dxy => ?_⟩
   rw [Real.dist_eq,← map_sub]
   apply lt_of_le_of_lt _ (half_lt_self hε)
-  apply m.abs_le
+  apply m.bound
   intro u hu
   have v := d (x,u) ⟨hx,hu⟩ (y,u) ⟨hy,hu⟩ (by
     simp only [Prod.dist_eq,dist_self]
@@ -66,7 +66,7 @@ theorem Avg.hasDerivAt (m : Avg a)
     rw [slope_def_module,map_sub,map_smul,map_sub]
   rw [Real.dist_eq,e]
   apply lt_of_le_of_lt _ (half_lt_self hε)
-  apply m.abs_le
+  apply m.bound
   intro u hu
   have zd (z : ℝ) (hz : z ∈ Icc l r) (dz : dist z t < δ) :
       |g z u - g t u| ≤ ε/2 := by

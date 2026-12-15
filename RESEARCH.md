@@ -121,3 +121,14 @@ No unsaved earlier entropy continuation is relied upon.
 * Development state: unverified. First scalar-only CI exposed an
   indentation and rational simplification issue; these have been
   revised. Next checkpoint requires the full CI replay.
+
+### Proof assembly (unverified)
+`MixedPencil`, `MatrixCalculus`, `AveragedLaw`,
+`EntropyRepresentation`, `EntropyTail` and `ConvexTail` target
+the trace Hessian, averaging, equation (2), and upper/lower bounds at
+infinity under a positive additive shift. The previous run elaborated
+the scalar result but did not complete the entire build. Diagnostics on
+the averaging submodule and two spectral rewrite steps were addressed.
+This is not yet a claim that the full theorem or replay passes.
+
+To keep private CI development runs consolidated, declarations from MixedPencil onward are temporarily grouped in MixedPencil.lean. Split by the corresponding section headers for the review version.

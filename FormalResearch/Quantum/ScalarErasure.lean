@@ -66,7 +66,7 @@ theorem dh_deriv {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
   convert! (a.sub b).div_const 2 using 1
   rw [show (1-x^2) = (1+x)*(1-x) by ring]
   field_simp
-  <;> ring
+  ring
 
 /-- A nonpositive interior value forces the curvature to go from
 nonpositive to nonnegative somewhere in the open interval. -/
@@ -146,7 +146,6 @@ theorem h_strict {x y : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) (hy : y ∈ Ioo (0:ℝ) 
     have shift (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
         (log 2 * (1/b*y*y) - 1/a*h y)*a*b = log 2 * y^2*a - h y*b := by
       field_simp
-      <;> ring
     exact shift _ _ q p
   have a := mul_nonpos_of_nonpos_of_nonneg
     (mul_nonpos_of_nonpos_of_nonneg kr (sub_pos.mpr (square_lt hr')).le) (pos r hr').le

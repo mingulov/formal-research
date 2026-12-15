@@ -35,7 +35,7 @@ theorem prodRe_scale_left (r : ℝ) (z w : ℂ) :
 
 theorem prodRe_nonneg (z : ℂ) : 0 ≤ prodRe z z := by
   unfold prodRe
-  rw [Complex.star_def,Complex.conj_mul',Complex.ofReal_re]
+  rw [Complex.star_def,Complex.conj_mul',← Complex.ofReal_pow,Complex.ofReal_re]
   exact sq_nonneg _
 
 def unitaryOf (h : H.PosDef) : Sq ι := h.isHermitian.eigenvectorUnitary
@@ -100,7 +100,7 @@ theorem coord_left (p : H.PosDef) (q : K.PosDef) (Z : Sq ι) (i j : ι) :
     coord p q (H * Z) i j = (lam p i:ℂ) * coord p q Z i j := by
   unfold coord
   rw [← Matrix.mul_assoc _ H,left_diag p,Matrix.mul_assoc,Matrix.mul_assoc,
-    diagonal_mul]
+    diagonal_mul,Matrix.mul_assoc]
 
 theorem coord_right (p : H.PosDef) (q : K.PosDef) (Z : Sq ι) (i j : ι) :
     coord p q (Z * K) i j = (lam q j:ℂ) * coord p q Z i j := by

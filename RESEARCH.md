@@ -1045,3 +1045,109 @@ enter Lean. All seven previous path and pointwise controls passed.
 Local build: 2,343 jobs, 710 named checks within the three-axiom
 allowlist, imports, prohibited-token scan and fresh replay passed.
 Combined build with e8dddf5: 2,793 jobs, 971 named checks.
+
+## Pointwise path budgets VII: relative precision near one
+
+The previous additive result can lose the entire correction when
+p→1. Here the quantity being estimated is **C_p(s,d)−1** itself.
+This is a self-contained extension of the rectangle law at
+99ac498b90b7b05b0bd925e4906c0b4c5c8eb758. Continue to require
+s ≥ 1, d ≥ 2 and 0<p<1; write H=1/C_p(s,d).
+
+### Results
+
+* [FanDense](FormalResearch/Discrete/FanDense.lean)
+  `near_complete`: whenever sd(1−p) → 0,
+
+      C_p(s,d)−1 ∼ s(d−1)(1−p).
+
+  Both dimensions may vary arbitrarily or remain fixed. More
+  precisely, if sd(1−p) ≤ η² with 0<η≤1/2, the ratio lies between
+  1−6η and 1+2η (`price_near_one`).
+* **One center, every density.** Let u be the unique root in (0,1)
+  of d u^(d−1) − (d−1)p u^d = 1 and put Δ=(d−1)(1−p)u^d.
+  [FanStarProfile](FormalResearch/Discrete/FanStarProfile.lean)
+  `star_profile` proves
+
+      1−Δ ≤ 1/C_p(1,d) ≤ 1−Δ + Δ/(d−1).
+
+  Thus, with the original star constant L_d,
+  [FanRelative](FormalResearch/Discrete/FanRelative.lean)
+  `star_error`, `star_uniform`, `star_relative` give
+
+      1−L_d/(d−1) ≤ (C_p(1,d)−1) / (Δ/(1−Δ)) ≤ 1.
+
+  The ratio tends to one uniformly over **all** 0<p<1 as d→∞.
+  No lower bound on 1−p, or on p, is needed.
+* [FanORGap](FormalResearch/Discrete/FanORGap.lean)
+  `positive_price`: C_p(s,d)>1 strictly for every finite s,d in
+  the stated range, despite the limits tending to one in some
+  regimes. In fact 1−H ≥ v^d for the positive v satisfying
+  v^(d−1)=s(1−p)p^(s−1)/4.
+
+These are not exact finite optimum claims. The one-center relative
+profile does not assert a matching lower bound for wider rectangles.
+
+### Two upper bounds from the same clipped law
+
+As before q=volume/p^s, M=E q≥1, g=min(q,q^d). Put B=p^s.
+Because Bq≤1 we have g≥B^(d−1)q^d, so the tangent at one yields
+E g≥B^(d−1) M, hence H≥B^(d−1). More generally any line
+W+L(q−1) below g on [0,1/B] with W≤L gives H≥W. This is
+[FanLine](FormalResearch/Discrete/FanLine.lean) `price_from_line`,
+`dense_upper`.
+
+For the sharper bound, take the tangent to q^d passing through
+(1/B,1/B); the contact point is the root above with p replaced by B.
+[FanContact](FormalResearch/Discrete/FanContact.lean) proves
+existence and uniqueness, including strict monotonicity on (0,1).
+[FanProfile](FormalResearch/Discrete/FanProfile.lean)
+`contact_line`, `profile_upper` prove H≥1−Δ(d,B) for every width.
+The chord formula is
+
+    1−Δ(d,B) = [1−u+(1−B)u^d]/(1−Bu).
+
+### Matching witnesses and the importance of mixed pins
+
+Use binary OR with earlier and later true probabilities w,z such
+that p=w+(1−w)z. Either all earlier letters are true or all later
+letters are true. For the second event, one may alternatively pin
+the earlier tuple too and pay only for its complement of the first
+event. [FanORCover](FormalResearch/Discrete/FanORCover.lean) and
+[FanORFloor](FormalResearch/Discrete/FanORFloor.lean) give both
+constraints on the **same** instance, with no assumption that
+the infimum is attained:
+
+    B H ≤ w^s + B (z/B)^d,
+    B H ≤ w^s + (1−w^s)(z/B)^d.
+
+For s=1 take z=pu, w=p(1−u)/(1−pu). Give the constraints weights
+1−p and p. After division by p, the result is the chord formula
+plus exactly (1−p)u^d. Neither constraint by itself always suffices.
+
+For arbitrary width near completeness set E=sd(1−p)≤η²,
+z=1−η/d and w=1−E/(sη). These are valid biases at density exactly p.
+The mixed cover gives
+
+    1−BH ≥ (1−w^s)(1−(z/B)^d) ≥ E(1−3η).
+
+Indeed 1−w^s ≥ (E/η)(1−η) by the quadratic union estimate,
+and 1−(z/B)^d ≥ B^d−z^d ≥ η(1−η)−E. Subtract the cost
+1−B≤s(1−p) and use E≤2s(d−1)(1−p).
+[FanRare](FormalResearch/Discrete/FanRare.lean) and
+[FanDrop](FormalResearch/Discrete/FanDrop.lean) formalize this
+argument and its finite error estimates.
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_contact.py`.
+The exact independent check chooses rational u first and solves
+for p, avoiding numerical roots. It tests 235 contacts and all
+29,067 Boolean pin orbits of the exhibited one-center laws. The
+later-only cover misses the claimed ceiling in 165 cases and the
+mixed-only cover misses in the remaining 70. There are also 120
+two-scale parameter tests. The scripts do not enter the proof.
+All eight earlier pointwise and path checks passed. Local build:
+2,354 jobs, 748 named checks within the three-axiom allowlist,
+imports, prohibited-token scan and fresh replay passed. Combined
+build with e8dddf5: 2,804 jobs and 1,009 named checks.

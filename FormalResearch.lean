@@ -126,3 +126,14 @@ import FormalResearch.Discrete.FanScarcity
 import FormalResearch.Discrete.FanLogLoss
 import FormalResearch.Discrete.FanFlanks
 import FormalResearch.Discrete.FanCoefficient
+import FormalResearch.Discrete.FanORCover
+import FormalResearch.Discrete.FanORFloor
+import FormalResearch.Discrete.FanLine
+import FormalResearch.Discrete.FanRare
+import FormalResearch.Discrete.FanDrop
+import FormalResearch.Discrete.FanDense
+import FormalResearch.Discrete.FanContact
+import FormalResearch.Discrete.FanProfile
+import FormalResearch.Discrete.FanStarProfile
+import FormalResearch.Discrete.FanRelative
+import FormalResearch.Discrete.FanORGap

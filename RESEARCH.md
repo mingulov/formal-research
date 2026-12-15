@@ -13,6 +13,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
 | Binary information combining | #18, ERASURE.md | Theorem checked: upper bound, equality iff, optimal one-extra-reading and two-noise slack certificates |
+| Sandwiched Rényi XOR at order four | HGT arXiv:2305.02589, V.6 | Theorem checked at order four with exact remainder |
 | Qubit capacity horizon | #18, QUANTUM_HORIZON.md | Not started |
 | Fisher information and secret key | #18, FISHER_KEY.md | Not started |
 | Secret key at rank ≤4 | #18, RANK_FOUR.md | Not started |
@@ -358,3 +359,292 @@ violate the old coefficient ordering, e.g. (0.9999, 0.99999).
 The older rational controls were also rerun. Local build: 2,956 jobs,
 359 named checks, only propext, Classical.choice and Quot.sound.
 Direct imports and prohibited-token scan passed. Fresh kernel replay passed.
+
+## Sandwiched Rényi information combining at orders four, five, six and seven
+
+Independent extension stacked on [#7, 19d2d3d](https://github.com/mingulov/formal-research/commit/19d2d3df57bd0317186a7a553dae7836feca870b).
+This is a different entropy, not part of the private von Neumann
+notebook. Namespace `FormalResearch.Quantum.Renyi`. **Status: theorem
+checked** for the BEC upper bound, with exact equality classification,
+at orders four, five, six and seven. No claim about other
+orders, the companion BSC/PSC lower bound or priority.
+
+### Exact correspondence
+
+[Hirche, Guan and Tomamichel, arXiv:2305.02589v1](https://arxiv.org/abs/2305.02589),
+[pp. 4–5, (IV.1), (V.3), (V.6)](https://arxiv.org/pdf/2305.02589#page=4)
+and [p. 7, Conjecture V.6, (V.16)](https://arxiv.org/pdf/2305.02589#page=7).
+This is the **sandwiched down-arrow** entropy, with the actual marginal
+and no optimization over conditioning states. Use nats. The paper's
+(V.16) lacks enclosing parentheses after log; the final δ is taken
+**inside** the logarithm, as required by the explicit (V.13) and
+erasure equality. Leaving it outside would not even give equality
+when one input is fully erased.
+
+* [`hgt_V6_four`](FormalResearch/Quantum/QuarticBEC.lean) starts
+  with four arbitrary finite-dimensional normalized complex PSD
+  matrices. Each bit is equiprobable as in (V.3), and the inputs
+  are independent. If H₁,H₂ are their conditional entropies,
+  a = exp(−3H₁), b = exp(−3H₂), then
+
+      H₄(X₁⊕X₂ | B₁B₂) ≤ −(1/3) log((1/8−a)(1/8−b)/(1−1/8)+1/8).
+
+  `binary_xor_four` proves this also with any priors, and proves
+  positivity and normalization of the parity state. In the general
+  statement P,Q ≥ 0 are the subnormalized branches with Tr(P+Q) = 1.
+  The same applies to R,S. The parity blocks are P⊗R+Q⊗S and
+  P⊗S+Q⊗R. No commutation or full-rank hypothesis occurs.
+* [`k` and `entropy`](FormalResearch/Quantum/RenyiCQ.lean) are the
+  literal block-state formulas. For T = diag(P,Q), M = P+Q,
+  Z = M^(−3/8) on its support, W = diag(Z,Z), use
+  K = Tr((WTW)⁴) and H = −log(K)/3. Traces in Lean take their real
+  part. `k_blocks` computes the two diagonal contributions,
+  `k_four_leading` proves K ≥ 1/8 and `scalar_eq` gives exp(−3H) = K.
+  The constants are 2^(1−α) = 1/8 and 1−δ = 7/8.
+* [`value_tensor`, `sandwich_scale`](FormalResearch/Quantum/RenyiPower.lean)
+  use finite spectral calculus; negative powers are zero at zero.
+  The former proves exact tensor factorization for every real power,
+  the latter (ZMZ)^m = M for integer m ≥ 1 with the appropriate
+  power (1−m)/(2m). In particular zero eigenvalues are handled
+  directly, not by inserting a positive spectral cutoff in the proof.
+
+### Proof map and exact remainder
+
+Put A = ZMZ and B = Z(P−Q)Z. Thus Tr(A⁴) = 1 and A±B ≥ 0.
+The two matrices for the parity state are A₁⊗A₂ and B₁⊗B₂, by
+`coordinates_xor`. Three real moments suffice:
+
+    u = Tr(A²B²),   v = Tr(ABAB),   w = Tr(B⁴),
+    8K − 1 = 4u + 2v + w,      u ≥ v ≥ w ≥ 0.
+
+[`fourth_expand` and `fourth_k`](FormalResearch/Quantum/QuarticMoments.lean)
+retain both cyclic classes with two B's. Replacing v by u would be
+wrong for noncommuting states. `first_gap` computes 2(u−v) as the
+squared Frobenius norm of AB−BA. For `second_gap`, write A+B = U*U and
+A−B = V*V (* denotes adjoint). Then v−w is the squared Frobenius norm
+of UBV*. All three trace moments multiply individually. Consequently
+[`quartic_gap`](FormalResearch/Quantum/QuarticProduct.lean) gives
+
+    56 · (K₁₂ − [(1/8−K₁)(1/8−K₂)/(1−1/8)+1/8])
+      = 8(u₁−v₁)(u₂−v₂) + 4(u₁−w₁)(u₂−w₂) + 2(v₁−w₁)(v₂−w₂).
+
+The middle summand already proves strictness unless u = w in at
+least one input (`Sorted.gap_zero`). The order reverses when dividing
+the logarithm by −3.
+
+**Compatibility and prior work.** This uses #7’s CQ block and XOR
+definitions and pinned Mathlib 4.33.0, unchanged. The earlier Physlib
+review above concerns the von Neumann case. [QuAIR/Lean-QIT](https://github.com/QuAIR/Lean-QIT)
+advertises Rényi quantities but targets Lean 4.34.0 on main. The
+[trureturing order-three result](https://www.trureturing.org/research/hirche-guan-tomamichel-2023-renyi-order-three-equality/)
+is about the special equality case at α = 3. No external
+formalization or computational assumption is imported.
+
+**Reproduction.** Reuse the pinned cache recipe for #7 above.
+
+```sh
+lake build
+lake env lean FormalResearch/Audit.lean
+lake env leanchecker --fresh FormalResearch
+python3 scripts/check_imports.py
+OPENBLAS_NUM_THREADS=1 python3 scripts/check_renyi_four.py
+```
+
+Local build: 2,961 jobs. All 400 named checks used only propext,
+Classical.choice and Quot.sound; direct imports and prohibited-token
+scan passed. Fresh kernel replay passed.
+
+The optional NumPy control independently diagonalizes the directly
+constructed parity block. For 300 complex pairs including biased and
+singular inputs the smallest K slack was 5.44·10⁻⁷; for 300 erasure
+pairs the largest absolute slack was 6.67·10⁻¹⁵ or less. The largest
+absolute remainder discrepancy was under 1.14·10⁻¹⁴. Replacing the
+mixed cyclic word by its commuting surrogate failed by about 0.00268.
+The control’s numerical eigenvalue threshold is not a Lean premise.
+
+### Fifth-order extension and exact equality for both orders
+
+Same source and hypotheses as above, now also at α = 5. The bit
+branches need not commute. With a = exp(−4H₁), b = exp(−4H₂),
+[`hgt_V6_five`](FormalResearch/Quantum/FifthBEC.lean) gives
+
+    H₅(X₁⊕X₂ | B₁B₂) ≤ −(1/4) log((1/16−a)(1/16−b)/(1−1/16)+1/16).
+
+`binary_xor_five` keeps arbitrary priors. Put Z = M^(−2/5),
+A = ZMZ, B = Z(P−Q)Z, now Tr(A⁵) = 1. The identities
+[`fifth_k`](FormalResearch/Quantum/FifthMoments.lean),
+[`xy_gap` and `yz_gap`](FormalResearch/Quantum/FifthOrder.lean)
+give, with * denoting adjoint,
+
+    x = Tr(A³B²),   y = Tr(A²BAB),   z = Tr(AB⁴),
+    16K − 1 = 5(x+y+z),        x ≥ y ≥ z ≥ 0,
+    x−y = Tr(X*AX),             X = AB−BA,
+    2(y−z) = Tr(R*(A+B)R) + Tr(S*(A−B)S),   R,S = B² ∓ BA.
+
+[`fifth_gap`](FormalResearch/Quantum/FifthProduct.lean) identifies
+the K discrepancy from the erasure expression exactly as 5/48 times
+
+    (x₁−y₁)(x₂−y₂) + (x₁−z₁)(x₂−z₂) + (y₁−z₁)(y₂−z₂).
+
+**Equality is completely classified in the original variables.**
+[`erasure_four_iff`](FormalResearch/Quantum/QuarticEquality.lean)
+and [`erasure_five_iff`](FormalResearch/Quantum/FifthBEC.lean)
+both give equality iff one of the inputs is an erasure experiment:
+its subnormalized branches split as P = U+C and Q = V+C for
+pairwise orthogonal PSD U,V,C. Either private sector, or the common
+sector, may vanish.
+
+At both orders, vanishing of the extreme moment gap forces AB = BA
+and B³ = A²B. The first-order commutator condition at order five
+needs care: Tr(X*AX) = 0 only directly gives AX = 0. Antisymmetry
+gives XA = 0, and cyclicity now gives Tr(X*X) = 0. The remaining
+Gram equality gives (A+B)B(A−B) = 0. For the converse and the
+passage to original variables, [`to_ternary`, `undo` and
+`total_recover`](FormalResearch/Quantum/RenyiSupport.lean) use
+a spectral generalized inverse; `to_original` works at any positive
+integer order once the two polynomial conditions are known.
+This step would not be justified by cancelling a potentially
+singular matrix.
+
+**Recovery.** Run the same full commands as above plus
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_renyi_five.py`.
+Cumulative local build: 2,967 jobs, 454 named checks under the same
+three-axiom allowlist. Imports and prohibited-token scan passed.
+Fresh kernel replay passed.
+The additional finite control passed 300 complex non-erasure pairs
+(minimum K slack 8.67·10⁻⁷), 300 erasure pairs (largest absolute slack
+under 9.44·10⁻¹⁵), both weighted Gram identities and the remainder
+(maximum error below 1.06·10⁻¹⁴). A substitution of AAABB for AABAB
+failed by about 0.00431. These figures are checks, not premises.
+
+### Order six: a different argument
+
+[`hgt_V6_six`](FormalResearch/Quantum/SixthBEC.lean) gives, with
+a = exp(−5H₁), b = exp(−5H₂), the same hypotheses as at order four,
+
+    H₆(X₁⊕X₂ | B₁B₂) ≤ −(1/5) log((1/32−a)(1/32−b)/(1−1/32)+1/32).
+
+`binary_xor_six` allows arbitrary priors; `erasure_six_iff`
+has the same sharp equality condition as at orders four and five.
+Here Z = M^(−5/12), A = ZMZ, B = Z(P−Q)Z, Tr(A⁶) = 1.
+For the following list, a word denotes the trace of the product:
+
+    (u,v,w,x,y,z,q) = (AAAABB, AAABAB, AABAAB, AABBBB, ABABBB, ABBABB, BBBBBB).
+    d = (6,6,3,6,6,3,1),     S = d·(u,v,w,x,y,z,q) = 32K−1.
+
+Every word has its reverse as a cyclic translate, so each trace is
+real. [`sixth_k` and `six_tensor`](FormalResearch/Quantum/SixthMoments.lean)
+check the multiplicities and the coordinatewise tensor product.
+
+**Why not sort the seven words?** Even in 2×2 there is no universal
+order. For A = diag(2,4) and B off-diagonal with entries 2, the
+differences (w−x,y−z) are (192,−64). For A = diag(5,10) and
+off-diagonal entries 7, they are (−55125,−60025). For A = diag(4,6)
+and B with diagonal 2 and off-diagonal 1, they are (5228,12).
+These are unnormalized. Each A±B is PSD. Scale both A,B by
+Tr(A⁶)^(−1/6), preserving signs; the resulting coordinates come
+from P,Q = A^(5/2)(A±B)A^(5/2)/2. These examples refute only the
+common-order shortcut.
+
+**Positive change of basis.** Instead subtract the constant moment
+direction and choose the following six differences:
+
+    g = (z−q, u−2x+q, u−2v+w, x−2y+z, v+w−y−z, v−w+y−z).
+
+They are nonnegative by direct [Gram identities](FormalResearch/Quantum/SixthGram.lean).
+In positions 2–4 the squares are those of AAB−BBB, AAB−ABA,
+ABB−BAB. In positions 1,5,6 the cross terms are
+Tr(X* H X K), with X = BB, AB+BA, AB−BA respectively. Average over
+the two signs H = A±B, using K = A∓B for the first two and K = H
+for the last one. The second and third squares together detect
+B³ = A²B and AB = BA, hence erasure. In particular
+5(u−q) = (6,1,4,2,2,6)·g. The lower bound S ≥ 0 is **separate**:
+the g-coefficient of the second square in S is negative. Use the
+square of ABB+BAB to handle y instead; see
+[`Cone.nonneg` and `Cone.rigid`](FormalResearch/Quantum/SixthOrder.lean).
+
+[`six_identity` and `sixth_gap`](FormalResearch/Quantum/SixthProduct.lean)
+are exact. For Δ the K discrepancy from the erasure expression,
+
+    24800 Δ = 25 (31 S₁₂ − S₁ S₂)
+            = 150 (u₁−q₁)(u₂−q₂) + g₁ᵀ C g₂.
+
+The subscripts on g here select the two inputs. The 6×6 integer
+matrix C in [`sixResidual`](FormalResearch/Quantum/SixthCovariance.lean)
+is strictly positive entrywise. The proof checks an exact ring
+identity and nonnegativity in Lean. No search program or floating-
+point result is a dependency.
+
+**Recovery.** Same build and audit commands as above plus
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_renyi_six.py`.
+Cumulative local build: 2,974 jobs and 513 named checks, only
+propext, Classical.choice and Quot.sound. Imports and prohibited-
+token scan passed. Fresh kernel replay passed.
+The finite control checks C by independent integer multiplication
+and the three order reversals above. A direct spectral entropy
+calculation on 300 complex pairs gave minimum K slack 9.71·10⁻⁷;
+300 erasure cases had maximum absolute slack below 1.27·10⁻¹⁴.
+The observed absolute remainder discrepancy was below 1.73·10⁻¹⁴.
+These are not proofs of any further orders.
+
+### Order seven: controlling a genuinely complex trace
+
+At α = 7, a = exp(−6H₁), b = exp(−6H₂), the same assumptions and
+[`hgt_V6_seven`](FormalResearch/Quantum/SeventhBEC.lean) give
+
+    H₇(X₁⊕X₂ | B₁B₂) ≤ −(1/6) log((1/64−a)(1/64−b)/(1−1/64)+1/64).
+
+`binary_xor_seven` allows arbitrary priors; `erasure_seven_iff`
+gives the same erasure criterion. Z = M^(−3/7), A = ZMZ, B = Z(P−Q)Z,
+Tr(A⁷) = 1. Now there are nine nonconstant even-parity cyclic words,
+each of multiplicity seven. Use the real parts
+
+    (a,b,c,d,e,f,g,h) = Re Tr(AAAAABB, AAAABAB, AAABAAB, AAABBBB,
+                              AABABBB, AABBABB, ABABABB, ABBBBBB),
+    S = a+b+c+d+2e+f+g+h,   64K = 1+7S.
+
+The a,b on this line are local coordinates. The missing word AABBBAB
+is the conjugate of AABABBB under trace. Putting j = Im Tr(AABABBB),
+the contribution of this pair to the parity S is **2(e₁e₂−j₁j₂)**;
+see [`seven_tensor`](FormalResearch/Quantum/SeventhTensor.lean)
+and [`seventh_k`](FormalResearch/Quantum/SeventhExpansion.lean).
+
+A control against discarding that term: A = diag(4,5,6), B with
+rows (1,1,i), (1,0,1), (−i,1,0). Both A±B are positive definite
+by strict diagonal dominance. The unnormalized trace is 2990+2i;
+replacing its real tensor square by 2990² is wrong by four, even
+before the factor two. A common positive scaling normalizes Tr A⁷.
+
+**Certificate.** Put r = (a−2b+c, b−c, d−2e+g, d−f, b−2d+f, f−g, g−h).
+Each coordinate is a nonnegative weighted Gram expression
+([`r_one` through `r_seven`](FormalResearch/Quantum/SeventhGram.lean)).
+Set z = b−2e+h, U = BBB−ABA, V = BAA−ABA. Crucially,
+
+    z ± 4j = Tr[(U ± iV)* A (U ± iV)] ≥ 0.
+
+[`chiral_bound`](FormalResearch/Quantum/SeventhPhase.lean)
+keeps both signs. With i indexing the input, denote rᵢ's first plus
+last coordinate by tᵢ. Then [`seven_identity`, `seventh_gap`](FormalResearch/Quantum/SeventhProduct.lean)
+give the K discrepancy Δ exactly:
+
+    (9216/7) Δ = 16(9S₁₂−S₁S₂)
+                = 16t₁t₂ + r₁ᵀ C r₂
+                  + 9[(z₁+4j₁)(z₂−4j₂) + (z₁−4j₁)(z₂+4j₂)].
+
+The integer C in [`sevenResidual`](FormalResearch/Quantum/SeventhCovariance.lean)
+is entrywise nonnegative. Crossing **opposite** signs supplies the
+correct negative imaginary product. Finally, [`span_seven_cubic`](FormalResearch/Quantum/SeventhRigidity.lean)
+recovers the two polynomial conditions from t = 0 without cancelling
+A or B. This proves sharpness and rigidity despite the loss of a
+real-word model.
+
+**Reproduction.** Same full build, audit, replay, imports and previous
+controls, plus `OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_renyi_seven.py`.
+Cumulative local build: 2,984 jobs, 616 named three-axiom checks.
+Imports and prohibited-token scan passed. Fresh kernel replay passed.
+The independent integer matrix check, complex counter-control above,
+and 300 complex + 300 erasure cases passed. Minimum non-erasure slack
+9.48·10⁻⁷; maximum absolute erasure slack below 1.60·10⁻¹⁴; maximum
+absolute remainder discrepancy below 1.87·10⁻¹⁴. Both phase signs
+were checked separately. No statement about noninteger or higher
+orders follows from these checks.

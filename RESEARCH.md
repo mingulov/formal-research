@@ -3460,3 +3460,106 @@ only propext, Classical.choice and Quot.sound),
 `lake env leanchecker --fresh FormalResearch`,
 `python3 scripts/check_imports.py`, proof-token scan and the
 controls above. No priority claim.
+
+## Pointwise path budgets XXIX: the full binary region and a sharp support threshold
+
+Continuation of `d512009bfbee4bb66af18e7777ac3887f5175f9a`. We ask which *entire sequences* of
+simultaneous cylinder prices can occur on two letters, and how
+many degrees a fixed Boolean support can reproduce by changing
+only its two priors. Alphabet means the shared set of possible
+letters; the two part laws can differ. Priors may have zero atoms.
+Throughout, 0<P<1 and H_j is the reciprocal of the optimum C_j.
+A replacement need not preserve P.
+
+### All curves and all pairs
+
+A sequence on j≥2 occurs on some alphabet of at most two letters
+**iff** it is identically one, or
+
+    H_j = min(1, a+b q^j),
+    0<a<1, 0<b≤1, 1−a<q<1,
+    b<1 implies a+b>1 and (1−a)(a+b)=b q.
+
+See [`joint_trace_iff`, `joint_supports_iff`](FormalResearch/Discrete/FanJointTrace.lean).
+A nonconstant curve has one low row. Its accepted set and the
+high row's are complementary unless the high row is full.
+In the first case relabel to equality and use the exact dedicated
+bill. In the second the rejection floor matches the same bill:
+
+    a=min(1,α_high/P), b=min(1,α_low/P), q=β(low neighborhood)/P.
+
+In particular b<1 forces a full row. Conversely all b=1 shapes
+come from equality by XXVIII; the b<1 shapes come from OR. The
+full-row case with b=1 additionally requires q≤1−a². See
+[`joint_shape`](FormalResearch/Discrete/FanJointCurve.lean),
+[`joint_flags`](FormalResearch/Discrete/FanJointFlags.lean) and
+[`joint_or_curve`](FormalResearch/Discrete/FanJointBinary.lean).
+
+At just **two** specified degrees 2≤d<k, the exact feasible
+region of s=H_d, t=H_k is even simpler: (1,1), or
+
+    ∃ z∈(0,1),    1−z+z^d < s ≤ 1,    s−t = z^d−z^k.
+
+Equality alone realizes every pair, preserving both cap predicates
+for every real threshold. This does not just preserve a ratio or
+bound one price by another. See
+[`joint_prices_iff`, `joint_replacement`](FormalResearch/Discrete/FanJointExact.lean).
+To remove b from a nontrivial observed pair take z≤q with
+z^d−z^k=s−t. The strict increase of
+(z^d−z^k)/(z−z^d) ensures 1−z+z^d<s; see
+[`joint_odds`](FormalResearch/Discrete/FanJointOdds.lean) and
+[`joint_replace`](FormalResearch/Discrete/FanJointRegion.lean).
+
+### Three tests suffice to identify, and defeat one fixed support
+
+For any d<k<m, once H_d<1, the ratio of the two consecutive
+*drops* equals (q^k−q^m)/(q^d−q^k), strictly increasing even for
+unequal gaps. Three such readings determine the cap predicates
+at **all** earlier and later degrees ≥2, including the initial
+unit plateau. See [`joint_three`](FormalResearch/Discrete/FanJointDecode.lean).
+The nonunit hypothesis matters: XXVIII can place the first failure
+after an arbitrarily long prescribed plateau.
+
+For any finite set S of degrees ≥2, one fixed binary support
+can realize all binary inputs' prices on S **iff |S|≤2**.
+Equivalently it must work simultaneously for all disjoint star
+forests using only S as their branching degrees. The prior can
+depend on the input but cannot change between tests. For |S|≥3,
+the minimum alphabet size of a fixed support is **exactly three**:
+one full row and otherwise the diagonal contains both binary
+supports. This construction uses zero prior mass on unused
+letters; it is not a full-support-prior theorem.
+See [`joint_families_iff`](FormalResearch/Discrete/FanJointSharp.lean)
+and [`joint_ternary`, `joint_optimal_support`](FormalResearch/Discrete/FanJointTernary.lean).
+
+Two test curves suffice for the negative result:
+(a,b,q)=(2/3,2/3,2/3) and (5/7,1,1/2). Both are unclipped
+already at degree 2. The first requires a full row; the second
+violates q≤1−a². The obstruction is **robust**: for any three
+distinct degrees ≥2 there is ε>0 such that every binary support
+misses some binary input by a factor >1+ε at some tested degree,
+no matter how its priors are chosen. Use the two closed supersets
+b=1 and {q≤1−a² or (1−a)(a+b)=bq} in the compact parameter cube.
+Vanishing density cannot close the gap. See
+[`joint_closed_decode`](FormalResearch/Discrete/FanJointClosure.lean)
+and [`joint_robust`](FormalResearch/Discrete/FanJointRobust.lean).
+No uniform ε across different triples is asserted.
+
+### Checks and recovery
+
+`python3 -B scripts/check_joint.py --lp` checked 3,630 rational
+binary inputs (1,084 nonflat by degree 14), 11,060 triple
+recoveries, 170 bracketed equality replacements and 666 binary
+plus 108 ternary LPs with 59,406 pins. A separate exact rational
+interval check gives a nonoptimized 1/20,000 separation in
+retention for 2,3,4; the formal general result asserts a positive
+gap, not this particular constant. Tests are independent controls.
+The 16 proof modules from FanJointSupport to FanJointRobust passed
+the pinned `lake build` (3,077 cached and built jobs),
+`lake env lean FormalResearch/Audit.lean` (2,035 named checks;
+only propext, Classical.choice and Quot.sound),
+`lake env leanchecker --fresh FormalResearch`,
+`python3 scripts/check_imports.py`, proof-token scan and the controls
+above. The initial text scan caught an ordinary English verb in
+a module title; the title was changed and the entire check repeated.
+No priority claim.

@@ -1140,3 +1140,121 @@ positive eigenvalue, including witness products below 10⁻¹⁹.
 The outstanding case is when both original pairs and both doubled
 pairs fail to commute. The block identities exchange the two branches
 but do not by themselves bound the remaining necklace covariances.
+
+## Reciprocal-order Petz output of a CNOT
+
+Private stack on #11, base
+`ca88de4796721d7f019bfa985308f739ba935dfc`. Primary source:
+[Hirche, Guan and Tomamichel, arXiv:2305.02589v1](https://arxiv.org/pdf/2305.02589v1),
+(IV.1–2), (V.3), (V.6–8) and (V.15–17). The paper names the
+conditional entropy in (V.17) and points to the chain rule. It does
+not print the scalar bounds below as an additional numbered
+conjecture. They are consequences of the earlier down-arrow bounds,
+**not** an independent priority claim.
+
+### Literal finite-dimensional statement
+
+Use m>1 integral and α=1/m. Inputs are independent binary CQ states
+P,Q and R,S: finite complex PSD blocks with tr(P+Q)=tr(R+S)=1.
+For the fair convention of (V.3), multiply each trace-one branch
+by 1/2. Neither invertibility nor commutation is assumed. The
+[Petz up-arrow definition](FormalResearch/Quantum/PetzCNOT.lean)
+starts at the actual joint density matrix T:
+
+    upₘ(T) = log tr[(Tr_bit T^(1/m))^m] / (m−1).
+
+`up_formula` proves the factor α/(1−α). With register order
+(X₂, X₁+X₂, B₁B₂), the [CNOT](FormalResearch/Quantum/PetzCNOT.lean)
+direct sum has blocks P⊗R, Q⊗R, Q⊗S, P⊗S. The first pair belongs to
+X₂=0; the second pair to X₂=1. It is the same state as (V.6) with
+the classical registers displayed in the opposite order. The
+construction proves positivity, trace one, and that tracing out X₂
+really gives the preceding parity state. For the Petz calculation
+one must take the fractional power **before** tracing out X₂.
+`cq_action` and `cq_root` establish that step by paired eigenbases.
+
+Let H,G be the two Petz input entropies, J=upₘ(CNOT), L=log 2,
+a=exp((1−m)H), b=exp((1−m)G), δ=2^(1−m), and ∗ the binary
+convolution. For **m=4,5,6,7**, [hgt_V_17_bec](FormalResearch/Quantum/PetzLower.lean)
+and `hgt_V_17_bec_fair` prove
+
+    J ≥ H+G − log((δ−a)(δ−b)/(1−δ)+δ)/(1−m).
+
+The final +δ is inside the log, as in the erasure normalization
+documented above. `Match.bec` proves equality iff one of the two
+*inverse transformed* input pairs is an erasure experiment.
+
+For **m=4,5**, [hgt_V_17_four and hgt_V_17_five](FormalResearch/Quantum/PetzUpper.lean)
+also prove, writing f(r)=log(r^m+(1−r)^m)/(1−m) and taking the
+proved inverse on [0,1/2],
+
+    H+G ≤ L  →  J ≤ H+G−f(f⁻¹(H)∗f⁻¹(G)),
+    H+G ≥ L  →  J ≤ L−f(f⁻¹(L−H)∗f⁻¹(L−G)).
+
+The scalar f in these formulas has order **m**, not 1/m. Both
+inequalities apply at the seam. This calculation uses no
+purification duality theorem or unproved entropy comparison.
+
+### Why channel priors matter
+
+[The forward construction](FormalResearch/Quantum/PetzForward.lean)
+and `hgt_V_8` implement the full power in (V.8), divided by the
+**single joint trace**. In [fair_prior_control](FormalResearch/Quantum/PetzPrior.lean),
+the fair subnormalized matrices diag(1/2,0), diag(1/4,1/4) transform
+at order four to traces **4/11, 7/11**. This is not a counterexample
+to an entropy inequality. It means a theorem stated only for fair
+inputs could not simply be reused on the transformed pair without
+an extra argument. The earlier order-specific bounds and this proof
+both allow arbitrary priors.
+
+For the converse, begin at given Petz blocks P,Q. Define
+
+    c = tr(P^(1/m)+Q^(1/m))^m,     λ = c^(−1/m),
+    U = λ P^(1/m),  V = λ Q^(1/m),  A=U+V,  D=A^((m−1)/2).
+
+Take the [inverse channel](FormalResearch/Quantum/PetzLift.lean)
+(DUD, DVD). Its sum is A^m, trace one; its two sandwiched blocks
+are exactly U,V. The inverse power cancels on the support of A,
+which contains both summands. This yields
+[the two inverse identities](FormalResearch/Quantum/PetzInverse.lean)
+`tilted_surjective` and `lifted_surjective` for every positive integer m.
+The proof of [the trace identities](FormalResearch/Quantum/PetzChain.lean)
+gives K_down=λ^m=1/c and
+K_down,XOR=(λλ′)^m K_up,CNOT. Taking logs gives both
+`hgt_V_7` and `inverse_chain` for every integer m>1. Notation:
+the subscript in the two Lean names `hgt_V_7` and `hgt_V_8` denotes
+an **equation number**, not a conjecture number.
+
+No new package or dependency change. This stack reuses the CQ,
+support, tensor and down-arrow infrastructure above. The review of
+Physlib and [Lean-Quantum](https://github.com/Hayata-Yamasaki-Group/lean-quantum)
+did not identify a drop-in proof of this conditional Petz CNOT formula
+and inverse for subnormalized branches on the pinned revision.
+
+### Verification and recovery
+
+From the repository root:
+
+    lake build
+    lake env lean FormalResearch/Audit.lean
+    python3 scripts/check_imports.py
+    lake env leanchecker --fresh FormalResearch
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_petz.py
+
+Local build: 3,064 jobs and 1,131 named checks. The allowlist is
+`propext`, `Classical.choice`, `Quot.sound`. All named checks,
+fresh replay, the proof-token scan and import checks passed.
+The NumPy script evaluates the literal CNOT state directly. For
+each denominator 4,5,6,7: 90 full-rank and 60 controlled-overlap
+pure pairs, plus 63 erasure cases. The maximum chain and channel
+round-trip error was 5.10·10⁻¹⁴; maximum erasure error 6.67·10⁻¹⁶.
+Each upper bound was tested in both regions (60 low, 90 high).
+A rational check recovers the first prior 4/11, 16/57, 16/77,
+64/429 respectively. These numerical tests are not Lean dependencies.
+The random pure-pair exploratory test reached 1.48·10⁻⁸ chain or
+round-trip error in double precision; keep the controlled-overlap
+test distinct from the numerical conditioning of arbitrary kernels.
+No claim for unrestricted upper bounds beyond m=4,5 or arbitrary
+real orders. The next sharpness checks are to transport erasure
+equality to the original inputs and prove attainability with fair
+state pairs despite the changed priors in a general tilt.

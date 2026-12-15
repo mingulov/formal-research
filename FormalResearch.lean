@@ -135,3 +135,15 @@ import FormalResearch.Quantum.LowerSixDualExact
 import FormalResearch.Quantum.LowerSixPurePrice
 import FormalResearch.Quantum.LowerSixPSC
 import FormalResearch.Quantum.LowerSixPureSharp
+import FormalResearch.Quantum.PetzRoot
+import FormalResearch.Quantum.PetzPositive
+import FormalResearch.Quantum.PetzBlock
+import FormalResearch.Quantum.PetzCNOT
+import FormalResearch.Quantum.PetzLift
+import FormalResearch.Quantum.PetzMatch
+import FormalResearch.Quantum.PetzChain
+import FormalResearch.Quantum.PetzForward
+import FormalResearch.Quantum.PetzInverse
+import FormalResearch.Quantum.PetzLower
+import FormalResearch.Quantum.PetzUpper
+import FormalResearch.Quantum.PetzPrior

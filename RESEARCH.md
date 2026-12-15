@@ -522,3 +522,116 @@ Classical.choice and Quot.sound), direct imports, prohibited-token
 scan and fresh replay passed locally. A combined source check against
 the new cycle base c814579 also passed build (2,286 jobs), all 439
 named checks, imports and the token scan; see PR CI for the merge replay.
+
+## Pointwise path budgets II: a branching criterion
+
+This continues the [pointwise comparison](https://github.com/mingulov/formal-research/blob/6057413b8f107182724c4ae32bf011b609ef774b/FormalResearch/Discrete/FanAtomic.lean)
+above, in the same `FormalResearch.Discrete.Paths.Fan` namespace. It
+does not change the earlier entropy theorem. The new comparison is
+self-contained. All graph parameters count **distinct** neighbors,
+not occurrences of repeated edge indices.
+
+### Theorems checked
+
+Let A be any finite ordered bipartite pattern. Let b count the
+**earlier vertices** with at least two later neighbors. This counts
+vertices, not pairs of neighbors. `Universal A C` means: for every
+finite alphabet, pair of part laws and relation of positive one-edge
+probability P, a single law supported on satisfying assignments obeys
+
+    P^w(S) ν[X_S = a] ≤ C μ[X_S = a]
+
+simultaneously for all partial assignments, where μ is the product
+reference, w the original path price. Isolates, zero atom masses and
+repeated edge indices are allowed. A shared alphabet is sufficient:
+different alphabets embed using disjoint tags with zero mass outside
+each part. The formal statement uses the shared alphabet.
+
+1. **Exact unit threshold.** `unit_iff` and `unit_binary` in
+   `FanClass.lean`: a universal C = 1 is possible **iff b = 0**.
+   Equivalently, test only Boolean OR with every pair of two-letter
+   laws of density 1/2. No degree bound for this iff.
+2. **Exponential rate.** `fork_rate` in `FanRate.lean`: for maximum
+   degree at most k in both parts, set
+
+       D(k) = 128 (k²+1)(k+1)²,
+       G(k) = (1 − 1/(64(k+1)²))^(-1).
+
+   Then C = D(k)^(kb) always suffices; every universal C satisfies
+   G(k)^b ≤ C^(2k). Thus for fixed k ≥ 2 the logarithmic loss grows
+   linearly in b. These are explicit bounds, not optimal coefficients.
+   `binary_uniform_lower` needs only the later degree bound. It fixes
+   one pair of binary laws **depending only on k**, not on the graph.
+3. **Families.** `bounded_iff_forks`: among arbitrary bounded-degree
+   families (varying slot types and edge sets), a **single** finite C
+   works iff b is uniformly bounded. In particular unboundedly many
+   edges, components or isolated slots alone do not force any loss.
+4. **Connected cycles.** `cycle_upper` in `FanDegree.lean` gives
+   C = 5760^(2t) for all laws on the 4t-cycle, t > 0. Together with
+   `cycle_cost` this matches the exponential order, not the base.
+
+### Why the two bounds depend on branching
+
+* **No forks.** Success conditioning works. Later rows have disjoint
+  earlier parent sets, so their probabilities factor into moments
+  M_j = E L(Y)^j of the conditional edge probability L. The scalar
+  inequality (x−P)(x^j−P^j) ≥ 0 gives M_(j+1) ≥ P M_j. Delete all
+  edges meeting a pin: the remaining event is independent of the pin
+  by exchanging coordinates of independent copies. The deleted distinct
+  edges number at most w(S), so the moment inequality pays for them.
+  See `scan_mass`, `moment_step`, `independent_pin`, `count_deletions`
+  and `unit_law`.
+* **Lower.** Select two witnessed neighbors at each branching earlier
+  vertex. A maximal disjoint subfamily has t pairs with b ≤ 2kt, since
+  every accepted pair can block at most 2k roots (`many_pairs`).
+  Put P = 1−1/(2(k+1)), β = (1−P)/8 and α = (P−β)/(1−β). The same
+  Boolean OR cover as before gives 1 ≤ C (α/P + (β/P^k)²)^t.
+  Bernoulli's inequality yields P^k ≥ 1/2, so the parenthesis is at
+  most 1−(1−P)²/16 (`fee_cut`). The case k = 0 needs no division by k.
+* **A simultaneous anchor.** Write d for an upper bound on the number
+  of rows touching any row (counting itself), and k for maximum row
+  size. For each n = 1,…,k let B_n(y) be the risk that n independent
+  earlier values drawn conditionally on a common anchor y have common
+  later neighborhood of mass less than ε P^n. Put s(y) = L(y)/P,
+  τ = 1/(4(d+1)) and ε = 1/(32(d+1)(k+1)²). Swapping the tuple and
+  anchor averages gives E[s^n B_n] ≤ ε (`risk_bound`). Since E s = 1,
+  some y satisfies
+
+      s(y) > 1−1/(2(k+1)) + (2/τ) Σ_{n=1}^k s(y)^n B_n(y).
+
+  Therefore s(y) ≥ 1−1/(2(k+1)) and every B_n(y) ≤ τ. There is only
+  **one** anchor for all sizes, with no dependence on the number of
+  rows (`good_anchor`, `row_risk`).
+* **Avoiding all thin rows.** Events depending on disjoint coordinates
+  are independent even against joint avoidance (`independent_events`).
+  A finite local lemma with retention r = 1−1/(2(d+1)) shows that
+  avoiding all m active bad events costs at most 2^m. Its induction
+  removes the touching events and uses τ ≤ (1−r)r^d; no division by
+  zero-probability events (`local_step`, `finite_local`, `many_good`).
+  The earlier density factor is at most 2^m since at most km sources
+  are active. Drawing each later slot in its own common neighborhood
+  now costs at most ε^(−m) on every projection. Hence `row_upper`:
+  C = (4/ε)^m, where d ≤ k² at bounded degree.
+* **Remove the size dependence.** Only rows meeting a branching earlier
+  vertex are charged: at most kb. No edge crosses from this vertex
+  region into the rest (`region_iff`). All remaining rows form a
+  disjoint reverse-star forest. Combine the two samplers by cutting
+  independent copies on the two disjoint regions. Cylinder probabilities
+  multiply and path prices add (`glue_cap`, `reattach`, `fork_upper`).
+
+### Checks and recovery
+
+Rerun the pinned root commands, then
+`python3 scripts/check_fork_rate.py`. This independent rational control
+enumerates all 528 two-by-two and three-by-three incidence patterns for
+the pair certificates, then tests 432 unit and 641 branching laws on
+the smaller patterns and a fixed larger sample, including 158,535
+positive projections. The cases include isolates, missing support,
+rare types, asymmetric laws and mixtures of branching and free rows.
+It does not enter the proof. The previous path and star scripts also
+pass unchanged.
+
+Local pinned build: 2,294 jobs; 487 named checks using only propext,
+Classical.choice and Quot.sound; fresh replay, imports and prohibited
+token scan passed. With the latest cycle base c814579: build, 532 named
+checks, imports and scan passed; PR CI independently checks the merge.

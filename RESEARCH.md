@@ -3820,3 +3820,91 @@ pinned `lake build` (3,110 cached and built jobs),
 propext, Classical.choice and Quot.sound), proof-token scan,
 `python3 -B scripts/check_imports.py` and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+## Pointwise path budgets XXXIII: one relative estimate for the entire excess
+
+Continuation of `d9f5718a4ef8c73cff03b60d8e05d9886ab24a68`. As in XXX, let B=B(n;d,k) be the maximum
+of C_K/C_D on uniform n×n Boolean tables of density strictly between
+zero and one, over all 2≤D<K with dK≤kD. Put
+
+    θ=(k−d)/k,    G=(1−θ)^(1−θ) θ^θ (n−1)^θ,
+    e=⌈d/(k−d)⌉,   Q=n(n−1)/(n(n−1)+1),   A=(n−1)Q^e.
+
+Then
+
+    B−1 ∼ G · max(1/n², 1−exp(−log n/e)) · A/(1+A)
+
+as n→∞, **uniformly over all integers 2≤d<k**. In particular the
+ratio tends to one even if B−1 is smaller than every inverse power
+of n. [`sweepModel`, `sweep_profile`](FormalResearch/Discrete/FanSweepProfile.lean)
+give the positive comparison and sequential law;
+[`sweep_uniform`](FormalResearch/Discrete/FanSweepUniform.lean)
+gives one alphabet threshold for every d,k, for each prescribed
+positive relative tolerance. The threshold need not be effective.
+Neither B/G→1 alone nor the one-hole law alone gives this: the former
+loses all relative information near one; XXXII disproves the latter.
+
+### Proof map
+
+Work with F=1−1/B and multiply back by B/G only at the end.
+Set u=log n/e, a=n²u, S=1−exp(−u). The power bound gives F≤S.
+For D=eh≥2 and gap h≥1, one-hole tables give
+
+    F ≥ (1−Q^h)/(1+1/A_D),    A_D=(n−1)Q^D,
+
+provided Q^D<1/2. For h=1 this is equality under the explicit
+`sliceRoom` inequalities of XXXI. See
+[`sweep_upper`](FormalResearch/Discrete/FanSweepDefine.lean),
+[`sweep_witness`, `sweep_exact`](FormalResearch/Discrete/FanSweepTest.lean)
+and [complementary exponential estimates](FormalResearch/Discrete/FanSweepCap.lean).
+
+* If a→∞, choose h=⌊βa⌋ with 0<β<1 fixed. Then
+  D/(n² log n)→β, Q^D→0, A_D→∞ and also A→∞.
+  For every 0<γ<β, eventually h/n²≥γu, so
+  1−Q^h≥1−exp(−γu)≥γS by concavity. Thus F/S→1, with no
+  restriction on u tending to zero, a finite value, or infinity.
+  See [placement](FormalResearch/Discrete/FanSweepPlace.lean) and
+  [`sweep_large`](FormalResearch/Discrete/FanSweepLarge.lean).
+* If a→x>1 finite, e/(n² log n)→1/x and we need the **global**
+  law of XXXI, not a one-hole comparison. It gives n²(B−1)→x
+  and B→1; also n²S→x and A→∞. See
+  [`sweep_middle`](FormalResearch/Discrete/FanSweepMiddle.lean).
+* If a→x≤1, e/n²→∞ and Q^e→0. Fix δ>0. Eventually whenever
+  A≤1/δ, `sliceRoom` holds, so F(1+1/A)=1−Q. For larger A,
+  use the first one-hole test below and S above. In either case
+
+      1−Q ≤ F(1+1/A) ≤ max(1−Q,(1+δ)S).
+
+  After multiplication by n² and then letting δ tend to zero,
+  the middle expression tends to one. Crucially A itself does
+  not have to converge or be bounded away from zero. See
+  [late starts](FormalResearch/Discrete/FanSweepLate.lean),
+  [`sweep_pin`](FormalResearch/Discrete/FanSweepPin.lean) and
+  [`sweep_small`](FormalResearch/Discrete/FanSweepSmall.lean).
+* Every subsequence either has a bounded subsequence with a finite
+  limit of a, or a diverges. [`sweep_normalized`](FormalResearch/Discrete/FanSweepCombine.lean)
+  combines the cases.
+
+### The exponential shortcut fails at cubic starts
+
+If e/n³→x>0 finite, then the sharp law is
+
+    (B−1) / (exp(−e/n²)/n) → exp(−x),
+
+**not** one. Indeed n(n²(−log Q)−1)→1 by the two tangent bounds
+on log Q. Hence Q^e/exp(−e/n²)→exp(−x), while the load tends to
+zero and the maximizing table and pair are eventually exactly those
+of XXXI. See [`sweep_log_second`, `sweep_power_drift`](FormalResearch/Discrete/FanSweepDrift.lean)
+and [`sweep_cubic_load`, `sweep_cubic`](FormalResearch/Discrete/FanSweepCubic.lean).
+
+### Checks and recovery
+
+`python3 -B scripts/check_sweep.py` ran 416 exact power bounds,
+257 untruncated identities, 33 moving-scale diagnostics and nine
+cubic-drift tests. These separate controls use 500-digit arithmetic
+and cancel the shared exponential before evaluating extremely small
+ratios. The 14 new FanSweep modules passed the pinned `lake build`
+(3,124 cached and built jobs), `lake env lean FormalResearch/Audit.lean`
+(2,162 named checks, only propext, Classical.choice and Quot.sound),
+proof-token scan, `python3 -B scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

@@ -580,3 +580,17 @@ import FormalResearch.Discrete.FanRungLaw
 import FormalResearch.Discrete.FanRungWindow
 import FormalResearch.Discrete.FanRungEdge
 import FormalResearch.Discrete.FanRungTransition
+import FormalResearch.Discrete.FanSweepDefine
+import FormalResearch.Discrete.FanSweepTest
+import FormalResearch.Discrete.FanSweepCap
+import FormalResearch.Discrete.FanSweepPlace
+import FormalResearch.Discrete.FanSweepLarge
+import FormalResearch.Discrete.FanSweepLate
+import FormalResearch.Discrete.FanSweepMiddle
+import FormalResearch.Discrete.FanSweepPin
+import FormalResearch.Discrete.FanSweepSmall
+import FormalResearch.Discrete.FanSweepCombine
+import FormalResearch.Discrete.FanSweepProfile
+import FormalResearch.Discrete.FanSweepUniform
+import FormalResearch.Discrete.FanSweepDrift
+import FormalResearch.Discrete.FanSweepCubic

@@ -13,7 +13,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
 | Binary information combining | #18, ERASURE.md | Theorem checked: upper bound, equality iff, optimal one-extra-reading and two-noise slack certificates |
-| Sandwiched Rényi XOR at order four | HGT arXiv:2305.02589, V.6 | Theorem checked at order four with exact remainder |
+| Rényi XOR and reciprocal Petz CNOT | HGT arXiv:2305.02589, V.5, V.6, V.17 | Exact regions m=4,5; restricted regions m=6; erasure endpoint m=4–7; constructive inclusion all integers m>1 |
 | Qubit capacity horizon | #18, QUANTUM_HORIZON.md | Not started |
 | Fisher information and secret key | #18, FISHER_KEY.md | Not started |
 | Secret key at rank ≤4 | #18, RANK_FOUR.md | Not started |
@@ -1140,3 +1140,331 @@ positive eigenvalue, including witness products below 10⁻¹⁹.
 The outstanding case is when both original pairs and both doubled
 pairs fail to commute. The block identities exchange the two branches
 but do not by themselves bound the remaining necklace covariances.
+
+## Reciprocal-order Petz output of a CNOT
+
+Private stack on #11, base
+`ca88de4796721d7f019bfa985308f739ba935dfc`. Primary source:
+[Hirche, Guan and Tomamichel, arXiv:2305.02589v1](https://arxiv.org/pdf/2305.02589v1),
+(IV.1–2), (V.3), (V.6–8) and (V.15–17). The paper names the
+conditional entropy in (V.17) and points to the chain rule. It does
+not print the scalar bounds below as an additional numbered
+conjecture. They are consequences of the earlier down-arrow bounds,
+**not** an independent priority claim.
+
+### Literal finite-dimensional statement
+
+Use m>1 integral and α=1/m. Inputs are independent binary CQ states
+P,Q and R,S: finite complex PSD blocks with tr(P+Q)=tr(R+S)=1.
+For the fair convention of (V.3), multiply each trace-one branch
+by 1/2. Neither invertibility nor commutation is assumed. The
+[Petz up-arrow definition](FormalResearch/Quantum/PetzCNOT.lean)
+starts at the actual joint density matrix T:
+
+    upₘ(T) = log tr[(Tr_bit T^(1/m))^m] / (m−1).
+
+`up_formula` proves the factor α/(1−α). With register order
+(X₂, X₁+X₂, B₁B₂), the [CNOT](FormalResearch/Quantum/PetzCNOT.lean)
+direct sum has blocks P⊗R, Q⊗R, Q⊗S, P⊗S. The first pair belongs to
+X₂=0; the second pair to X₂=1. It is the same state as (V.6) with
+the classical registers displayed in the opposite order. The
+construction proves positivity, trace one, and that tracing out X₂
+really gives the preceding parity state. For the Petz calculation
+one must take the fractional power **before** tracing out X₂.
+`cq_action` and `cq_root` establish that step by paired eigenbases.
+
+Let H,G be the two Petz input entropies, J=upₘ(CNOT), L=log 2,
+a=exp((1−m)H), b=exp((1−m)G), δ=2^(1−m), and ∗ the binary
+convolution. For **m=4,5,6,7**, [hgt_V_17_bec](FormalResearch/Quantum/PetzLower.lean)
+and `hgt_V_17_bec_fair` prove
+
+    J ≥ H+G − log((δ−a)(δ−b)/(1−δ)+δ)/(1−m).
+
+The final +δ is inside the log, as in the erasure normalization
+documented above. `Match.bec` proves equality iff one of the two
+*inverse transformed* input pairs is an erasure experiment.
+
+For **m=4,5**, [hgt_V_17_four and hgt_V_17_five](FormalResearch/Quantum/PetzUpper.lean)
+also prove, writing f(r)=log(r^m+(1−r)^m)/(1−m) and taking the
+proved inverse on [0,1/2],
+
+    H+G ≤ L  →  J ≤ H+G−f(f⁻¹(H)∗f⁻¹(G)),
+    H+G ≥ L  →  J ≤ L−f(f⁻¹(L−H)∗f⁻¹(L−G)).
+
+The scalar f in these formulas has order **m**, not 1/m. Both
+inequalities apply at the seam. This calculation uses no
+purification duality theorem or unproved entropy comparison.
+
+### Why channel priors matter
+
+[The forward construction](FormalResearch/Quantum/PetzForward.lean)
+and `hgt_V_8` implement the full power in (V.8), divided by the
+**single joint trace**. In [fair_prior_control](FormalResearch/Quantum/PetzPrior.lean),
+the fair subnormalized matrices diag(1/2,0), diag(1/4,1/4) transform
+at order four to traces **4/11, 7/11**. This is not a counterexample
+to an entropy inequality. It means a theorem stated only for fair
+inputs could not simply be reused on the transformed pair without
+an extra argument. The earlier order-specific bounds and this proof
+both allow arbitrary priors.
+
+For the converse, begin at given Petz blocks P,Q. Define
+
+    c = tr(P^(1/m)+Q^(1/m))^m,     λ = c^(−1/m),
+    U = λ P^(1/m),  V = λ Q^(1/m),  A=U+V,  D=A^((m−1)/2).
+
+Take the [inverse channel](FormalResearch/Quantum/PetzLift.lean)
+(DUD, DVD). Its sum is A^m, trace one; its two sandwiched blocks
+are exactly U,V. The inverse power cancels on the support of A,
+which contains both summands. This yields
+[the two inverse identities](FormalResearch/Quantum/PetzInverse.lean)
+`tilted_surjective` and `lifted_surjective` for every positive integer m.
+The proof of [the trace identities](FormalResearch/Quantum/PetzChain.lean)
+gives K_down=λ^m=1/c and
+K_down,XOR=(λλ′)^m K_up,CNOT. Taking logs gives both
+`hgt_V_7` and `inverse_chain` for every integer m>1. Notation:
+the subscript in the two Lean names `hgt_V_7` and `hgt_V_8` denotes
+an **equation number**, not a conjecture number.
+
+No new package or dependency change. This stack reuses the CQ,
+support, tensor and down-arrow infrastructure above. The review of
+Physlib and [Lean-Quantum](https://github.com/Hayata-Yamasaki-Group/lean-quantum)
+did not identify a drop-in proof of this conditional Petz CNOT formula
+and inverse for subnormalized branches on the pinned revision.
+
+### Verification and recovery
+
+From the repository root:
+
+    lake build
+    lake env lean FormalResearch/Audit.lean
+    python3 scripts/check_imports.py
+    lake env leanchecker --fresh FormalResearch
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_petz.py
+
+Local build: 3,064 jobs and 1,131 named checks. The allowlist is
+`propext`, `Classical.choice`, `Quot.sound`. All named checks,
+fresh replay, the proof-token scan and import checks passed.
+The NumPy script evaluates the literal CNOT state directly. For
+each denominator 4,5,6,7: 90 full-rank and 60 controlled-overlap
+pure pairs, plus 63 erasure cases. The maximum chain and channel
+round-trip error was 5.10·10⁻¹⁴; maximum erasure error 6.67·10⁻¹⁶.
+Each upper bound was tested in both regions (60 low, 90 high).
+A rational check recovers the first prior 4/11, 16/57, 16/77,
+64/429 respectively. These numerical tests are not Lean dependencies.
+The random pure-pair exploratory test reached 1.48·10⁻⁸ chain or
+round-trip error in double precision; keep the controlled-overlap
+test distinct from the numerical conditioning of arbitrary kernels.
+No claim for unrestricted upper bounds beyond m=4,5 or arbitrary
+real orders.
+
+## Sharp Petz output bounds, original matrix tests and register sizes
+
+The equality and attainment questions at the first checkpoint are
+now resolved for the orders claimed there.
+
+* Every m=4,5,6,7: [hgt_V_17_bec_iff](FormalResearch/Quantum/PetzErasure.lean)
+  says the lower bound is tight **iff an original pair** is a genuine
+  erasure experiment. [Powers and roots](FormalResearch/Quantum/PetzOrthogonal.lean)
+  preserve the three orthogonal sectors. The existing cubic criterion
+  gives the analogous equivalence for support normalization.
+* [hgt_V_17_small_minimum](FormalResearch/Quantum/PetzSmall.lean) attains
+  that minimum for **every** H,G in [0,log 2], with **one fair qutrit
+  and one fair qubit**. Competitors may have arbitrary finite dimensions
+  and arbitrary priors. For fair inputs and interior H,G the register
+  sizes are optimal: at least two dimensions each, and at least three
+  on one side. Thus the joint side-information dimension is at least
+  six. This necessity is a statement about *fair* inputs at the lower
+  endpoint, not all inputs at intermediate J.
+* At m=4 and 5, [hgt_V_17_four_maximum and hgt_V_17_five_maximum](FormalResearch/Quantum/PetzMaximum.lean)
+  give the exact upper endpoint for every H,G using **two fair qubits**.
+  The two inequalities from the first checkpoint are simultaneous
+  equalities on the seam. [Swaps](FormalResearch/Quantum/PetzSwap.lean)
+  proves why these particular powered channels stay fair: the original
+  symmetric pair has a swapping involution, even when it is singular.
+  This is more than numerical attainment or an infimum statement.
+
+For an erasure pair P=A+C, Q=B+C with orthogonal A,B,C, the [exact
+Petz cost](FormalResearch/Quantum/PetzErasureCost.lean) is
+1+(2ᵐ−2) tr C. Choose tr C=(exp((m−1)H)−1)/(2ᵐ−2) for the desired
+H and give both revealing sectors trace 1/2−tr C. The [qutrit](FormalResearch/Quantum/PetzMinimum.lean)
+puts each sector on a coordinate axis. For the other input
+[a qubit](FormalResearch/Quantum/PetzSym.lean) suffices for arbitrary
+G. In the interior all three sectors on the erasure side are nonzero.
+A [rank argument](FormalResearch/Quantum/PetzDimension.lean) chooses
+a column from each support and constructs an explicit left inverse.
+[The obstruction](FormalResearch/Quantum/PetzObstruction.lean)
+also rules out a one-dimensional partner: fairness would force
+identical branches and hence maximal entropy.
+
+The [upper iff](FormalResearch/Quantum/PetzRigidity.lean) is in
+original-root coordinates only. For each pair let
+c=tr(P^(1/m)+Q^(1/m))ᵐ, X=c^(−1/m) P^(1/m), Y=c^(−1/m) Q^(1/m).
+Write D=2^(m−1). Define p₄(z)=√(8+z)−3, p₅(z)=√((4+z)/5)−1.
+A test of (M,T) at parameter v means MT=TM and T²=vM².
+
+* An endpoint 0 or log 2 on either side suffices.
+* Otherwise, below the seam both inputs must pass the test for
+  (X+Y,X−Y) at pₘ(D/c).
+* Above the seam, both must pass the doubled test: M=diag(2X,2Y),
+  T has zero diagonal blocks and off-diagonal blocks √(2X)√(2Y)
+  and its adjoint, v=pₘ(c).
+* On the seam either joint test suffices; do not mix the two tests
+  independently across the inputs.
+
+See [PetzTests](FormalResearch/Quantum/PetzTests.lean) for the
+algebraic reduction. The order and normalization parameters are
+computed from the actual two input states.
+
+**Recovery.** Same checks, plus
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_petz_sharp.py`.
+At each of the four orders: 169 qutrit/qubit minima (maximum absolute
+error 3.34·10⁻¹⁶ nats) and 182 further erasure equalities (1.12·10⁻¹⁵).
+Each upper iff matched 588 predicted equalities and 1,093 strict
+pairs, including endpoints, the seam and mixed examples. Maximum
+equality error 1.45·10⁻¹⁵; minimum strict slack 9.67·10⁻⁵. A negative
+control at m=5: dropping a 1.40·10⁻¹⁴ positive eigenvalue by a hard
+rank threshold creates a false .002793-nat gap. The diagonal check
+therefore retains every positive entry. The script is separate from
+the Lean proofs.
+
+Cumulative local build: 3,077 jobs and 1,196 named standard-only
+checks. Imports, proof-token scan and fresh replay passed. That
+checkpoint identified only extrema; the next one fills the interval.
+
+## Complete attainable entropy regions, not just extrema
+
+**New question beyond the two conjectured bounds.** If the two input
+entropies and one combined entropy are prescribed, must there be
+large quantum registers to realize them? In the following cases **one
+fair qutrit and one fair qubit suffice**, even if the original pair had
+arbitrary priors and dimensions. This concerns three real entropies,
+not equivalence of channels or simultaneous compression for different
+orders. The small witnesses even have involutions swapping their
+branches. The order and normalization are exactly as in the CNOT
+section, sourced to [HGT v1](https://arxiv.org/pdf/2305.02589v1#page=7).
+The region and size statements are our extensions, not quotations
+of a claimed theorem in that paper.
+
+Write L=log 2. H,G denote the two input entropies in the relevant
+picture. Z is the **sandwiched down-arrow** entropy of the parity at
+order m. J is the **Petz up-arrow** conditional entropy of the second
+bit given parity and both registers at order 1/m. The proved state
+correspondence exchanges them by J=H+G−Z. Use
+
+* z(r)=rᵐ+(1−r)ᵐ, h(r)=log(z(r))/(1−m), i=h⁻¹ on [0,1/2],
+  r∗s=r(1−s)+(1−r)s;
+* D=h(i(H)∗i(G)), P=H+G−L+h(i(L−H)∗i(L−G));
+* δ=2/2ᵐ, a=exp((1−m)H), b=exp((1−m)G),
+  E=log((δ−a)(δ−b)/(1−δ)+δ)/(1−m).
+
+**m=4,5, no restriction on the finite input states.** The exact
+region is H,G in [0,L], Z ≤ E, plus Z ≥ D if H+G ≤ L and Z ≥ P if
+H+G ≥ L. Both constraints are included on the seam. For Petz replace
+Z by H+G−J throughout. See
+[petz_four_region, petz_five_region](FormalResearch/Quantum/PetzRegion.lean)
+and [sandwiched_four_region, sandwiched_five_region](FormalResearch/Quantum/PetzDownRegion.lean).
+The corresponding `*_small` and `*_compression` theorems identify
+the exact same set with the fixed side dimensions 3 and 2. All
+quantifiers are over actual matrices. The erasure endpoint at
+interior H,G needs at least 3 on one side and at least 2 on both
+among fair realizations; see [down_product_bound](FormalResearch/Quantum/PetzDownSize.lean)
+for the independent down-arrow argument. A smaller universal product
+therefore fails. This lower bound does **not** apply at every J or Z.
+
+**m=6, three restricted regions.** In each case impose the property
+on *either* input, not both; the other is fully quantum. Small
+witnesses may always put the property on the qubit side.
+
+1. `Model.classical`: one pair commutes. The exact lower endpoint
+   for Z is D over the **entire** square.
+2. `Model.aligned`: in the Petz picture one original pair P₀,P₁
+   satisfies P₀²P₁=P₀P₁². In the sandwiched picture the corresponding
+   condition is `Six.Reflects`, i.e. commutation in doubled normalized
+   coordinates. This is not a cubic on the raw down-arrow states.
+   The exact lower endpoint for Z is P over the **entire** square.
+3. `Model.either`: the union has exactly the two-branch region
+   stated above for m=4,5. It is not asserted to exhaust all states.
+
+In all three the upper endpoint for Z is E, or equivalently the lower
+endpoint for J is H+G−E. See [petz_six_region](FormalResearch/Quantum/PetzSixRange.lean)
+and [sandwiched_six_region, sandwiched_six_union](FormalResearch/Quantum/PetzSixDown.lean).
+The cubic test is exact: multiplying on each side by square roots
+recovers the original intertwining relation; conversely a common
+power or positive root preserves it, including on singular supports.
+See [Aligned](FormalResearch/Quantum/PetzAlign.lean),
+[doubled_iff_aligned](FormalResearch/Quantum/PetzDoubled.lean) and
+[Match.reflects](FormalResearch/Quantum/PetzMatchClass.lean).
+For example, take direct sums of two nonorthogonal pairs of rank-one
+projections with common weights .13 and .37 on the two sectors.
+This is generally neither a commuting nor a pure-state input, yet
+the cubic holds. Swapping the two weights on just one side of the
+pair can break it.
+
+**Every integer m > 1, constructive direction only.**
+[petz_inner_region and sandwiched_inner_region](FormalResearch/Quantum/PetzAllWitness.lean)
+prove that every triple satisfying the displayed scalar constraints
+has a fair 3×2 realization. The branch inverse is justified in Lean.
+The converse is not being inferred beyond the proved orders/classes.
+For an erasure first input with common block C the joint Petz cost
+at *any* such denominator is
+
+    exp((m−1)J) = 1 + 2 tr(C) (exp((m−1)G) − 1).
+
+This follows by splitting the actual tensor powers into the three
+orthogonal sectors, not by assuming an all-order extremality theorem.
+See [erased_joint](FormalResearch/Quantum/PetzAllErasure.lean)
+and [erasure_endpoint](FormalResearch/Quantum/PetzWholeFloor.lean).
+
+### Why the size stays 3×2
+
+The two fair qubit models before interpolation are explicit.
+The diagonal branches are proportional to diag((1−r)ᵐ,rᵐ) and its
+reverse. The phase branches are half the projectors onto
+(√(1−r),±√r). Their input entropies are h(r), respectively L−h(r);
+the output formulas in [PetzScalar](FormalResearch/Quantum/PetzScalar.lean)
+follow from diagonal products or a two-vector Gram calculation.
+Fix the second qubit once. Vary only the first from perfect knowledge
+to the prescribed crossover, using 0→i(H) on the first arc and
+1/2→i(L−H) on the second.
+
+For intermediate input cost c, target cost A=exp((m−1)H) and full
+cost F=2ᵐ/2, use weight w=(F−A)/(F−c) on that qubit and the remaining
+mass on **one** common coordinate. Both the input and CNOT costs
+are affine in w, proved by [actual unequal direct sums](FormalResearch/Quantum/PetzDirect.lean)
+and [tensor reindexing](FormalResearch/Quantum/PetzSplit.lean). The
+first cost stays A. The starting pair is an erasure and the final
+cost is the model endpoint. [Path.fill](FormalResearch/Quantum/PetzPath.lean)
+uses continuity, not an unproved monotonicity of the joint output;
+the full-entropy endpoint bypasses any zero denominator. Finally
+[small_duality](FormalResearch/Quantum/PetzDown.lean) transports
+these witnesses without losing fairness, which uses the extra
+[swapping symmetry](FormalResearch/Quantum/PetzLiftSwap.lean).
+
+### Independent controls and recovery
+
+Same build, named audit, import, proof-token and fresh-replay checks
+as above. Cumulative local total: 3,111 jobs and 1,345 named
+checks, only propext, Classical.choice and Quot.sound. Also run
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_petz_region.py --high-precision`
+(NumPy, plus mpmath for the final controls). The script numerically
+inverts a sign-changing bracket, then constructs both matrix pictures
+and checks all six entropies directly. It does not enter the proofs.
+
+* 2,000 interpolated targets on both arcs at m=2,3,4,5,6,7,9,12,
+  including endpoints. Maximum entropy/fairness residual 4.20·10⁻¹⁵.
+* 200 targets from arbitrary complex matrix inputs per order m=4,5,
+  half taken in each picture. Maximum residual 6.67·10⁻¹⁶.
+* 100 one-side restricted m=6 cases. In particular 50 noncommuting
+  distinct-scale cubic pairs passed both tests, and 50 swapped-weight
+  negative controls failed as intended.
+* Near-parallel rays are a numerical hazard. One generated marginal
+  mode was positive at 1.12·10⁻¹², below the exploratory cutoff;
+  a second whitened PSD branch had a computed minimum −1.65·10⁻¹¹.
+  The corresponding two-dimensional sectors were re-evaluated at
+  75 digits: the aligned residual was below 1.6·10⁻⁶⁹ while the
+  swapped-weight controls stayed above .094.
+
+No novelty or unrestricted order-six lower-bound claim. The first
+unresolved unrestricted integer case of the two-branch inequality
+in this stack remains m=6. For m=7 the erasure upper and its equality
+test are already proved; the two-branch necessity is not.

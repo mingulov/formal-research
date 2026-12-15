@@ -547,3 +547,14 @@ import FormalResearch.Discrete.FanJointTernary
 import FormalResearch.Discrete.FanJointClosure
 import FormalResearch.Discrete.FanJointGap
 import FormalResearch.Discrete.FanJointRobust
+import FormalResearch.Discrete.FanConeBill
+import FormalResearch.Discrete.FanConeTransfer
+import FormalResearch.Discrete.FanConeOpt
+import FormalResearch.Discrete.FanConeUpper
+import FormalResearch.Discrete.FanConeGrid
+import FormalResearch.Discrete.FanConeHole
+import FormalResearch.Discrete.FanConePeak
+import FormalResearch.Discrete.FanConeFinite
+import FormalResearch.Discrete.FanConeSplit
+import FormalResearch.Discrete.FanConeProfile
+import FormalResearch.Discrete.FanConeTable

@@ -3563,3 +3563,100 @@ only propext, Classical.choice and Quot.sound),
 above. The initial text scan caught an ordinary English verb in
 a module title; the title was changed and the entire check repeated.
 No priority claim.
+
+## Pointwise path budgets XXX: bounded degree multipliers on uniform squares
+
+Continuation of `d130edda6fb89856e8be7681b44913e3fa5895f1`. Instead of fixing either degree, fix the
+*allowed relative increase* k/d>1, written with integers 2≤d<k.
+With n≥2 letters, uniform independent part priors and 0<P<1, let
+
+    B(n;d,k) = max C_K(R)/C_D(R)
+
+over all n×n Boolean relations R and integers 2≤D<K with dK≤kD.
+Both prices use the same R. The maximum **is attained**, despite
+the unbounded degree range: once any gain is known, the uniform
+tail bound of XXIII cuts the search down to a finite set. See
+[`coneResponses`, `cone_attained`](FormalResearch/Discrete/FanConePeak.lean).
+
+### One formula for all rational budgets
+
+Let m=n−1, θ=(k−d)/k and
+
+    G = (1−θ)^(1−θ) θ^θ m^θ.
+
+Equivalently, the positive root of k^k G^k=d^d ((k−d)m)^(k−d).
+The finite estimates and uniform limit are
+
+    max(1,G) ≤ B(n;d,k) ≤ min(1+G, n^θ),
+    B(n;d,k)/G → 1 as n→∞, uniformly over every 2≤d<k.
+
+See [`cone_power`, `cone_upper`](FormalResearch/Discrete/FanConeUpper.lean),
+[`cone_finite`](FormalResearch/Discrete/FanConeFinite.lean), and
+[`cone_uniform`, `cone_profile`](FormalResearch/Discrete/FanConeProfile.lean).
+In particular [`cone_doubling`](FormalResearch/Discrete/FanConeTable.lean)
+puts the maximum with K≤2D within one unit of √(n−1)/2.
+This differs from the unrestricted-prior setting: XXVII gives
+unbounded doubling amplification even at fixed n.
+
+One fixed uniform table (one full row; every other row missing
+the same column) suffices for the lower bound. For large n it
+therefore approximates every competitor at every budget to within
+any given factor 1+ε. The competitor’s alphabet, density and later
+prior can even be arbitrary, provided the earlier mass at or above
+the mean row degree is at least 1/n. In particular this holds if
+every positive earlier atom is at least 1/n. See
+[`cone_universal_table`, `cone_atoms`](FormalResearch/Discrete/FanConeTable.lean).
+The starting and final degrees may be adjusted within the budget.
+This statement concerns **ratios**, not the smaller excess over
+one. It is neither a finite equality with G nor an assertion that
+the displayed table always maximizes the ratio.
+
+### Argument and controls
+
+* Let A be the surviving earlier mass divided by P. If A≥1 the
+  ratio is one. Otherwise track the optimal D-star law through K
+  (XXVII). Below-mean rows with normalized degree q_i retain
+  x_i q_i^(K−D), with x_i≤(α_i/P)q_i^D. Put T equal to the sum
+  of those retained terms. Refilling high rows yields
+  H_K≥A+(1−A)T. The scalar inequality m q^D≤G(1+m q^K) for
+  0≤q≤1 gives H_D≤A(1+G)+G T. Together with H_D≤1 this proves
+  the additive bound. The power estimate follows by clipping
+  the effective row count. See
+  [`cone_charge`](FormalResearch/Discrete/FanConeBill.lean),
+  [`cone_transfer`](FormalResearch/Discrete/FanConeTransfer.lean)
+  and [`cone_compare`](FormalResearch/Discrete/FanConeOpt.lean).
+* When G>1 set u^k=d/((k−d)m)<1. With Q=n(n−1)/(n(n−1)+1),
+  take the least j with Q^j<u^d, D=j+1, K=⌊kD/d⌋. Then
+  Q^K≤u^k and Q^D≥Q²u^d. The single full row pays for the
+  rounding because m(1−Q²)<1. The lower estimate survives
+  clipping the initial price at one. See
+  [`cone_round`](FormalResearch/Discrete/FanConeGrid.lean) and
+  [`cone_hole`](FormalResearch/Discrete/FanConeHole.lean).
+* For any a>0 test the unconstrained scalar comparison at
+  q^k=a/m. This gives a^d m^(k−d)≤((1+a)G)^k. Fix a≥1, y>1
+  and r with 2a≤y^r. For m≥(2a)^r, if r(k−d)≤k, apply the
+  power estimate; otherwise the probe at a=1 gives G≥a.
+  Both imply B≤y(1+1/a)G. See
+  [`cone_split`](FormalResearch/Discrete/FanConeSplit.lean).
+* `python3 -B scripts/check_cone.py --lp` checked 442 rational
+  budgets, 240 successful rounded gains and 3,094 power probes.
+  368 labelled LPs used 259,472 pins in 1,840 admissible
+  comparisons, including nonuniform later priors. Two exact
+  controls reject overstatements: at n=2 the one-hole gain for
+  2→4 is 117/97>1 despite G=1/2; with two nonuniform priors
+  the equality input of XXVIII at q=19/20, x=47/50 exceeds 2
+  for 20→40. The LPs and these arithmetic tests are separate
+  controls, not proof dependencies.
+
+### Recovery
+
+The 11 proof modules from FanConeBill through FanConeTable passed
+`lake build` (3,088 cached and built jobs),
+`lake env lean FormalResearch/Audit.lean` (2,069 named checks,
+only propext, Classical.choice and Quot.sound), proof-token scan,
+`python3 scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. After an interrupted
+run the build and audit were repeated. The import census found
+four additional work-in-progress files, so the census was repeated
+on just this checkpoint and the imported bundle freshly replayed.
+No priority claim.

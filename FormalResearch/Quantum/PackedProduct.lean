@@ -3,7 +3,8 @@ import FormalResearch.Quantum.PackedDigit
 /-!
 # Encoded polynomial products
 
-The first degree bound prevents carries between the two powers.\nThe second fixes a finite number of significant digit positions.
+The first degree bound prevents carries between the two powers.
+The second fixes a finite number of significant digit positions.
 -/
 
 namespace FormalResearch.Quantum.Renyi.Lower.Six

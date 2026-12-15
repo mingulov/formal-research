@@ -3,7 +3,8 @@ import FormalResearch.Quantum.PackedForm
 /-!
 # A common rational sextic for the lifted curve
 
-These integer homogeneous polynomials are evaluated at (z,1−z).\nThe auxiliary enclosure is computed at x=z/(1−z), so z=x/(1+x).
+These integer homogeneous polynomials are evaluated at (z,1−z).
+The auxiliary enclosure is computed at x=z/(1−z), so z=x/(1+x).
 -/
 
 noncomputable section

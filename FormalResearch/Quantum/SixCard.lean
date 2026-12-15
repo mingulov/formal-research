@@ -3,7 +3,8 @@ import FormalResearch.Quantum.SixLiftOrder
 /-!
 # Certified homogeneous lifts
 
-The integer test used a one-variable chart. Re-homogenize it\nfor use on either side of the parameter triangle.
+The integer test used a one-variable chart. Re-homogenize it
+for use on either side of the parameter triangle.
 -/
 
 noncomputable section

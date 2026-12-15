@@ -3,7 +3,8 @@ import FormalResearch.Quantum.SixLift
 /-!
 # Componentwise bounds without dependence assumptions
 
-The two mixed rows use negative and positive coefficients.\nTheir opposite endpoints must be selected independently.
+The two mixed rows use negative and positive coefficients.
+Their opposite endpoints must be selected independently.
 -/
 
 noncomputable section

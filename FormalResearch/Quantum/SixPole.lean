@@ -3,7 +3,8 @@ import FormalResearch.Quantum.SixKnot
 /-!
 # Scaled evaluations of cap coordinates
 
-A common positive denominator controls both cap coordinates.\nThe reciprocal has its own strictly positive denominator.
+A common positive denominator controls both cap coordinates.
+The reciprocal has its own strictly positive denominator.
 -/
 
 noncomputable section

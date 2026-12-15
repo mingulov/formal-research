@@ -3,7 +3,8 @@ import FormalResearch.Quantum.PackedProduct
 /-!
 # A sound two-variable sign test
 
-Packing is just a small evaluation at integer powers of the base.\nThe full coefficient list is never generated during reduction.
+Packing is just a small evaluation at integer powers of the base.
+The full coefficient list is never generated during reduction.
 -/
 
 namespace FormalResearch.Quantum.Renyi.Lower.Six

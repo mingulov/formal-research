@@ -3,7 +3,8 @@ import FormalResearch.Quantum.SixCard
 /-!
 # Two moving charts on one triangle
 
-Dehomogenize with p=1, q=x, w=y. Here p=(1−t)/(19/25)\nbefore rescaling, so this is valid even on the seam t=k.
+Dehomogenize with p=1, q=x, w=y. Here p=(1−t)/(19/25)
+before rescaling, so this is valid even on the seam t=k.
 -/
 
 noncomputable section

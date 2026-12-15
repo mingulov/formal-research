@@ -3,7 +3,8 @@ import FormalResearch.Quantum.SixBracket
 /-!
 # Exact formulas for the lifted coordinates
 
-The two auxiliary roots enclose the true complementary bias.\nThis controls all components of the cap in one direction or the other.
+The two auxiliary roots enclose the true complementary bias.
+This controls all components of the cap in one direction or the other.
 -/
 
 noncomputable section

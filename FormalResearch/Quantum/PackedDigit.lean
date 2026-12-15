@@ -3,7 +3,9 @@ import FormalResearch.Quantum.SixTriangle
 /-!
 # Packed homogeneous certificate arithmetic
 
-A kernel proof of the signed digit criterion. Only the integer\ncode and its weightSum and degree bounds are computed; the formal list\nof monomials is existential and need never be materialized.
+A kernel proof of the signed digit criterion. Only the integer
+code and its weightSum and degree bounds are computed; the formal list
+of monomials is existential and need never be materialized.
 -/
 
 namespace FormalResearch.Quantum.Renyi.Lower.Six

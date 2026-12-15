@@ -1970,3 +1970,104 @@ checker still reproduces all 3,102 signs and rejects the broken
 control. Next: propagate analytic errors through the two bilinear
 forms, verify each signed residual in the kernel, then connect
 those signs to the general matrix inequality.
+
+## Kernel certificate, II: full HGT (V.15) at order six
+
+**The triangle hypothesis is now discharged.** This supersedes
+the domain and status restrictions in the two previous checkpoints.
+For [Hirche–Guan–Tomamichel, arXiv:2305.02589v1](https://arxiv.org/abs/2305.02589v1),
+p. 7, Conjecture V.5, (V.15), at **α=6**, both inequalities hold
+for all finite binary classical–quantum states under the stated
+independence and normalization. No commutation, spectral, rank,
+purity, input-class or entropy-region restriction. No statement
+here about the other real orders or priority.
+
+* [SixFull](FormalResearch/Quantum/SixFull.lean)
+  `hgt_V5_six` uses the physical fair-bit inputs and explicit
+  independent XOR blocks. `full_bound` even allows arbitrary priors,
+  including zero-weight branches. In nats put L=ln 2, H and G the
+  two sandwiched down-arrow conditional Rényi entropies, Z the same
+  entropy for the output parity conditional on both side registers.
+  Let b(u)=−ln(u⁶+(1−u)⁶)/5, i=b⁻¹ on [0,½], u∗v=u+v−2uv. Then
+
+      H+G ≤ L ⇒ Z ≥ b(i(H)∗i(G)),
+      H+G ≥ L ⇒ Z ≥ H+G−L+b(i(L−H)∗i(L−G)).
+
+  `hgt_V5_six_minimum` proves the exact minimum at **each**
+  prescribed (H,G) in the full square. Fair qubit inputs attain it
+  against even arbitrary-dimensional arbitrary-prior competitors.
+* [PetzSixFull](FormalResearch/Quantum/PetzSixFull.lean)
+  `hgt_V_17_full_six` proves the corresponding Petz up-arrow
+  **1/6** upper bound for the CNOT expression in (V.17), via the
+  already proved finite-state match and chain rule. As before this
+  is an implication of (V.15), not a claim that the source prints
+  this additional scalar conjecture separately.
+  `sandwiched_full_six_region`, `petz_full_six_region` and both
+  `*_full_six_compression` give exact iff scalar regions between
+  the two extremal expressions. Every attainable triple can be
+  realized with fair bits and side registers of dimensions **3,2**.
+  This preserves three entropy numbers, not channel equivalence.
+
+### Proof of the remaining two-variable signs
+
+[Sparse nets](FormalResearch/Quantum/SixMultipliers.lean) encode
+the same 55 products as the independent witness. In the coordinates
+of `Lens`, write S=1+X+Y and E=(2+X)/(1500000 S). For a real
+quantity r and chart denominator D, the kernel maintains
+
+    |r| ≤ m,   |model| ≤ m D,   |model − rD| ≤ e D E.
+
+The lift leaves have (m,e)=(2,1); the exact nonnegative triangular
+weight polynomials have (largest control,0). Addition sums the two
+budgets. Multiplication uses (m₁m₂,e₁m₂+m₁e₂), by subtracting one
+factor at a time. See [SixNearVal](FormalResearch/Quantum/SixNearVal.lean)
+and [SixInk](FormalResearch/Quantum/SixInk.lean). The final
+denominator is the product of the two chart denominators and S².
+
+[SixEngineReal](FormalResearch/Quantum/SixEngineReal.lean)
+`change_real` and `loss_real` prove the encoded quantities are
+**exactly** n times the tested entries of V−F and U−G respectively.
+Here n=64·18600·10¹² for V−F, and 32·75² times as much for U−G.
+The code clears the denominators of the spin (75), metric (120),
+wedge (62), two rows (100 each) and interpolation controls (10⁸).
+[SixSign](FormalResearch/Quantum/SixSign.lean) `Ink.positive`
+uses two checked facts:
+
+    e < 1500 n,    1000 S model − (2+X)nD ≥ 0.
+
+The strict inequality pays for the **whole** approximation error.
+The polynomial on the right is tested at radix 16 with B=2^224
+by the proved packed evaluator, not by inspecting sampled values.
+[SixTests](FormalResearch/Quantum/SixTests.lean) checks every
+entry: the third row and column of V−F (11 distinct entries)
+and all 36 entries of U−G. Off the third row/column the former
+vanishes by the exact pin identity. [SixBasis](FormalResearch/Quantum/SixBasis.lean)
+and [SixCertified](FormalResearch/Quantum/SixCertified.lean)
+lift those facts to all nonnegative offsets, then to the two
+tangent cones, proving `triangle_certificate : Triangle` with
+no hypotheses. In particular `rotated_positive` is strict when
+both offsets are nonzero.
+
+### Reproduce
+
+    lake build
+    lake env lean FormalResearch/Audit.lean
+    python3 scripts/check_imports.py
+    lake env leanchecker --fresh FormalResearch
+    python3 -B scripts/check_six_chart.py
+    python3 -B scripts/check_six_triangle.py
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_six_full.py
+
+Local Lean: 3,184 jobs, 1,727 named checks, only propext,
+Classical.choice, Quot.sound. Fresh replay, imports and prohibited
+token scan passed. Independent SymPy controls: both the original
+quartic and new sextic signs pass. NumPy: [check_six_full.py](scripts/check_six_full.py)
+checks 200 XOR and 200 independently evaluated full CNOT examples
+outside the same halves and the old one-input classes. Each picture
+has 100 fair and 100 biased examples and exercises both branches.
+All are strictly inside the band. Reconstructing the six entropy
+numbers with fair 3-by-2 witnesses errs by <10⁻¹⁵ in this run.
+At eight noncentral seam points both predicted shapes attain the
+same bound, but mixing the two types costs at least 0.00220 nats
+on these controls. These finite checks are not part of the proof.
+Next target: all attaining shapes in the straddling domain.

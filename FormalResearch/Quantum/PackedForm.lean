@@ -3,7 +3,8 @@ import FormalResearch.Quantum.PackedValue
 /-!
 # Polynomial circuits with a sound sign check
 
-The semantic component evaluates over the reals. The certificate\ncomponent reduces with kernel integer arithmetic alone.
+The semantic component evaluates over the reals. The certificate
+component reduces with kernel integer arithmetic alone.
 -/
 
 noncomputable section

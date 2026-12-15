@@ -3,7 +3,8 @@ import FormalResearch.Quantum.PackedChart
 /-!
 # A rational bracket for the complementary bias
 
-The division by 1−t is valid only on the open side t<1.\nThe endpoint is already handled by Joint.one.
+The division by 1−t is valid only on the open side t<1.
+The endpoint is already handled by Joint.one.
 -/
 
 noncomputable section

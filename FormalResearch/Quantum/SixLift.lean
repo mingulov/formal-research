@@ -3,7 +3,8 @@ import FormalResearch.Quantum.SixPole
 /-!
 # Nine separated coordinates and their rational bounds
 
-The denominator used for the last two coordinates is bounded via\nthe *opposite* slope enclosure, since reciprocation reverses order.
+The denominator used for the last two coordinates is bounded via
+the *opposite* slope enclosure, since reciprocation reverses order.
 -/
 
 noncomputable section

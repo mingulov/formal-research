@@ -1255,6 +1255,78 @@ The random pure-pair exploratory test reached 1.48·10⁻⁸ chain or
 round-trip error in double precision; keep the controlled-overlap
 test distinct from the numerical conditioning of arbitrary kernels.
 No claim for unrestricted upper bounds beyond m=4,5 or arbitrary
-real orders. The next sharpness checks are to transport erasure
-equality to the original inputs and prove attainability with fair
-state pairs despite the changed priors in a general tilt.
+real orders.
+
+## Sharp Petz output bounds, original matrix tests and register sizes
+
+The equality and attainment questions at the first checkpoint are
+now resolved for the orders claimed there.
+
+* Every m=4,5,6,7: [hgt_V_17_bec_iff](FormalResearch/Quantum/PetzErasure.lean)
+  says the lower bound is tight **iff an original pair** is a genuine
+  erasure experiment. [Powers and roots](FormalResearch/Quantum/PetzOrthogonal.lean)
+  preserve the three orthogonal sectors. The existing cubic criterion
+  gives the analogous equivalence for support normalization.
+* [hgt_V_17_small_minimum](FormalResearch/Quantum/PetzSmall.lean) attains
+  that minimum for **every** H,G in [0,log 2], with **one fair qutrit
+  and one fair qubit**. Competitors may have arbitrary finite dimensions
+  and arbitrary priors. For fair inputs and interior H,G the register
+  sizes are optimal: at least two dimensions each, and at least three
+  on one side. Thus the joint side-information dimension is at least
+  six. This necessity is a statement about *fair* inputs at the lower
+  endpoint, not all inputs at intermediate J.
+* At m=4 and 5, [hgt_V_17_four_maximum and hgt_V_17_five_maximum](FormalResearch/Quantum/PetzMaximum.lean)
+  give the exact upper endpoint for every H,G using **two fair qubits**.
+  The two inequalities from the first checkpoint are simultaneous
+  equalities on the seam. [Swaps](FormalResearch/Quantum/PetzSwap.lean)
+  proves why these particular powered channels stay fair: the original
+  symmetric pair has a swapping involution, even when it is singular.
+  This is more than numerical attainment or an infimum statement.
+
+For an erasure pair P=A+C, Q=B+C with orthogonal A,B,C, the [exact
+Petz cost](FormalResearch/Quantum/PetzErasureCost.lean) is
+1+(2ᵐ−2) tr C. Choose tr C=(exp((m−1)H)−1)/(2ᵐ−2) for the desired
+H and give both revealing sectors trace 1/2−tr C. The [qutrit](FormalResearch/Quantum/PetzMinimum.lean)
+puts each sector on a coordinate axis. For the other input
+[a qubit](FormalResearch/Quantum/PetzSym.lean) suffices for arbitrary
+G. In the interior all three sectors on the erasure side are nonzero.
+A [rank argument](FormalResearch/Quantum/PetzDimension.lean) chooses
+a column from each support and constructs an explicit left inverse.
+[The obstruction](FormalResearch/Quantum/PetzObstruction.lean)
+also rules out a one-dimensional partner: fairness would force
+identical branches and hence maximal entropy.
+
+The [upper iff](FormalResearch/Quantum/PetzRigidity.lean) is in
+original-root coordinates only. For each pair let
+c=tr(P^(1/m)+Q^(1/m))ᵐ, X=c^(−1/m) P^(1/m), Y=c^(−1/m) Q^(1/m).
+Write D=2^(m−1). Define p₄(z)=√(8+z)−3, p₅(z)=√((4+z)/5)−1.
+A test of (M,T) at parameter v means MT=TM and T²=vM².
+
+* An endpoint 0 or log 2 on either side suffices.
+* Otherwise, below the seam both inputs must pass the test for
+  (X+Y,X−Y) at pₘ(D/c).
+* Above the seam, both must pass the doubled test: M=diag(2X,2Y),
+  T has zero diagonal blocks and off-diagonal blocks √(2X)√(2Y)
+  and its adjoint, v=pₘ(c).
+* On the seam either joint test suffices; do not mix the two tests
+  independently across the inputs.
+
+See [PetzTests](FormalResearch/Quantum/PetzTests.lean) for the
+algebraic reduction. The order and normalization parameters are
+computed from the actual two input states.
+
+**Recovery.** Same checks, plus
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_petz_sharp.py`.
+At each of the four orders: 169 qutrit/qubit minima (maximum absolute
+error 3.34·10⁻¹⁶ nats) and 182 further erasure equalities (1.12·10⁻¹⁵).
+Each upper iff matched 588 predicted equalities and 1,093 strict
+pairs, including endpoints, the seam and mixed examples. Maximum
+equality error 1.45·10⁻¹⁵; minimum strict slack 9.67·10⁻⁵. A negative
+control at m=5: dropping a 1.40·10⁻¹⁴ positive eigenvalue by a hard
+rank threshold creates a false .002793-nat gap. The diagonal check
+therefore retains every positive entry. The script is separate from
+the Lean proofs.
+
+Cumulative local build: 3,077 jobs and 1,196 named standard-only
+checks. Imports, proof-token scan and fresh replay passed. These
+results identify the extrema, not yet all intermediate achievable J.

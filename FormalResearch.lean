@@ -147,3 +147,16 @@ import FormalResearch.Quantum.PetzInverse
 import FormalResearch.Quantum.PetzLower
 import FormalResearch.Quantum.PetzUpper
 import FormalResearch.Quantum.PetzPrior
+import FormalResearch.Quantum.PetzOrthogonal
+import FormalResearch.Quantum.PetzErasure
+import FormalResearch.Quantum.PetzErasureCost
+import FormalResearch.Quantum.PetzMinimum
+import FormalResearch.Quantum.PetzSwap
+import FormalResearch.Quantum.PetzSymmetric
+import FormalResearch.Quantum.PetzMaximum
+import FormalResearch.Quantum.PetzTests
+import FormalResearch.Quantum.PetzRigidity
+import FormalResearch.Quantum.PetzDimension
+import FormalResearch.Quantum.PetzObstruction
+import FormalResearch.Quantum.PetzSym
+import FormalResearch.Quantum.PetzSmall

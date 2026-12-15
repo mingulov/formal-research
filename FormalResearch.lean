@@ -194,3 +194,11 @@ import FormalResearch.Quantum.PetzSixShape
 import FormalResearch.Quantum.PetzSixRange
 import FormalResearch.Quantum.PetzSixDown
 import FormalResearch.Quantum.PetzAllWitness
+import FormalResearch.Quantum.SixDualWords
+import FormalResearch.Quantum.SixSpectrum
+import FormalResearch.Quantum.SixWalshFirst
+import FormalResearch.Quantum.SixWalshLast
+import FormalResearch.Quantum.SixWalsh
+import FormalResearch.Quantum.SixCubic
+import FormalResearch.Quantum.SixCuts
+import FormalResearch.Quantum.SixReduction

@@ -1468,3 +1468,91 @@ No novelty or unrestricted order-six lower-bound claim. The first
 unresolved unrestricted integer case of the two-branch inequality
 in this stack remains m=6. For m=7 the erasure upper and its equality
 test are already proved; the two-branch necessity is not.
+
+## Sixth-order Walsh profile: unrestricted reduction, not a proof of V.5
+
+**Scope.** The V.5 results for orders four, five and the two restricted
+sixth-order classes above are unchanged. This layer targets arbitrary
+finite quantum inputs at order six. It removes dimension and one
+entropy branch from a *sufficient* test. Neither scalar test below is
+assumed or asserted as an established inequality.
+
+**Exact profile.** Set A and B to the normalized total and contrast
+from `Side`. Write `l = portrait A B = (h,u,v,w,x,y,z,q)` for the
+real cyclic traces of
+
+    AAAAAA  AAAABB  AAABAB  AABAAB  AABBBB  ABABBB  ABBABB  BBBBBB.
+
+Here h=1, and W=diag(1,6,6,3,6,6,3,1). The price p=32K₆ is the
+weighted sum of the eight entries. The XOR price of independent inputs
+with profiles l and r is **lᵀ W r**, even when neither pair commutes.
+The [weighted Walsh matrix](FormalResearch/Quantum/SixSpectrum.lean)
+D is the linear map `Spectrum.walsh`; D²=32 I and DᵀW D=32 W.
+[The block computation](FormalResearch/Quantum/SixWalsh.lean) gives
+
+    portrait (diagDual A B) (biasDual A B) = 2 D l,
+    portrait (dualA A B p) (dualB A B p) = D l / p.
+
+To compute a row of D, start with a plus sign and flip it after each
+B of the indexing word. The two diagonal blocks in its doubled
+product have traces equal to the traces of the products of A±B with
+this sign sequence and its negative. A final square root is moved to
+the front by cyclicity; no inverse is used at a zero eigenvalue.
+Pair the two expansions and collect even words up to cyclic rotation.
+
+**Two relaxations.** In [SixCuts](FormalResearch/Quantum/SixCuts.lean)
+the linear tests x≥z, x−2y+z≥0, v+w≥y+z and the PSD tests
+
+    [h  2u    v]         [q  2x    y]
+    [2u 2(x+z) 2y]   and [2x 2(u+w) 2v]
+    [v  2y    z]         [y  2v    w]
+
+hold both on l and on D l/p. They are necessary, not claimed
+sufficient for quantum representability. The PSD tests are squared
+Frobenius norms of a·AAA+b·(ABB+BBA)+c·BAB and the exchanged cubic
+for all real a,b,c. Their joint predicate with h=1 and price p is
+`Spectrum.Window`.
+
+Put f(t)=1+15t+15t²+t³. Given t,v in [0,1] with f(t)f(v)=32, the
+weaker `Spectrum.Poly` at p=f(t) keeps just six inequalities on l
+and six on D l/p. Besides the three linear tests above they are
+u−4v_word+3w≥0, the first quadratic form at (−3t,1,1) and the
+second at (−1,t,−t). On the reflected vector replace t with v.
+Thus for fixed parameters only two linear equations and twelve
+linear inequalities per profile remain.
+
+[SixReduction](FormalResearch/Quantum/SixReduction.lean) proves:
+if lᵀ W r ≤ f(ts) for all parameters 0≤t,s≤1 with f(t)f(s)≥32
+and profiles in the above windows (or even just their polytopes),
+then **both** branches of HGT (V.15) hold at six for arbitrary priors
+and all dimensions. The reflected triple (32/p,32/q,32r_price/(pq))
+accounts for the other branch. Equivalently a failure of the original
+two-branch bound would force a finite polynomial obstruction
+(`hgt_V5_six_countercertificate`). The reverse implication is **not**
+proved: a bad point of the relaxation may have no quantum realization.
+This is separate from results with a commuting input, regardless of
+the range of orders covered by those results.
+
+**Numerical controls, not proofs.** Run the same full build, audit,
+kernel replay and imports as above plus:
+
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_six_walsh.py --vertices
+
+The script derives D independently by signed subset expansion, checks
+480 raw block profiles and 240 independent complex XOR prices, and
+enumerates floating-point intersections for 190 parameter pairs
+(444,003 vertex pairs here, maximum absolute deviation of the maximum
+from the BSC price < 2·10⁻¹⁴). NumPy suffices without `--vertices`;
+the finite sweep uses SciPy. It is not a continuous-parameter
+certificate. Removing the reflected constraints is genuinely weaker:
+at t=s=1/4 the rational profile
+(448,164,54,32,54,32,54,25)/448 passes the six direct cuts but exceeds
+f(ts) by 3747/50176. Its raw reflected x−2y+z is −1/16, so it
+cannot be a quantum counterexample.
+
+**Recovery.** Cumulative 3,119 local build jobs, 1,383 named axiom
+checks under the three standard axioms only, imports, prohibited-token
+scan and fresh replay. Next target: a polynomial certificate uniform
+in the parameters. First try the square t,s≥1/2 by centering each
+profile at (1,t,t,t,t²,t²,t²,t³), controlling a single quadratic form
+by products of Gram and commutator margins, then polarizing.

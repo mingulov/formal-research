@@ -21,10 +21,10 @@ theorem split_prior (p : Fin 2 → Law V) (T : Scope 2 I) (a : Assignment 2 I V)
       (iid I (p 1)).mass (onSet (T 1) (a 1)) * (iid I (p 0)).mass (onSet (T 0) (a 0)) := by
   rw [pin_mass,Fin.prod_univ_two,iid,iid,onSet_prob,onSet_prob,mul_comm]
 
-theorem rect_pin_right (h : 2 ≤ J.card) (hp : 0 < Paths.density p R)
+theorem rect_pin_right_at {W : ℝ} (h : 2 ≤ J.card) (hp : 0 < Paths.density p R)
     (U : Finset I) (T : Scope 2 I) (a : Assignment 2 I V)
-    (ne : 1 ≤ (T 0 ∩ J).card) :
-    retained J.card * (Paths.density p R ^ (U.card * (T 0 ∩ J).card) *
+    (ne : 1 ≤ (T 0 ∩ J).card) (low : W ≤ normal J.card p R U) :
+    W * (Paths.density p R ^ (U.card * (T 0 ∩ J).card) *
       (rectLaw p R U J).mass (pin T a)) ≤ (Paths.prior p).mass (pin T a) := by
   rw [rectLaw,joint_pin,split_prior,Law.av,mul_sum,mul_sum]
   conv_rhs => lhs; rw [Law.mass,Law.av]
@@ -33,13 +33,21 @@ theorem rect_pin_right (h : 2 ≤ J.card) (hp : 0 < Paths.density p R)
   intro x _
   by_cases g : onSet (T 1) (a 1) x
   · simp only [g,↓reduceIte,mul_one]
-    exact right_cost U J (T 0) h hp ne x (a 0)
+    exact right_cost_at U J (T 0) h hp ne x (a 0) low
   · simp [g]
 
-theorem rect_pin_left (h : 2 ≤ J.card) (hp : 0 < Paths.density p R)
+theorem rect_pin_right (h : 2 ≤ J.card) (hp : 0 < Paths.density p R)
     (U : Finset I) (T : Scope 2 I) (a : Assignment 2 I V)
-    (e : (T 0 ∩ J).card = 0) :
-    retained J.card * (Paths.density p R ^ (T 1 ∩ U).card *
+    (ne : 1 ≤ (T 0 ∩ J).card) :
+    retained J.card * (Paths.density p R ^ (U.card * (T 0 ∩ J).card) *
+      (rectLaw p R U J).mass (pin T a)) ≤ (Paths.prior p).mass (pin T a) :=
+  rect_pin_right_at h hp U T a ne (normal_lower h hp U)
+
+theorem rect_pin_left_at {W : ℝ} (h : 2 ≤ J.card) (hp : 0 < Paths.density p R)
+    (U : Finset I) (T : Scope 2 I) (a : Assignment 2 I V)
+    (e : (T 0 ∩ J).card = 0) (nw : 0 ≤ W)
+    (floor : W * (level p R U / Paths.density p R ^ U.card) ≤ normal J.card p R U) :
+    W * (Paths.density p R ^ (T 1 ∩ U).card *
       (rectLaw p R U J).mass (pin T a)) ≤ (Paths.prior p).mass (pin T a) := by
   let Z := (iid I (p 0)).mass (onSet (T 0) (a 0))
   have g : (rectLaw p R U J).mass (pin T a) ≤
@@ -48,26 +56,41 @@ theorem rect_pin_left (h : 2 ≤ J.card) (hp : 0 < Paths.density p R)
     refine joint_conditional _ _ T a (fun x _ => ?_)
     simpa only [e,pow_zero] using right_charge p R U J (T 0) x (a 0)
   have f := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left g
-    (pow_nonneg hp.le (T 1 ∩ U).card)) (retained_spec h).1.le
+    (pow_nonneg hp.le (T 1 ∩ U).card)) nw
   rw [split_prior]
   exact f.trans (by
     rw [mul_left_comm (Paths.density p R ^ _),mul_left_comm,mul_comm Z]
-    exact mul_le_mul_of_nonneg_right (leftLaw_cap h hp _ _ _) (Law.mass_nonneg _ _))
+    exact mul_le_mul_of_nonneg_right (leftLaw_cap_at h hp _ _ _ floor) (Law.mass_nonneg _ _))
+
+theorem rect_pin_left (h : 2 ≤ J.card) (hp : 0 < Paths.density p R)
+    (U : Finset I) (T : Scope 2 I) (a : Assignment 2 I V)
+    (e : (T 0 ∩ J).card = 0) :
+    retained J.card * (Paths.density p R ^ (T 1 ∩ U).card *
+      (rectLaw p R U J).mass (pin T a)) ≤ (Paths.prior p).mass (pin T a) :=
+  rect_pin_left_at h hp U T a e (retained_spec h).1.le (load_level h hp U)
+
+theorem rect_atomic_at {A : Pattern 2 I E} {W : ℝ} (r : Rectangle A U J) (h : 2 ≤ J.card)
+    (hp : 0 < Paths.density p R) (pos : 0 < W)
+    (floor : W * (level p R U / Paths.density p R ^ U.card) ≤ normal J.card p R U) :
+    Atomic A p R W⁻¹ := by
+  have low : W ≤ normal J.card p R U := (le_mul_of_one_le_right pos.le
+    ((one_le_div (pow_pos hp U.card)).mpr (level_ge p R U))).trans floor
+  refine ⟨rectLaw p R U J,rect_valid r h hp,?_⟩
+  intro T a
+  rw [le_inv_mul_iff₀ pos,Paths.price,Fin.sum_univ_two,
+    rect_left r,rect_right r]
+  rcases Nat.eq_zero_or_pos (T 0 ∩ J).card with e|e
+  · rw [e,Nat.mul_zero,zero_add]
+    exact rect_pin_left_at h hp _ _ _ e pos.le floor
+  refine le_trans ?_ (rect_pin_right_at h hp U T a e low)
+  exact mul_le_mul_of_nonneg_left
+    (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hp.le (Law.mass_one _ _) (Nat.le_add_right _ _))
+      (Law.mass_nonneg _ _)) pos.le
 
 theorem rect_upper {A : Pattern 2 I E} (r : Rectangle A U J) (h : 2 ≤ J.card) :
     Universal A (loss J.card) := by
   intro V _ p R hp
-  refine ⟨rectLaw p R U J,rect_valid r h hp,?_⟩
-  intro T a
-  rw [loss,le_inv_mul_iff₀ (retained_spec h).1,Paths.price,Fin.sum_univ_two,
-    rect_left r,rect_right r]
-  rcases Nat.eq_zero_or_pos (T 0 ∩ J).card with e|e
-  · rw [e,Nat.mul_zero,zero_add]
-    exact rect_pin_left h hp _ _ _ e
-  refine le_trans ?_ (rect_pin_right h hp U T a e)
-  exact mul_le_mul_of_nonneg_left
-    (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hp.le (Law.mass_one _ _) (Nat.le_add_right _ _))
-      (Law.mass_nonneg _ _)) (retained_spec h).1.le
+  exact rect_atomic_at r h hp (retained_spec h).1 (load_level h hp U)
 
 theorem two_rows {A : Pattern 2 I E} (r : Rectangle A U J) (h : J.card = 2) :
     Universal A (4/3) := by

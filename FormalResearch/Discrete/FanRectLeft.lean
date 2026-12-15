@@ -62,11 +62,12 @@ theorem leftLaw_charge (h : 2 ≤ d) (hp : 0 < Paths.density p R)
     exact min_le_left _ _
   · simp [b]
 
-theorem leftLaw_cap (h : 2 ≤ d) (hp : 0 < Paths.density p R)
-    (U s : Finset I) (a : I → V) :
-    retained d * (Paths.density p R ^ (s ∩ U).card * (leftLaw d p R U).mass (onSet s a)) ≤
+theorem leftLaw_cap_at {W : ℝ} (h : 2 ≤ d) (hp : 0 < Paths.density p R)
+    (U s : Finset I) (a : I → V)
+    (floor : W * (level p R U / Paths.density p R ^ U.card) ≤ normal d p R U) :
+    W * (Paths.density p R ^ (s ∩ U).card * (leftLaw d p R U).mass (onSet s a)) ≤
       (iid I (p 1)).mass (onSet s a) := by
-  have b := load_level h hp U
+  have b := floor
   rw [← mul_div_assoc,div_le_iff₀ (pow_pos hp _),mul_comm (normal d p R U)] at b
   have m := (mul_le_mul_of_nonneg_right b ((leftLaw d p R U).mass_nonneg (onSet s a))).trans
     (leftLaw_charge h hp U s a)
@@ -75,5 +76,11 @@ theorem leftLaw_cap (h : 2 ≤ d) (hp : 0 < Paths.density p R)
   have pos := (pow_pos hp U.card).trans_le (level_ge p R U)
   apply le_of_mul_le_mul_left _ pos
   linarith only [f,j]
+
+theorem leftLaw_cap (h : 2 ≤ d) (hp : 0 < Paths.density p R)
+    (U s : Finset I) (a : I → V) :
+    retained d * (Paths.density p R ^ (s ∩ U).card * (leftLaw d p R U).mass (onSet s a)) ≤
+      (iid I (p 1)).mass (onSet s a) :=
+  leftLaw_cap_at h hp U s a (load_level h hp U)
 
 end FormalResearch.Discrete.Paths.Fan

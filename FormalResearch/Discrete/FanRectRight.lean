@@ -40,9 +40,10 @@ theorem right_charge (p : Fin 2 → Law V) (R : (Fin 2 → V) → Prop)
     split <;> simp [Law.nn]
   · simp [h]
 
-theorem right_cost (U J s : Finset I) (h : 2 ≤ J.card) (hp : 0 < Paths.density p R)
-    (e : 1 ≤ (s ∩ J).card) (x b : I → V) :
-    retained J.card * (Paths.density p R ^ (U.card * (s ∩ J).card) *
+theorem right_cost_at {W : ℝ} (U J s : Finset I) (h : 2 ≤ J.card) (hp : 0 < Paths.density p R)
+    (e : 1 ≤ (s ∩ J).card) (x b : I → V)
+    (low : W ≤ normal J.card p R U) :
+    W * (Paths.density p R ^ (U.card * (s ∩ J).card) *
       ((leftLaw J.card p R U).p x * (rightLaw p R U J x).mass (onSet s b))) ≤
       (iid I (p 1)).p x * (iid I (p 0)).mass (onSet s b) := by
   have g : Paths.density p R ^ (U.card * (s ∩ J).card) * loadAt J.card p R U x ≤
@@ -54,12 +55,19 @@ theorem right_cost (U J s : Finset I) (h : 2 ≤ J.card) (hp : 0 < Paths.density
     exact q
   have v := (mul_le_mul_of_nonneg_right g ((rightLaw p R U J x).mass_nonneg (onSet s b))).trans
     (right_charge p R U J s x b)
-  have f := (mul_le_mul_of_nonneg_right (normal_lower h hp U)
+  have f := (mul_le_mul_of_nonneg_right low
     ((leftLaw J.card p R U).nn x)).trans_eq (leftLaw_atom h hp U x)
   have q := mul_le_mul_of_nonneg_left v ((iid I (p 1)).nn x)
   have z := mul_le_mul_of_nonneg_right f
     (mul_nonneg (pow_nonneg hp.le (U.card*(s ∩ J).card)) ((rightLaw p R U J x).mass_nonneg (onSet s b)))
   linarith only [q,z]
+
+theorem right_cost (U J s : Finset I) (h : 2 ≤ J.card) (hp : 0 < Paths.density p R)
+    (e : 1 ≤ (s ∩ J).card) (x b : I → V) :
+    retained J.card * (Paths.density p R ^ (U.card * (s ∩ J).card) *
+      ((leftLaw J.card p R U).p x * (rightLaw p R U J x).mass (onSet s b))) ≤
+      (iid I (p 1)).p x * (iid I (p 0)).mass (onSet s b) :=
+  right_cost_at U J s h hp e x b (normal_lower h hp U)
 
 def rectLaw (p : Fin 2 → Law V) (R : (Fin 2 → V) → Prop) (U J : Finset I) :=
   joint (leftLaw J.card p R U) (rightLaw p R U J)

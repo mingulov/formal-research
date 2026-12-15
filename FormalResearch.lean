@@ -114,3 +114,15 @@ import FormalResearch.Discrete.FanAtDensity
 import FormalResearch.Discrete.FanPressure
 import FormalResearch.Discrete.FanFixedPrice
 import FormalResearch.Discrete.FanVariablePrice
+import FormalResearch.Discrete.FanHolder
+import FormalResearch.Discrete.FanRefresh
+import FormalResearch.Discrete.FanLoomis
+import FormalResearch.Discrete.FanDebit
+import FormalResearch.Discrete.FanResponse
+import FormalResearch.Discrete.FanTail
+import FormalResearch.Discrete.FanRent
+import FormalResearch.Discrete.FanSavings
+import FormalResearch.Discrete.FanScarcity
+import FormalResearch.Discrete.FanLogLoss
+import FormalResearch.Discrete.FanFlanks
+import FormalResearch.Discrete.FanCoefficient

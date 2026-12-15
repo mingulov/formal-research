@@ -942,3 +942,106 @@ Local build: 2,331 jobs, 660 named checks with only propext,
 Classical.choice and Quot.sound, imports, prohibited-token scan
 and fresh replay passed. Combined build with the cycle draft at
 e8dddf5: 2,781 jobs and 921 named checks.
+
+## Pointwise path budgets VI: the sharp coefficient at given density
+
+This closes the leading-constant gap in the previous section for
+s=o(log d). In contrast to just taking the worst density, the
+coefficient is **1−p**. It is not necessary to assume a regular
+relation. The input definitions, flagged lower examples and
+two-weight estimate are those at d760b029e468fe3aea95b8e2dfd6eed1b9a10a9e.
+The additional derivation here is self-contained.
+
+### Statements
+
+Let s=s(d) be a positive integer width with s/log d → 0. For every
+fixed ρ>0, uniformly for ρ ≤ p < 1,
+
+    C_p(s,d) log d/d = 1−p + o(1).
+
+In particular, at every fixed 0<p<1 the ratio of C_p(s,d) to
+(1−p)d/log d tends to one, even when s grows. For s eventually at
+least two, put Q = log d + s log(1/p). Uniformly over **all**
+0<p<1, for each ε>0 and all sufficiently large d,
+
+    −ε < C_p(s,d) Q/d − (1−p) < ε + Q/d.
+
+Thus C_p Q/d = 1−p+o(1) even at varying densities whenever Q=o(d).
+See [FanCoefficient](FormalResearch/Discrete/FanCoefficient.lean)
+`price_uniform_above`, `fixed_coefficient`, `price_uniform_all`,
+`variable_coefficient`. Errors are absolute; they do not give
+relative precision as p tends to one. The second statement requires
+at least two earlier letters, not just one.
+
+### Why the earlier estimate loses a factor
+
+For an iid earlier tuple X put q(X)=volume(X)/p^s, using the
+unweighted common neighborhood. Let M=E q ≥ 1 and
+Z=E g with g=min(q,q^d). The clipped law already constructed
+suffices at factor M/Z: [FanRectUpper](FormalResearch/Discrete/FanRectUpper.lean)
+`rect_atomic_at` now exposes the normalizer explicitly. The previous
+entry points keep their original statements. A bound based only on
+q ≤ p^(−s) is too crude. Instead show that the contribution well
+above 1/p is negligible precisely when Z is small.
+
+1. For 0<η≤1/8 call q exceptional if p q > 1+4η. For each earlier
+   position i let w_i(X) be the average of g after refreshing just
+   position i from its prior. Then w_i omits i and E w_i=Z.
+   If s≥2 the column defect t^s−1−s(t−1) ≥ (t−1)^2, with t=D_y/p,
+   has mean M−1 ≤ Z. A column common to X survives the refresh with
+   probability at least D_y. Thus [FanDebit](FormalResearch/Discrete/FanDebit.lean)
+   and [FanResponse](FormalResearch/Discrete/FanResponse.lean) give
+
+       η p(1−η) q ≤ η (w_i + 1) + Z/p^s.
+
+   If Z ≤ (η²p)^s then Z/p^s ≤ η^4. On every exceptional tuple
+   this forces **all** w_i ≥ η p q. For s=1 there is no exception.
+2. Let f=q on the exceptional set and zero elsewhere. Then
+   f^(s−1) ≤ ∏_i (w_i/(ηp)). By functional Loomis–Whitney
+   (E f)^(s−1) ≤ (Z/(ηp))^s, so E f ≤ η Z. See
+   [FanTail](FormalResearch/Discrete/FanTail.lean) `overflow_small`.
+   Bounding just the probability of the set before multiplying by
+   p^(−s) would lose too much for growing s.
+   [FanHolder](FormalResearch/Discrete/FanHolder.lean),
+   [FanRefresh](FormalResearch/Discrete/FanRefresh.lean) and
+   [FanLoomis](FormalResearch/Discrete/FanLoomis.lean) prove the
+   finite weighted inequality from scratch: resample the letters
+   successively, applying Hölder to only the s−1 varying factors.
+3. Put R=1/L_d and τ=1/(η(d−1)). The tangent inequality at the
+   rescaled argument q/(1+τ), with (1+τ)^(d−1) ≥ 1/η, yields
+
+       q−1+R−τ ≤ (1−p+5η)g + f          when R ≤ η.
+
+   On averaging and using M≥1, (R−τ)M ≤ (1−p+6η)Z. When Z is
+   larger use M≤1+Z instead; when p≤η use the original star bound.
+   [FanRent](FormalResearch/Discrete/FanRent.lean),
+   [FanSavings](FormalResearch/Discrete/FanSavings.lean) and
+   [FanScarcity](FormalResearch/Discrete/FanScarcity.lean)
+   `uniform_rent` give the finite estimate
+
+       2R ≤ η^(3s+1)  ⇒  C_p R ≤ 1−p+6η + L_d τ.
+
+4. [FanLogLoss](FormalResearch/Discrete/FanLogLoss.lean) proves
+   log L_d / log d → 1, so that last hypothesis holds eventually
+   for every fixed η>0. [FanFlanks](FormalResearch/Discrete/FanFlanks.lean)
+   combines the estimate with the tagged lower bound. For p<η
+   the two-weight bound absorbs the change of normalization to Q
+   at cost at most η + Q/d + L_d/d. No density-dependent exchange
+   of limits is required.
+
+### Checks and recovery
+
+Rerun the root build and audit commands, then
+`python3 -B scripts/check_projections.py`. The independent exact
+checks cover 540 finite laws and dimensions, 15,542 tuples and
+2,635 positive-probability exceptional tuples. A separate large
+example with m=2^72 equally likely letters, uniform half-subsets
+as columns, s=3 and d=72m has nonzero exceptional mass and meets
+the very small Z hypothesis. Its three equality patterns allow
+exact bounds without constructing the giant alphabet. A common
+Bernoulli indicator on every face fails the inequality if the
+missing-coordinate condition is removed. None of these tests
+enter Lean. All seven previous path and pointwise controls passed.
+Local build: 2,343 jobs, 710 named checks within the three-axiom
+allowlist, imports, prohibited-token scan and fresh replay passed.
+Combined build with e8dddf5: 2,793 jobs, 971 named checks.

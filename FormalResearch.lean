@@ -107,3 +107,8 @@ import FormalResearch.Discrete.PackedPower
 import FormalResearch.Discrete.PackedCredit
 import FormalResearch.Discrete.PackedShort
 import FormalResearch.Discrete.TightLee
+import FormalResearch.Discrete.PackedOddSlope
+import FormalResearch.Discrete.PackedOddKernel
+import FormalResearch.Discrete.PackedOddCount
+import FormalResearch.Discrete.PackedOddField
+import FormalResearch.Discrete.PackedOddExcess

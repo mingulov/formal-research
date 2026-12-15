@@ -504,3 +504,17 @@ import FormalResearch
 #print axioms FormalResearch.Discrete.Tight.tight_leading
 #print axioms FormalResearch.Discrete.Tight.lee_61
 #print axioms FormalResearch.Discrete.Tight.lee_62
+#print axioms FormalResearch.Discrete.Tight.Packed.odd_leading
+#print axioms FormalResearch.Discrete.Tight.Packed.odd_slope
+#print axioms FormalResearch.Discrete.Tight.Packed.odd_square
+#print axioms FormalResearch.Discrete.Tight.Packed.odd_collision
+#print axioms FormalResearch.Discrete.Tight.Packed.odd_subfield_square
+#print axioms FormalResearch.Discrete.Tight.Packed.odd_projection
+#print axioms FormalResearch.Discrete.Tight.Packed.odd_return
+#print axioms FormalResearch.Discrete.Tight.Packed.odd_count
+#print axioms FormalResearch.Discrete.Tight.Packed.odd_volume
+#print axioms FormalResearch.Discrete.Tight.Packed.odd_curve_bound
+#print axioms FormalResearch.Discrete.Tight.Packed.odd_moment_witness
+#print axioms FormalResearch.Discrete.Tight.Packed.odd_moment_excess
+#print axioms FormalResearch.Discrete.Tight.Packed.tripled_rank
+#print axioms FormalResearch.Discrete.Tight.Packed.nonfour_excess

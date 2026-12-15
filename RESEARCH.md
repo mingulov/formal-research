@@ -22,6 +22,71 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## A half-field test for every odd number of rounds
+
+Continuation of [the ternary vector construction](https://github.com/mingulov/formal-research/commit/e8dddf5809e0775fccf55fc848720877fec34b41).
+For the same finite simple host definition of the exponent, all r≥3
+and odd ℓ≥3 satisfy
+
+    s(C_{rℓ}^(r)) − rℓ ≥ (r−2)/(8ℓ−2).
+
+In particular **s(C₉⁽³⁾) ≥ 9+1/22**. This improves the length-uniform
+coefficient at ℓ=3,5,7,9. Take the maximum with the previous bound;
+no improvement in the limiting coefficient as ℓ grows is claimed.
+The old (r−2)/(4ℓ−2) bound at ℓ≡2 mod 4 stays stronger.
+See [`odd_moment_excess`, `tripled_rank`, `nonfour_excess`](FormalResearch/Discrete/PackedOddExcess.lean)
+in `FormalResearch.Discrete.Tight.Packed`. The last theorem gives
+the weaker common bound for every ℓ≥2 not divisible by four.
+For every strictly smaller nonnegative correction, `odd_moment_witness`
+produces an actual finite positive-density witness, with the parameters
+chosen for that particular length and correction.
+
+### Why half a field suffices
+
+Set n=3ℓ. As before, take one uniform X in K and retain X^j for
+1≤j≤n−2, 3∤j. Now K has order 3^(2s), s≥1. Adjoin only the
+projection of X^(n−1) onto the quotient of K by vF, where F is
+the subfield of order 3^s and v is any nonsquare in K.
+
+1. For a zero-sum list, all power sums through n−2 vanish as
+   before. The final sum C=∑ xᵢ^(n−1) equals
+   ∏_{j≠i}(xᵢ−xⱼ) for **every** i: summing a monic polynomial
+   of degree n−1 leaves just the leading term. Hence
+   C^n=(−1)^binom(n,2) b², by pairing directed differences.
+   Now n is odd and −1 is a square, so C is a square, including
+   when the list already has a collision. See
+   [`odd_leading`, `odd_slope`, `odd_square`](FormalResearch/Discrete/PackedOddSlope.lean).
+2. Every element of F is a square in K by the finite-field
+   power test. Thus the kernel vF contains no nonzero square.
+   The projected test forces C=0, so a collision occurs. The
+   quotient is over the prime field and costs exactly s ternary
+   symbols, not 2s. See [`odd_projection`](FormalResearch/Discrete/PackedOddKernel.lean).
+3. Apply the old interpolation argument to get at most ℓ distinct
+   values. [`odd_return`, `odd_count`](FormalResearch/Discrete/PackedOddCount.lean)
+   give at most |K|^ℓ ℓ^n returning lists. The total signal length
+   is 2s(2ℓ−1)+s=s(4ℓ−1), so the normalized return probability
+   is at most ℓ^n/3^s. [`odd_curve_bound`](FormalResearch/Discrete/PackedOddField.lean)
+   builds the actual law. The existing `vector_host` and
+   `odd_scale` absorb fixed overhead before converting the return
+   saving to the exponent bound.
+
+### Checks and scope
+
+`python3 -B scripts/check_odd.py` rejects two shortcuts at each
+of ℓ=3,5,7,9: using no extra test or using the untwisted subfield
+as kernel. The counterexample is zero plus the (3ℓ−1)-st roots
+of unity. Exhaustion of the 24,310 nine-multisets over F₉ yields
+147,177 returning ordered lists after removing all 362,880
+all-distinct permutations. Over F₈₁ the 130 distinct nine-sets
+through zero passing the old test realize all 40 nonzero square
+slopes. These computations are controls, not proof dependencies.
+
+The five new modules passed the pinned `lake build` (2,708 cached
+and built jobs), `lake env lean FormalResearch/Audit.lean`
+(518 named checks, only propext, Classical.choice and Quot.sound),
+proof-token scan, `python3 -B scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.
+
 ## Correlated ternary triggers and a stronger short-cycle bound
 
 For the same ordered densities and simple finite hosts as

@@ -54,3 +54,15 @@ import FormalResearch
 #print axioms FormalResearch.Quantum.Erasure.metric_solution
 #print axioms FormalResearch.Quantum.Erasure.metric_identity
 #print axioms FormalResearch.Quantum.Erasure.metric_unperturbed
+#print axioms FormalResearch.Quantum.Erasure.h_zero
+#print axioms FormalResearch.Quantum.Erasure.h_one
+#print axioms FormalResearch.Quantum.Erasure.h_neg
+#print axioms FormalResearch.Quantum.Erasure.h_abs
+#print axioms FormalResearch.Quantum.Erasure.h_cont
+#print axioms FormalResearch.Quantum.Erasure.h_deriv
+#print axioms FormalResearch.Quantum.Erasure.dh_deriv
+#print axioms FormalResearch.Quantum.Erasure.curvature_crossing
+#print axioms FormalResearch.Quantum.Erasure.h_strict
+#print axioms FormalResearch.Quantum.Erasure.h_endpoint
+#print axioms FormalResearch.Quantum.Erasure.h_product
+#print axioms FormalResearch.Quantum.Erasure.finite_erasure

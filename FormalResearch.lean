@@ -5,3 +5,4 @@ import FormalResearch.Quantum.Whitening
 import FormalResearch.Quantum.JointResolvent
 import FormalResearch.Quantum.PencilLaw
 import FormalResearch.Quantum.Classicalization
+import FormalResearch.Quantum.ScalarErasure

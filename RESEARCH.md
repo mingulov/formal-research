@@ -86,3 +86,24 @@ lake env lean FormalResearch/Audit.lean
 lake env leanchecker --fresh FormalResearch
 python3 scripts/check_imports.py
 ```
+
+### Independent entropy continuation (15 Dec 2026)
+
+This branch starts at #6, `6745972bf46fc2cd9010d7a466e761bf5925d710`.
+The original pointwise result and its recorded checks above are unchanged.
+No unsaved earlier entropy continuation is relied upon.
+
+* `ScalarErasure.lean` → `finite_erasure`: candidate direct proof of §3
+  (without the quantitative remainder) and classical §4 for finite side
+  systems. Outcome i has mass pᵢ and conditional bias xᵢ; independent
+  observations multiply masses and biases. `bitDeficit` is the weighted
+  sum of h; with normalized masses this is ln 2 − H(X|R) in nats.
+  `IsErasure` permits zero-mass outcomes to have arbitrary legal bias.
+  The argument uses a decreasing curvature ratio rather than a series.
+  E.g. y = 0 or |y| = 1 gives equality for every x, so strictness cannot
+  extend to the boundary. Without independence, perfectly correlated
+  conditional biases need not multiply.
+* Checks for new modules: pending, not verified. Re-run the commands above
+  after `lake exe cache get`. Next: trace-entropy curvature in arbitrary
+  dimensions and integrating the one-sided comparison. No quantum
+  entropy or equality claim at this checkpoint.

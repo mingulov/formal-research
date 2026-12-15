@@ -1,1 +1,11 @@
 import FormalResearch.Discrete.OffsetSegment
+import FormalResearch.Discrete.TourWords
+import FormalResearch.Discrete.TourCuts
+import FormalResearch.Discrete.TourLift
+import FormalResearch.Discrete.TourSnake
+import FormalResearch.Discrete.TourDirected
+import FormalResearch.Discrete.TourSymmetric
+import FormalResearch.Discrete.TourStripes
+import FormalResearch.Discrete.TourSix
+import FormalResearch.Discrete.TourForward
+import FormalResearch.Discrete.TourExact

@@ -11,3 +11,10 @@ import FormalResearch.Discrete.TightBound
 import FormalResearch.Discrete.TightCycle
 import FormalResearch.Discrete.TightHost
 import FormalResearch.Discrete.TightUniform
+import FormalResearch.Discrete.TightRounding
+import FormalResearch.Discrete.TightProduct
+import FormalResearch.Discrete.TightWeighted
+import FormalResearch.Discrete.TightScreens
+import FormalResearch.Discrete.TightRefresh
+import FormalResearch.Discrete.TightSplice
+import FormalResearch.Discrete.TightImprovement

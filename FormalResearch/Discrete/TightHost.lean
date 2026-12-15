@@ -100,7 +100,7 @@ theorem flat_iff [Fintype V] [NeZero r] (G : Finset (Finset V)) (x : Fin ((m+2)*
 orderings of its edges; the right counts literal labelled homomorphisms. -/
 theorem tight_hypergraph [Fintype V] [Nonempty V] (G : Finset (Finset V))
     (hr : 2 ≤ r) (m : ℕ) :
-    (((ordered r G).card:ℝ) / (Fintype.card V:ℝ)^r) ^ (r*(m+2) + (r+1)*2^r - 4*r) ≤
+    (((ordered r G).card:ℝ) / (Fintype.card V:ℝ)^r) ^ (r*m + (r+3)*2^(r-2)) ≤
       (cycleHoms r m G : ℝ) / (Fintype.card V:ℝ)^((m+2)*r) := by
   let : NeZero r := ⟨by omega⟩
   have e : cycleHoms r m G = homCount (ordered r G) m :=

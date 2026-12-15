@@ -92,14 +92,15 @@ theorem Stable.exterior (h : Stable k ok b cap) {p : Law α} (hp : ok p)
 
 theorem Stable.peel (h : Stable k ok b cap) {r : ℕ} (hr : 2 ≤ r) (m : ℕ)
     (s t : List ι) (hs : 0 < s.length) (st : s.length + t.length = r)
+    {quota : ℕ} (qs : s.length ≤ quota) (qr : r ≤ quota+1)
     {p : Law α} (hp : ok p) {f : α → ℝ} (hf : p.Supports f) :
-    p.value f + (pattern s t m).length * b - r * (cap-p.H) ≤
+    p.value f + (pattern s t m).length * b - quota * (cap-p.H) ≤
       p.value (transfer k (pattern s t m) f) := by
   induction m generalizing s t p f with
   | zero =>
     have drop (i : ι) (_ : i ∈ s) : p.drop (k i) ≤ cap - p.H :=
       sub_le_sub (h.bound _ (h.update _ hp i)) le_rfl
-    have e : (s.length:ℝ) ≤ r := by exact_mod_cast (show s.length ≤ r by omega)
+    have e : (s.length:ℝ) ≤ quota := by exact_mod_cast qs
     simp only [pattern,rounds,List.nil_append]
     exact (sub_le_sub_left (mul_le_mul_of_nonneg_right e
       (sub_nonneg.mpr (h.bound p hp))) _).trans (h.exterior hp s drop hf)
@@ -127,29 +128,31 @@ theorem Stable.peel (h : Stable k ok b cap) {r : ℕ} (hr : 2 ≤ r) (m : ℕ)
     have closeCost : p.value right + b - d ≤ p'.value pivot :=
       (sub_le_sub (add_le_add le_rfl (h.base p hp i)) le_rfl).trans
         (p.backward (k i) hR)
-    have coreCost : p'.value pivot + core.length*b - r*(cap-p'.H) ≤ p'.value inner := by
-      apply ih (R++t++L) [i] _ _ (h.update _ hp i) hPivot
+    have coreCost : p'.value pivot + core.length*b - quota*(cap-p'.H) ≤ p'.value inner := by
+      apply ih (R++t++L) [i] _ _ _ (h.update _ hp i) hPivot
       · simp only [List.length_append,List.length_cons] at st ⊢
         omega
       · simp only [List.length_append,List.length_cons,List.length_nil] at st ⊢
+        omega
+      · simp only [List.length_append,List.length_cons] at st ⊢
         omega
     have openCost : p'.value inner + b ≤ p.value left :=
       (add_le_add le_rfl (h.base p hp i)).trans (p.forward (k i) hInner)
     have leftCost : p.value left + L.length*b - L.length*d ≤ p.value (transfer k L left) :=
       h.exterior hp L (fun j hj => maximal j (List.mem_toFinset.mpr
         (List.mem_append.mpr (Or.inl hj)))) hLeft
-    have len : (L.length:ℝ)+R.length+1 ≤ r := by
-      simp only [List.length_append,List.length_cons] at st
-      exact_mod_cast (show L.length+R.length+1 ≤ r by omega)
+    have len : (L.length:ℝ)+R.length+1 ≤ quota := by
+      simp only [List.length_append,List.length_cons] at qs
+      exact_mod_cast (show L.length+R.length+1 ≤ quota by omega)
     have cost := mul_le_mul_of_nonneg_right len (p.drop_nonneg (k i))
     rw [peel_pattern,transfer_append,transfer,transfer_append,transfer]
-    change p.value f + ((L ++ i :: (core ++ i :: R)).length:ℝ)*b - r*(cap-p.H) ≤
+    change p.value f + ((L ++ i :: (core ++ i :: R)).length:ℝ)*b - quota*(cap-p.H) ≤
       p.value (transfer k L left)
     simp only [List.length_append,List.length_cons,Nat.cast_add,Nat.cast_succ]
-    have balance : (r:ℝ)*(cap-p.H) = r*(cap-p'.H) + r*d := by
+    have balance : (quota:ℝ)*(cap-p.H) = quota*(cap-p'.H) + quota*d := by
       unfold d p' Law.drop
       ring
-    change ((L.length:ℝ)+R.length+1)*d ≤ (r:ℝ)*d at cost
+    change ((L.length:ℝ)+R.length+1)*d ≤ (quota:ℝ)*d at cost
     linarith only [rightCost,closeCost,coreCost,openCost,leftCost,cost,balance]
 
 theorem Stable.cyclic (h : Stable k ok b cap) (s : List ι) (hr : 2 ≤ s.length) (m : ℕ)
@@ -160,7 +163,7 @@ theorem Stable.cyclic (h : Stable k ok b cap) (s : List ι) (hr : 2 ≤ s.length
     simp only [Nat.cast_zero,zero_mul,add_zero,rounds,transfer]
     exact sub_le_self _ (mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr (h.bound p hp)))
   | succ m =>
-    have v := h.peel hr m s [] (by omega) (by simp) hp hf
+    have v := h.peel hr m s [] (by omega) (by simp) le_rfl (by omega) hp hf
     rw [pattern,List.append_nil,← rounds_snoc,rounds_length,Nat.cast_mul] at v
     exact v
 

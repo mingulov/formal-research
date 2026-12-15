@@ -63,18 +63,18 @@ theorem ordered_card [Fintype V] {G : Finset (Finset V)} (hg : ∀ e ∈ G, e.ca
 theorem tight_uniform [Fintype V] [Nonempty V] {G : Finset (Finset V)}
     (hg : ∀ e ∈ G, e.card = r) (hr : 2 ≤ r) (m : ℕ) :
     (((r.factorial * G.card : ℕ):ℝ) / (Fintype.card V:ℝ)^r) ^
-      (r*(m+2) + (r+1)*2^r - 4*r) ≤
+      (r*m + (r+3)*2^(r-2)) ≤
       (cycleHoms r m G : ℝ) / (Fintype.card V:ℝ)^((m+2)*r) := by
   rw [← ordered_card hg]
   exact tight_hypergraph _ hr m
 
-/-- Uniformity three: at most twenty extra powers at every length. -/
+/-- Uniformity three: at most six extra powers at every length. -/
 theorem triple_cycle [Fintype V] [Nonempty V] {G : Finset (Finset V)}
     (hg : ∀ e ∈ G, e.card = 3) (m : ℕ) :
-    (((6 * G.card : ℕ):ℝ) / (Fintype.card V:ℝ)^3) ^ (3*(m+2) + 20) ≤
+    (((6 * G.card : ℕ):ℝ) / (Fintype.card V:ℝ)^3) ^ (3*(m+2) + 6) ≤
       (cycleHoms 3 m G : ℝ) / (Fintype.card V:ℝ)^((m+2)*3) := by
   have h := tight_uniform hg (by decide) m
-  rw [show 3*(m+2) + (3+1)*2^3 - 4*3 = 3*(m+2)+20 by omega] at h
+  rw [show 3*m + (3+3)*2^(3-2) = 3*(m+2)+6 by omega] at h
   exact h
 
 end FormalResearch.Discrete.Tight

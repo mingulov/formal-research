@@ -1,4 +1,4 @@
-import FormalResearch.Discrete.TightBound
+import FormalResearch.Discrete.TightImprovement
 
 /-!
 # Tight-cycle inequality in terms of actual label assignments
@@ -79,15 +79,15 @@ def labeling (R : Finset (Fin r → V)) (m : ℕ) (hr : 2 ≤ r) :
 The number of blocks is m+2; there are r*(m+2) windows including wrap-around. -/
 theorem tight_cycle [Fintype V] [Nonempty V] (R : Finset (Fin r → V))
     (hr : 2 ≤ r) (m : ℕ) :
-    ((R.card:ℝ) / (Fintype.card V:ℝ)^r) ^ (r*(m+2) + (r+1)*2^r - 4*r) ≤
+    ((R.card:ℝ) / (Fintype.card V:ℝ)^r) ^ (r*m + (r+3)*2^(r-2)) ≤
       (homCount R m : ℝ) / (Fintype.card V:ℝ)^(r*(m+2)) := by
   by_cases h : R.Nonempty
   · let : Nonempty ↥R := ⟨⟨h.choose,h.choose_spec⟩⟩
-    have e := indexed_bound (w:=Subtype.val) (E:=↥R) Subtype.val_injective hr m
+    have e := reduced_bound (w:=Subtype.val) (E:=↥R) Subtype.val_injective hr m
     rw [Fintype.card_coe,Fintype.card_congr (labeling R m hr)] at e
     exact e
   rw [not_nonempty_iff_eq_empty.mp h,card_empty,Nat.cast_zero,zero_div,
-    zero_pow (show r*(m+2) + (r+1)*2^r - 4*r ≠ 0 from (exponent_pos hr m).ne')]
+    zero_pow (show r*m + (r+3)*2^(r-2) ≠ 0 by positivity)]
   positivity
 
 end FormalResearch.Discrete.Tight

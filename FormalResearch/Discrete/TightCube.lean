@@ -89,6 +89,15 @@ theorem graft_injective (hw : Function.Injective w) (hi : i ∉ s) {x y a b : E 
 def duplicate (w : E → Fin r → V) (s : Finset (Fin r)) (i : Fin r)
     (p : Law (E × E)) := (p.clone (commonKey w s i)).map graft
 
+def UniformHub [Nonempty E] (p : Law (E × E)) : Prop :=
+  ∀ f : E → ℝ, p.av (fun a => f a.1) = (uniform E).av f
+
+theorem duplicate_hub [Nonempty E] (h : UniformHub p) :
+    UniformHub (duplicate w s i p) := by
+  intro f
+  rw [duplicate,Law.av_map]
+  exact (p.clone_first (commonKey w s i) (fun x => f x.1)).trans (h f)
+
 theorem duplicate_uniform [Nonempty E] (h : UniformCurrent p) :
     UniformCurrent (duplicate w s i p) := by
   intro f
@@ -118,13 +127,16 @@ theorem duplicate_entropy [Nonempty V] (hw : Function.Injective w) (hi : i ∉ s
 
 theorem partial_cube [Nonempty E] [Nonempty V] (hw : Function.Injective w)
     (s : Finset (Fin r)) :
-    ∃ p : Law (E × E), UniformCurrent p ∧ (∀ x, 0 < p.p x → Synced w s x) ∧
+    ∃ p : Law (E × E), UniformCurrent p ∧ UniformHub p ∧
+      (∀ x, 0 < p.p x → Synced w s x) ∧
       ((r:ℝ)+s.card) * log (Fintype.card V) -
         2^s.card * (r*log (Fintype.card V) - log (Fintype.card E)) ≤ p.H := by
   induction s using Finset.induction_on with
   | empty =>
     let g : E → E × E := fun x => (x,x)
-    refine ⟨(uniform E).map g,?_,?_,?_⟩
+    refine ⟨(uniform E).map g,?_,?_,?_,?_⟩
+    · intro f
+      rw [Law.av_map]
     · intro f
       rw [Law.av_map]
     · intro x hx
@@ -134,8 +146,8 @@ theorem partial_cube [Nonempty E] [Nonempty V] (hw : Function.Injective w)
         card_empty,Nat.cast_zero,pow_zero]
       linarith
   | @insert i s hi ih =>
-    obtain ⟨p,hp,g,e⟩ := ih
-    refine ⟨duplicate w s i p,duplicate_uniform hp,duplicate_synced g,?_⟩
+    obtain ⟨p,hp,hh,g,e⟩ := ih
+    refine ⟨duplicate w s i p,duplicate_uniform hp,duplicate_hub hh,duplicate_synced g,?_⟩
     rw [card_insert_of_notMem hi,Nat.cast_add,Nat.cast_one,pow_succ]
     linarith only [e,duplicate_entropy hw hi g]
 
@@ -143,7 +155,7 @@ theorem cube [Nonempty E] [Nonempty V] (hw : Function.Injective w) :
     ∃ p : Law (E × E), UniformCurrent p ∧ (∀ x, 0 < p.p x → Compatible w x.1 x.2) ∧
       2*r*log (Fintype.card V) -
         2^r * (r*log (Fintype.card V) - log (Fintype.card E)) ≤ p.H := by
-  obtain ⟨p,hp,h,e⟩ := partial_cube hw univ
+  obtain ⟨p,hp,_,h,e⟩ := partial_cube hw univ
   rw [card_univ,Fintype.card_fin] at e
   exact ⟨p,hp,fun x hx => (h x hx).1,by linarith only [e]⟩
 

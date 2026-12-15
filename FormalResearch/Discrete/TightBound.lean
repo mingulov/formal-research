@@ -30,11 +30,12 @@ theorem Compatible.rev {x y : E} (h : Compatible w x y) : Link w y x := by
   refine ⟨z,funext fun j => ?_⟩
   by_cases e : j.val < k <;> simp [mixedWord,hz,e]
 
-theorem cycle_cost [Nonempty E] (hr : 2 ≤ r) (m : ℕ) {p : Law (E × E)}
-    (hp : UniformCurrent p) (h : ∀ a, 0 < p.p a → Compatible w a.1 a.2) :
+omit [Fintype V] in
+theorem opening_cost (m : ℕ) {p : Law (E × E)}
+    (h : ∀ a, 0 < p.p a → Compatible w a.1 a.2) :
     0 < ∑ a, weight w m a ∧
-    p.H + (m:ℝ)*r*(log (Fintype.card E) - (r-1:ℝ)*log (Fintype.card V)) -
-      r*(2*log (Fintype.card E)-p.H) ≤ log (∑ a, weight w m a) := by
+    p.H + p.value (transfer (key w) (rounds (List.finRange r) m) (closing w)) ≤
+      log (∑ a, weight w m a) := by
   let f := transfer (key w) (rounds (List.finRange r) m) (closing w)
   have hc : p.Supports (closing w) := by
     refine ⟨fun a => by unfold closing; split <;> simp,?_⟩
@@ -54,6 +55,20 @@ theorem cycle_cost [Nonempty E] (hr : 2 ≤ r) (m : ℕ) {p : Law (E × E)}
     apply p.av_congr
     intro a ha
     rw [weight,if_pos (h a ha).link]
+  obtain ⟨pos,s⟩ := p.log_sum (weight w m) hw
+  change p.H + p.value (weight w m) ≤ _ at s
+  rw [eq] at s
+  exact ⟨pos,s⟩
+
+theorem cycle_cost [Nonempty E] (hr : 2 ≤ r) (m : ℕ) {p : Law (E × E)}
+    (hp : UniformCurrent p) (h : ∀ a, 0 < p.p a → Compatible w a.1 a.2) :
+    0 < ∑ a, weight w m a ∧
+    p.H + (m:ℝ)*r*(log (Fintype.card E) - (r-1:ℝ)*log (Fintype.card V)) -
+      r*(2*log (Fintype.card E)-p.H) ≤ log (∑ a, weight w m a) := by
+  let f := transfer (key w) (rounds (List.finRange r) m) (closing w)
+  have hc : p.Supports (closing w) := by
+    refine ⟨fun a => by unfold closing; split <;> simp,?_⟩
+    exact fun a ha => by simp [closing,(h a ha).rev]
   have zero : p.value (closing w) = 0 := by
     refine Eq.trans ?_ (p.av_const 0)
     apply p.av_congr
@@ -62,9 +77,8 @@ theorem cycle_cost [Nonempty E] (hr : 2 ≤ r) (m : ℕ) {p : Law (E × E)}
   have hscan := (stable_relation w).cyclic (List.finRange r)
     (by simpa using hr) m hp hc
   rw [zero,zero_add,List.length_finRange] at hscan
-  obtain ⟨pos,s⟩ := p.log_sum (weight w m) hw
-  change p.H + p.value (weight w m) ≤ _ at s
-  rw [eq] at s
+  obtain ⟨pos,s⟩ := opening_cost m h
+  change p.H + p.value f ≤ _ at s
   change _ ≤ p.value f at hscan
   exact ⟨pos,by linarith only [s,hscan]⟩
 

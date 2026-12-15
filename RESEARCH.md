@@ -1720,3 +1720,117 @@ scripts passed. Local build: 2,440 jobs, 1,036 named checks in
 the three-axiom allowlist, imports, prohibited-token scan and
 fresh replay passed. Combined build with e8dddf5: 2,890 jobs
 and 1,297 named checks.
+
+## Pointwise path budgets XIV: the individual star, not just its worst case
+
+Continuation of 4d2896bbcec304f6e3ae33df7faeef26e560b35c.
+Fix a d-leaf star, d≥2, center earlier. Let α and β be the
+earlier and later laws, bᵢ the β-mass of the neighbors of earlier
+letter i and 0<p=∑αᵢ bᵢ<1. Set v=(1−p)/p. Write H for
+the reciprocal of the best cap on this **particular** instance.
+Then the formula
+
+    H = min(1, (1/p) ∑ᵢ αᵢ min(1,(bᵢ/p)^d))
+
+holds on **every** finite instance at density p if and only if
+
+    v<1  and  (1+v)(1−v²)^(d−1) ≥ 1.
+
+[FanClippedSwitch](FormalResearch/Discrete/FanClippedSwitch.lean)
+`exact_by_rows_iff` proves both directions, including equality
+at the switch. In particular for d=2 the criterion is p²≥1−p,
+i.e. p≥(√5−1)/2. A binary OR violates the displayed formula
+at every density outside the regime. The negative direction here
+concerns this specific formula, not all conceivable degree tests.
+
+### Why the mixed cover can become exact
+
+The empty pin gives 1. On each row one can instead pay for the
+center or for the full valid word, whichever is cheaper. This
+gives the other upper bound on H at all densities. See
+[FanStarGeometry](FormalResearch/Discrete/FanStarGeometry.lean)
+and [FanClippedExact](FormalResearch/Discrete/FanClippedExact.lean)
+`clipped_necessary` and `clipped_exact`.
+
+Use the sampler of XIII **before** its last Jensen relaxation.
+When a≥p, high rows suffice; otherwise B=min(L,p−a+z)
+and it retains min(1,(a+B M/L)/p). If B=L we are done. If
+B=p−a+z≤L, it is enough to show B Q^d≥B−z, with Q=1−x/L.
+When z=d x this follows by Bernoulli. Otherwise x=v z. Write
+t=z/L. We have B≤pL(1+t) by z≤a.
+
+* For t≤v, log concavity and the switch condition give
+  (1+t)(1−v t)^(d−1)≥1. Consequently
+  pL(1+t)(1−Q^d)≤z.
+* For t≥v, the switch condition gives (1−v²)^d≥1−v.
+  The supporting line of (1−v t)^d at t=v has slope at
+  least −1 by comparison with the secant to t=0. Thus
+  Q^d≥1−t and L(1−Q^d)≤z.
+
+In either case the proposed law can retain one whole unit.
+See [FanPriceThreshold](FormalResearch/Discrete/FanPriceThreshold.lean),
+[FanPaymentThreshold](FormalResearch/Discrete/FanPaymentThreshold.lean),
+[FanClippedMass](FormalResearch/Discrete/FanClippedMass.lean).
+Conversely, below the switch choose q just to the right of
+max(0,1−v²). Then q^(d−1)(1−p q)<1−p and 1−p q<v.
+The later-only binary cover strictly beats both 1 and the mixed
+formula; see [FanLaterSwitch](FormalResearch/Discrete/FanLaterSwitch.lean).
+
+### Sharp constant, rigidity and stability
+
+In this entire regime let u be the unique root in (0,1) of
+
+    d u^(d−1) − (d−1)p u^d = p,
+    g = (d−1) v u^d.
+
+The right side of the equation is p, not 1 as for the earlier
+clipping estimate. The worst inverse cap is 1−g. An instance
+is worst exactly when every positive earlier row has degree 1
+or p u. There is no restriction on overlaps of the low rows.
+With **both measures fixed**, a worst relation exists exactly
+when α has a subset of mass (p−p u)/(1−p u) and β has a
+subset of mass p u. If not, one strict improvement holds
+simultaneously for all relations at that density.
+
+More quantitatively let πᵢ=αᵢ(1−bᵢ)/(1−p). Every instance
+admits a law retaining at least
+
+    1−g + g E_π[(min(1,bᵢ/p)−u)^2].
+
+Indeed the mixed branch M(q) satisfies
+
+    (M(q)−(1−g))(1−p q) = v (q^d−u^d−d u^(d−1)(q−u)).
+
+The tangent remainder is at least (d−1)u^(d−2)(q−u)^2.
+Clipping to one preserves the weaker gap g(q−u)^2. Apply
+the rejection law from XII. Conversely at the two possible
+degrees the mixed cover is tight. See [FanMixedContact](FormalResearch/Discrete/FanMixedContact.lean),
+[FanStarVariance](FormalResearch/Discrete/FanStarVariance.lean),
+[FanStarRigidity](FormalResearch/Discrete/FanStarRigidity.lean)
+and [FanThresholdRigidity](FormalResearch/Discrete/FanThresholdRigidity.lean)
+`threshold_rigidity`.
+
+The fork p=3/5,d=2 already lies **outside** the universal
+mixed-price regime. Yet the same extremal classification still
+holds there, with u=1/3 and gap coefficient 1/135 instead of g.
+[FanBothExact](FormalResearch/Discrete/FanBothExact.lean)
+`fork_equality` and `fork_both` give the individual iff (row
+masses 1 or 1/5), and the fixed-priors iff (subset masses
+1/2 and 1/5). This distinguishes a worst-case formula from a
+formula for every instance.
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_switch.py`.
+The standard-library portion checked 22,018 endpoint interpolations
+and 1,564 strict binary obstructions with exact fractions. With
+`--lp` and SciPy installed, 1,360 additional numerical LPs used
+one variable per supported word and all subsets of coordinates
+as pins, without symmetry reduction. All 316 comparisons in the
+exact regime agreed within 1e−7. There were 25 strict gaps from
+the formula outside it and six fork equality cases. These LPs
+are cross-checks, not inputs to the proofs. All fifteen previous
+scripts passed. Local build: 2,455 jobs, 1,089 named checks
+in the three-axiom allowlist, imports, prohibited-token scan
+and fresh replay passed. Combined build with e8dddf5: 2,905 jobs
+and 1,350 named checks.

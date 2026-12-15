@@ -48,9 +48,19 @@ variable {h l b₀ : V → ℝ} {M₀ : ℝ}
 variable {θ : Law V} {σ ρ : V → Law (I → V)}
 
 
-theorem premium_prepaid (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
-    (e : w.av (degrees β G) = P) (ap : highMass w (degrees β G) P < P) :
-    Prepaid β G J P (orValue J.card P (remainingPoint P (highMass w (degrees β G) P))) w.p := by
+theorem premium_prepaid_with (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
+    (plan :
+      let b₀ := degrees β G
+      let a := highMass w b₀ P
+      let h := highWeight w b₀ P
+      let l := lowWeight w b₀ P
+      ∃ r : ℝ, ∃ θ : Law V,
+        (∀ i, 0 < θ.p i → b₀ i < P) ∧
+        (∀ i, l i*(1-(b₀ i/P)^J.card) = θ.p i * ((1-a)-lowMoment l b₀ J.card P)) ∧
+        0 ≤ r ∧ r ≤ 1 ∧ r*(1-a) ≤ P-a+rateSum h b₀ J.card P ∧
+        a+r*lowMoment l b₀ J.card P ≤ P ∧
+        P*W ≤ a+r*lowMoment l b₀ J.card P) :
+    Prepaid β G J P W w.p := by
   let b₀ := degrees β G
   let a := highMass w b₀ P
   let h := highWeight w b₀ P
@@ -58,8 +68,7 @@ theorem premium_prepaid (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
   let z := rateSum h b₀ J.card P
   let M := lowMoment l b₀ J.card P
   have t := weight_split w b₀ P
-  obtain ⟨r,θ,f,share,rn,rl,rj,rp,rs⟩ :=
-    premium_plan (b₀:=b₀) hd hp pl (fun _ => Law.mass_nonneg _ _) (fun _ => Law.mass_one _ _) e ap
+  obtain ⟨r,θ,f,share,rn,rl,rj,rp,rs⟩ := plan
   let B := P - (a+r*M)
   have bn : 0 ≤ B := sub_nonneg.mpr rp
   have pay (i) : r*l i*(1-(b₀ i/P)^J.card) ≤ θ.p i * (B+z) := by
@@ -85,6 +94,12 @@ theorem premium_prepaid (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
     rw [← add_mul,m]
     change (a - _ * _ * z + (r*M + (P - (a+r*M)) + _ * _ * z)) * _ = _
     ring
+
+theorem premium_prepaid (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
+    (e : w.av (degrees β G) = P) (ap : highMass w (degrees β G) P < P) :
+    Prepaid β G J P (orValue J.card P (remainingPoint P (highMass w (degrees β G) P))) w.p := by
+  exact premium_prepaid_with hd hp pl (premium_plan (b₀:=degrees β G) hd hp pl
+    (fun _ => Law.mass_nonneg _ _) (fun _ => Law.mass_one _ _) e ap)
 
 def selectedMass (w : Law V) (b : V → ℝ) (P : ℝ) :=
   if highMass w b P < P then highMass w b P else 0

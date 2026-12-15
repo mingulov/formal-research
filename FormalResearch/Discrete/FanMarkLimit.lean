@@ -17,7 +17,24 @@ variable {d t k : ℕ} {I E V : Type} [Fintype I] [DecidableEq I] [Fintype V]
 
 variable {A : Pattern 2 I E} {U J : Finset I} {C p v : ℝ}
 
-theorem finite_mark (h : Universal A C) (r : Repeats A U J) (ne : J.Nonempty)
+/-- A common factor at one prescribed relation density. The sampling
+law can depend on the input instance but not on the pin. -/
+def AtDensity (A : Pattern 2 I E) (p C : ℝ) :=
+  ∀ {V : Type} [Fintype V] (q : Fin 2 → Law V) (R : (Fin 2 → V) → Prop),
+    Paths.density q R = p → Atomic A q R C
+
+theorem at_density (h : Universal A C) (hp : 0 < p) : AtDensity A p C :=
+  fun _ _ e => h _ _ (by rw [e]; exact hp)
+
+theorem at_least_one (h : AtDensity A p C) (hp : 0 < p) (pl : p ≤ 1) : 1 ≤ C := by
+  let a := coin p hp.le pl
+  let b := coin 0 le_rfl zero_le_one
+  have g : Paths.density (sides a b) binary = p := by
+    rw [side_density]
+    simp [a,b,coin_density]
+  exact cap_ge_one (h _ _ g)
+
+theorem finite_mark_at (h : AtDensity A p C) (r : Repeats A U J) (ne : J.Nonempty)
     (hp : 0 < p) (pl : p < 1) (hv : 0 ≤ v) (vl : v ≤ 1) (m : ℕ) [NeZero m] :
     1 ≤ C * ((U.card:ℝ)*(1-v)/(1-p*v) +
       ((U.card:ℝ)^2*shortfall m + (v^U.card)^J.card)/p^U.card) := by
@@ -35,7 +52,7 @@ theorem finite_mark (h : Universal A C) (r : Repeats A U J) (ne : J.Nonempty)
     field_simp
     ring
   have pe := eq.symm ▸ hp
-  have a := split_charge r ne (p:=markPrior m q t) (R:=markAllows) pe (h _ _ pe)
+  have a := split_charge r ne (p:=markPrior m q t) (R:=markAllows) pe (h _ _ eq)
     (pow_nonneg hv U.card) flagged (letterRepeat U) (letter_local _) (by
       intro x hx
       rw [mark_volume q t U x hx,eq]
@@ -48,9 +65,15 @@ theorem finite_mark (h : Universal A C) (r : Repeats A U J) (ne : J.Nonempty)
     U.card*(1-v)/(1-p*v) by unfold w; field_simp] at a
   exact a.trans (mul_le_mul_of_nonneg_left (add_le_add_right
     (div_le_div_of_nonneg_right (add_le_add_left (letter_cost m q U) _)
-      (by positivity)) _) (zero_le_one.trans (universal_ge h)))
+      (by positivity)) _) (zero_le_one.trans (at_least_one h hp pl.le)))
 
-theorem repeated_mark (h : Universal A C) (r : Repeats A U J) (ne : J.Nonempty)
+theorem finite_mark (h : Universal A C) (r : Repeats A U J) (ne : J.Nonempty)
+    (hp : 0 < p) (pl : p < 1) (hv : 0 ≤ v) (vl : v ≤ 1) (m : ℕ) [NeZero m] :
+    1 ≤ C * ((U.card:ℝ)*(1-v)/(1-p*v) +
+      ((U.card:ℝ)^2*shortfall m + (v^U.card)^J.card)/p^U.card) :=
+  finite_mark_at (at_density h hp) r ne hp pl hv vl m
+
+theorem repeated_mark_at (h : AtDensity A p C) (r : Repeats A U J) (ne : J.Nonempty)
     (hp : 0 < p) (pl : p < 1) (hv : 0 ≤ v) (vl : v ≤ 1) :
     1 ≤ C * ((U.card:ℝ)*(1-v)/(1-p*v) + v^(U.card*J.card)/p^U.card) := by
   have a : Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
@@ -66,6 +89,11 @@ theorem repeated_mark (h : Universal A C) (r : Repeats A U J) (ne : J.Nonempty)
   filter_upwards [eventually_ge_atTop 1] with m hm
   let : NeZero m := ⟨by omega⟩
   rw [pow_mul]
-  exact finite_mark h r ne hp pl hv vl m
+  exact finite_mark_at h r ne hp pl hv vl m
+
+theorem repeated_mark (h : Universal A C) (r : Repeats A U J) (ne : J.Nonempty)
+    (hp : 0 < p) (pl : p < 1) (hv : 0 ≤ v) (vl : v ≤ 1) :
+    1 ≤ C * ((U.card:ℝ)*(1-v)/(1-p*v) + v^(U.card*J.card)/p^U.card) :=
+  repeated_mark_at (at_density h hp) r ne hp pl hv vl
 
 end FormalResearch.Discrete.Paths.Fan

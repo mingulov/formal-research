@@ -41,19 +41,24 @@ theorem permission_rate (hs : 1 ≤ s) (hd : 2 ≤ d) (hp : 0 < p) (pl : p < 1) 
         (div_le_div_of_nonneg_left (by positivity) pn g)
     _ = _ := by unfold x L; field_simp
 
-theorem repeated_log (h : Universal A C) (r : Repeats A U J) (hs : 1 ≤ U.card)
+theorem repeated_log_at (h : AtDensity A p C) (r : Repeats A U J) (hs : 1 ≤ U.card)
     (hd : 2 ≤ J.card) (hp : 0 < p) (pl : p < 1) :
     J.card*(1-p) ≤ C * (log J.card - U.card*log p + (1-p)) := by
   obtain ⟨v,vp,vl,eq,low⟩ := permission_rate hs hd hp pl
   have ne : J.Nonempty := card_pos.mp (by omega)
-  have a := repeated_mark h r ne hp pl vp.le vl
+  have a := repeated_mark_at h r ne hp pl vp.le vl
   rw [eq] at a
   have b := a.trans (mul_le_mul_of_nonneg_left (add_le_add_left low _)
-    (zero_le_one.trans (universal_ge h)))
+    (zero_le_one.trans (at_least_one h hp pl.le)))
   have pn := sub_pos.mpr pl
   have dp : 0 < (J.card:ℝ) := by positivity
   have e : (log J.card - U.card*log p)/(J.card*(1-p)) + 1/J.card =
       (log J.card - U.card*log p + (1-p))/(J.card*(1-p)) := by field_simp
   rwa [e,← mul_div_assoc,le_div_iff₀ (by positivity),one_mul] at b
+
+theorem repeated_log (h : Universal A C) (r : Repeats A U J) (hs : 1 ≤ U.card)
+    (hd : 2 ≤ J.card) (hp : 0 < p) (pl : p < 1) :
+    J.card*(1-p) ≤ C * (log J.card - U.card*log p + (1-p)) :=
+  repeated_log_at (at_density h hp) r hs hd hp pl
 
 end FormalResearch.Discrete.Paths.Fan

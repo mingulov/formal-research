@@ -838,3 +838,107 @@ Earlier controls were rerun. Local build: 2,317 jobs, 593 named
 checks with only propext, Classical.choice and Quot.sound, fresh
 replay, imports and prohibited-token scan passed. The combined build
 with the cycle draft at a74fd95 passed (2,366 jobs, 770 named checks).
+
+## Pointwise path budgets V: the rectangle at prescribed density
+
+This section fixes the **relation density** p in (0,1). The constant
+C_p(s,d) is the infimum of all simultaneous cylinder factors valid
+at exactly that density on K_{s,d}. The law itself is allowed to
+depend on the instance, not on the pin. The previous section took
+the worst case over densities; its sharp growing-width result does
+not answer this question. The statements below are self-contained
+extensions of the definitions at commit 6a287dbe160f920a4c20e06b0e0fdae870f25657.
+They use no additional facts about the source problem.
+
+### Results and scope
+
+For s,d ≥ 2 set Q = log d − s log p, A = (s−1)(d−1), and take the
+positive root δ determined by
+
+    δ^(d−1) = p^s ((A−1)/A)^(A−1) / (d−1),      0^0 = 1.
+
+With L_d the star factor, [FanAtDensity](FormalResearch/Discrete/FanAtDensity.lean)
+`rectangular_cost`, `biclique_cost` prove
+
+    max(1, (1−p)d/(Q+1−p)) ≤ C_p(s,d) ≤ min(L_d, 1/(1−δ)).
+
+The upper bound is constructive. The lower bound uses the same
+finite flagged targets as before; [FanMarkLimit](FormalResearch/Discrete/FanMarkLimit.lean)
+`AtDensity`, `finite_mark_at`, `repeated_mark_at` and
+[FanMarkLog](FormalResearch/Discrete/FanMarkLog.lean) `repeated_log_at`
+check that they keep p **exactly** fixed. The previous universal
+theorems remain corollaries. No attainment of the infimum is assumed.
+
+* [FanPressure](FormalResearch/Discrete/FanPressure.lean) `price_distance`:
+  (C_p−1)(log(d−1)−s log p) ≤ d−1.
+* [FanFixedPrice](FormalResearch/Discrete/FanFixedPrice.lean) `fixed_density`:
+  C_p(s,d) is within positive p-dependent factors of
+  **1+d/(log d+s)** simultaneously for all s,d ≥ 2. In particular,
+  it stays bounded for s at least proportional to d.
+* [FanVariablePrice](FormalResearch/Discrete/FanVariablePrice.lean)
+  `price_tends_one`: even when p varies, if s log(1/p)/d → ∞ then
+  C_p → 1. This includes fixed d with s → ∞ at fixed p.
+  `price_asymptotic`: if d → ∞, p → 0 and Q = o(d), then C_p Q/d → 1.
+  The squeeze pays only L_d/d on either side in addition to p and Q/d.
+
+The fixed-density equivalence is **not** asserted uniformly as p → 1.
+Neither this statement nor the varying-density limits settle the
+unrestricted large-width sharp constant.
+
+### Why use two column weights?
+
+Write D_y for the chance that the earlier letter accepts y and
+t_y=max(p,D_y)/p. Give column y weights
+
+    v_y = (1+s(t_y−1))/t_y^s,        h_y = max(p,D_y)^(−s/d).
+
+For an iid earlier tuple X let L and R be the later prior mass of
+columns accepting all s letters, weighted by v and h respectively
+and each divided by p^s. Set g=min(L,R^d). Tilt the earlier prior by
+g, then draw the d active later slots independently from the common
+neighborhood weighted by h. Inactive slots do not change.
+
+1. [FanTwoWeights](FormalResearch/Discrete/FanTwoWeights.lean)
+   and [FanInterpolation](FormalResearch/Discrete/FanInterpolation.lean):
+   v ≤ 1 and v(D/p)^s ≥ 1+s(D/p−1). Thus M=E L ≥ 1.
+   Every shorter weighted moment E[v(D/p)^k], 0 ≤ k ≤ s, is ≤ M.
+   [FanWeightedSlice](FormalResearch/Discrete/FanWeightedSlice.lean)
+   proves the averaging and deletion identities, including zero masses.
+2. [FanWidth](FormalResearch/Discrete/FanWidth.lean):
+   with x=(1+s(t−1))/t, y=1/t we have (d−1)x+Ay=d−1+A.
+   Weighted AM–GM gives x^d y^(A−1) ≤ (d/(d−1))^d ((A−1)/A)^(A−1).
+   Keeping both dimensions matters: for d=2 and s≥3 the shape
+   multiplier in δ is at most 1/2, not the width-two value 1.
+   [FanAllowance](FormalResearch/Discrete/FanAllowance.lean)
+   takes z^d=δ/(d−1). The scalar inequality gives v ≤ d z^(d−1) h;
+   the tangent at z gives g ≥ L−δ. Thus
+   [FanNormalizer](FormalResearch/Discrete/FanNormalizer.lean)
+   obtains E g ≥ M−δ ≥ (1−δ)M.
+3. [FanDualLaw](FormalResearch/Discrete/FanDualLaw.lean) constructs
+   one supported law. With only j active earlier pins,
+   [FanDualLeft](FormalResearch/Discrete/FanDualLeft.lean) deletes
+   the j conditions from L and uses the shorter moment bound.
+   The price p^(−j) and the factor M cancel before the final loss.
+4. With k ≥ 1 active later pins we have L ≤ R, hence g ≤ R^k.
+   Let D be the smallest degree of a pinned later letter. All s−j
+   free earlier letters must accept this one. After the path prices,
+   the remaining factor is at most
+
+       p^j D^(s−j) max(p,D)^(−sk/d) ≤ 1.
+
+   See [FanDualRight](FormalResearch/Discrete/FanDualRight.lean)
+   and [FanMixed](FormalResearch/Discrete/FanMixed.lean).
+   There is no distinctness assumption on the letters.
+
+### Checks and recovery
+
+Rerun the pinned root commands and `python3 -B scripts/check_density.py`.
+The separate enumeration uses s divisible by d so all probabilities
+are rational. It checks all partial pin orbits on 624 instances
+(87,208 orbits), including zero prior weights, and checks the
+intercept after powering. This control is not used in the proof.
+All six previous path and pointwise scripts passed again.
+Local build: 2,331 jobs, 660 named checks with only propext,
+Classical.choice and Quot.sound, imports, prohibited-token scan
+and fresh replay passed. Combined build with the cycle draft at
+e8dddf5: 2,781 jobs and 921 named checks.

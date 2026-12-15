@@ -100,3 +100,17 @@ import FormalResearch.Discrete.FanMarkLog
 import FormalResearch.Discrete.FanWindow
 import FormalResearch.Discrete.FanOptimal
 import FormalResearch.Discrete.FanLeading
+import FormalResearch.Discrete.FanWidth
+import FormalResearch.Discrete.FanAllowance
+import FormalResearch.Discrete.FanTwoWeights
+import FormalResearch.Discrete.FanInterpolation
+import FormalResearch.Discrete.FanWeightedSlice
+import FormalResearch.Discrete.FanNormalizer
+import FormalResearch.Discrete.FanDualLaw
+import FormalResearch.Discrete.FanDualLeft
+import FormalResearch.Discrete.FanDualRight
+import FormalResearch.Discrete.FanMixed
+import FormalResearch.Discrete.FanAtDensity
+import FormalResearch.Discrete.FanPressure
+import FormalResearch.Discrete.FanFixedPrice
+import FormalResearch.Discrete.FanVariablePrice

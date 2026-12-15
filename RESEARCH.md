@@ -1909,3 +1909,64 @@ Next: prove the enclosures and the rational matrix convolution in
 Lean, then eliminate `Triangle` and transfer sharpness to the
 reciprocal Petz region. This is one order only, not a real-order
 or unrestricted-parameter claim.
+
+## Kernel certificate, I: packing and the full continuous lift error
+
+**Status.** The one-dimensional approximation step is now entirely
+in Lean, including a proof of the digit evaluator itself. This is
+progress toward `Triangle`, not a discharge of that hypothesis yet.
+The earlier quartic approximation remains a separate reproducible
+witness; the kernel route uses *sextics* to allow a looser and
+simpler error estimate in the two-variable step.
+
+* [PackedDigit](FormalResearch/Quantum/PackedDigit.lean) through
+  [PackedForm](FormalResearch/Quantum/PackedForm.lean) prove a
+  signed-coefficient test. For a finite list of terms (i,c), pack
+  Σ c B^i with 2 Σ |c| < B. Any negative coefficient after grouping
+  at the lowest position would force its residue into the upper
+  half. Strip the lowest digit, divide by B and induct. The real
+  evaluation is therefore nonnegative for **any** nonnegative
+  assignment to exponent positions. Products encode the bivariate
+  powers X^a Y^b at index a+rb; a separate bound ensures a<r,
+  so positions add without wrap. The potentially enormous formal
+  lists occur only as existential witnesses; only sums, sizes,
+  degree bounds and digit tests are reduced.
+* [PackedChart](FormalResearch/Quantum/PackedChart.lean) uses
+  kernel integer reduction on the explicit homogeneous sextics
+  (`chart`) and the earlier quartic root bracket. Specifically
+  `equation_test`, `A_test`, `ratio_test`, `gNumerators`,
+  `error_test`, and `shade_both` in SixLiftOrder. Width 64 and
+  B=2^512 are **checked** to suffice; the formal real argument
+  does not depend on an external polynomial library.
+* [SixBracket](FormalResearch/Quantum/SixBracket.lean) through
+  [SixCard](FormalResearch/Quantum/SixCard.lean) connect the
+  tests to the true implicit complementary price root, its cap,
+  the two mixed rows (opposite interval endpoints where needed),
+  and both reciprocal coordinates. `chart_data` proves that for
+  z=a/(a+b)=(1−t)/(19/25) with a≥0, b>0, the nine lifts satisfy
+
+      Π₀(a,b)>0,   |Z_i(t)| ≤ 2,   |Π_i(a,b)| ≤ 2Π₀(a,b),
+      1500000 (a+b) |Π_i(a,b)−Π₀(a,b) Z_i(t)| ≤ a Π₀(a,b).
+
+* [SixLens](FormalResearch/Quantum/SixLens.lean) `makeLens`
+  realizes both certificates for the complete required triangle,
+  including t=k. Put X=(t−k)/(1−t), Y=(k−6/25)/(1−t).
+  Use (a,b)=(1,X+Y) on the left and (1+X,Y) on the right.
+  Thus both absolute approximation errors after normalization
+  are bounded by (2+X)/(1500000 (1+X+Y)).
+
+Local Lean: `lake build` (3,169 jobs), `lake env lean
+FormalResearch/Audit.lean` (1,645 named checks; only propext,
+Classical.choice, Quot.sound), imports, prohibited-token scan
+and `lake env leanchecker --fresh FormalResearch`. Additional check:
+
+    python3 -B scripts/check_six_chart.py
+
+SymPy reads the sextics directly from the Lean file. All 44
+univariate tests pass (maximum degree 34), and the previous 55
+products work with these new lifts too: all 5,640 degree-fourteen
+coefficients pass with charge (2p+q)/1000. The independent quartic
+checker still reproduces all 3,102 signs and rejects the broken
+control. Next: propagate analytic errors through the two bilinear
+forms, verify each signed residual in the kernel, then connect
+those signs to the general matrix inequality.

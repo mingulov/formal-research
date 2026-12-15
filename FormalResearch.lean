@@ -240,3 +240,15 @@ import FormalResearch.Quantum.SixWedge
 import FormalResearch.Quantum.SixCross
 import FormalResearch.Quantum.SixPin
 import FormalResearch.Quantum.SixTriangle
+import FormalResearch.Quantum.PackedDigit
+import FormalResearch.Quantum.PackedProduct
+import FormalResearch.Quantum.PackedValue
+import FormalResearch.Quantum.PackedForm
+import FormalResearch.Quantum.PackedChart
+import FormalResearch.Quantum.SixBracket
+import FormalResearch.Quantum.SixKnot
+import FormalResearch.Quantum.SixPole
+import FormalResearch.Quantum.SixLift
+import FormalResearch.Quantum.SixLiftOrder
+import FormalResearch.Quantum.SixCard
+import FormalResearch.Quantum.SixLens

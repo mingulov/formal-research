@@ -23,7 +23,7 @@ def bernstein(c, z):
     return sum(a * comb(n, i) * z**i * (1-z)**(n-i) for i, a in enumerate(c))
 
 
-def univariate(data):
+def univariate(data, eps=R(1, 32000)):
     """Prove the coordinate boxes on the whole interval 6/25 <= t < 1."""
     _, z = field('z', QQ)
     t = 1 - z*R(19, 25)
@@ -90,7 +90,6 @@ def univariate(data):
 
     bottom = lift(vl, vu, al, bu, ru)
     top = lift(vu, vl, au, bl, rl)
-    eps = R(1, 32000)
     for i, (low, high) in enumerate(zip(bottom, top), 1):
         certify(f'lower {i}', (low+eps*z)*photos[0] - photos[i])
         certify(f'upper {i}', photos[i] - (high-eps*z)*photos[0])
@@ -190,29 +189,29 @@ def multinomial(a, b, c):
     return comb(a+b+c, a)*comb(b+c, b)
 
 
-def homogeneous(data, mats):
+def homogeneous(data, mats, degree=4, charge=760):
     # z_t=p, 1-z_t=q+w; z_k=p+q, 1-z_k=w. Clear one common integer.
-    den = lcm(1520, *(int(x.q) for row in mats for A in row for x in A))
+    den = lcm(2*charge, *(int(x.q) for row in mats for A in row for x in A))
     scaled = [[[int(den*x) for x in A] for A in row] for row in mats]
     out = [defaultdict(int) for _ in range(47)]
     Q = data['Q']
     for bi, (a, b, c) in enumerate(tri(2)):
-        for i, j, l in tri(4):
-            for m, n, h in tri(4):
+        for i, j, l in tri(degree):
+            for m, n, h in tri(degree):
                 exponent = (a+i+m, b+j+n, c+l+h)
                 factor = multinomial(a, b, c)*multinomial(i, j, l)*multinomial(m, n, h)
                 lift = [r[i]*s[m+n] for r in Q for s in Q[:7]]
-                # (2p+q)(p+q+w)/760 has Bernstein controls (2a+b)/1520.
-                cost = (den//1520)*(2*a+b)*lift[0]
+                # (2p+q)(p+q+w)/charge has controls (2a+b)/(2*charge).
+                cost = (den//(2*charge))*(2*a+b)*lift[0]
                 for poly, A in zip(out, scaled[bi]):
                     poly[exponent] += factor*(sum(x*y for x, y in zip(lift, A))-cost)
     for j, poly in enumerate(out):
-        require(set(poly) == set(tri(10)), 'coverage')
+        require(set(poly) == set(tri(2*degree+2)), 'coverage')
         require(min(poly.values()) >= 0, ('sign', j, min(poly.items(), key=lambda p:p[1])))
-        require(poly[(10, 0, 0)] > 0, ('strict', j))
-    print('degree-10 coefficients:', sum(map(len, out)),
+        require(poly[(2*degree+2, 0, 0)] > 0, ('strict', j))
+    print(f'degree-{2*degree+2} coefficients:', sum(map(len, out)),
           'zero:', sum(x == 0 for p in out for x in p.values()),
-          'strict p^10:', len(out))
+          f'strict p^{2*degree+2}:', len(out))
 
 
 def main():

@@ -10,7 +10,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Metric tours on finite abelian groups | [#14](https://github.com/mingulov/impwaf/pull/14) | Not started |
 | Linear offset maximum-segment index | [#15](https://github.com/mingulov/impwaf/pull/15) | Local split lemma candidate, checks pending |
 | Streaming MPHF construction | [#16](https://github.com/mingulov/impwaf/pull/16) | Not started |
-| Tight-cycle density, upper exponent | [#17](https://github.com/mingulov/impwaf/pull/17), BRIDGE + SCANS §3 | Theorem checked for simple hypergraphs and finite ordered relations (product laws); improved constant; see below |
+| Tight-cycle density, two-sided exponent | [#17](https://github.com/mingulov/impwaf/pull/17), BRIDGE + SCANS §3 + FLUX | Two-sided bounds for simple hosts; improved constants, finite witnesses and leading term; upper bound also for product laws |
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
 | Binary information combining | #18, ERASURE.md | Not started |
@@ -43,8 +43,8 @@ This improves the constants of both private drafts (for triples, 44
 in BRIDGE and 20 in SCANS). It is a
 uniform additive-constant **upper bound on the exponent** in the
 normalization of [Lee, §6, Conjectures 6.1 and 6.2](https://arxiv.org/pdf/2509.08680#page=19).
-It is a direct finite inequality, not a Lean definition of the extremal
-exponent or a proof of its matching lower bound. No claim to priority.
+The original checkpoint was a direct finite inequality. The continuation
+below also formalizes the extremal exponent and its matching lower order. No claim to priority.
 
 * `cycleHoms` counts all maps from Fin (ℓ*r) to V taking every
   consecutive r-window to an edge. `shift_val` proves that indexing is
@@ -149,6 +149,124 @@ The controls are not premises. Recover starting at `tight_uniform`,
 then `tight_cycle`, `reduced_bound`, `reduced_log` and `splice`.
 The [earlier scan-only checkpoint](https://github.com/mingulov/formal-research/commit/81f7f4e45e5d33162fa53682a727fa0b5e9bb4c2)
 passed 96 named checks, fresh local replay and [CI validation of 275 declarations](https://github.com/mingulov/formal-research/actions/runs/49440022485).
-For the positive excess lower bound the separate FLUX construction is not formalized
-here. The starter proof has a narrower import but an unchanged statement
+The starter proof has a narrower import but an unchanged statement
 and proof.
+
+## Positive excess uniform in the uniformity (15 Dec 2026)
+
+Source: [FLUX §§1–3](https://github.com/mingulov/impwaf/blob/edb0e6a841f589fc3eaed3db2efa7aa3c03258d4/research/2026-12-14-trust-saffron/FLUX.md)
+at `edb0e6a841f589fc3eaed3db2efa7aa3c03258d4`. We keep the three
+special roles, a shared triple trigger and the ternary clock, but
+**replace** the facet colours by two vertex phases and pair masks.
+This proves the claimed order by a different finite construction, not a
+line-by-line verification of the facet colouring or a concentration lemma.
+
+**Main result.** In `FormalResearch.Discrete.Tight`, `tight_excess`
+in `ClockLower.lean` proves, simultaneously for r ≥ 3 and ℓ ≥ 2,
+
+    0 < −log(1−exp(−2π/√3)) / log 9
+      ≤ s(C_{rℓ}^(r)) − rℓ ≤ (r+3)2^(r−2) − 2r.
+
+The lower constant (about 0.012260725) works for **all** r. FLUX had
+(r−1) log 3 in the denominator, equal to log 9 only for triples. The
+upper bound is still uniform only in ℓ for fixed r. The conclusion is
+a matching order in ℓ, not a best constant, convergence of the excess,
+or a claim about priority.
+
+* `TightExponent.lean`: `edgeD`, `cycleD`, `spectrum` and `sidorenko`
+  implement [Lee v2, Def. 1.2](https://arxiv.org/pdf/2509.08680#page=2):
+  the supremum of nonnegative real s attained by some nonempty finite
+  host with positive cycle density equal to the s-th power of the edge
+  density. This s includes the edge count. `sidorenko_forall` derives
+  the host inequality without presupposing attainment of the supremum.
+* `TightLee.lean`: `excess_at_length` takes ℓ literally (the underlying
+  functions use m = ℓ−2). `finite_witness` produces an actual finite
+  positive-density host violating the power inequality at **every**
+  smaller nonnegative correction, with a possibly different host for
+  each correction. `tight_leading` proves s/ℓ → r for each fixed r ≥ 3.
+  `lee_61` specializes to r = 3 and `lee_62` exhibits a multiplicative
+  constant chosen before ℓ for r ≥ 4, precisely the two targets on
+  [p. 19](https://arxiv.org/pdf/2509.08680#page=19).
+
+### Lower proof, in audit order
+
+1. A vertex consists of a role in {0,1,2} ⊔ [k] (k = r−3), an ID
+   in a finite group J, and a pair of ternary phases for each of q
+   copies. All roles must occur once per edge. Each copy prescribes
+   the sum of the r phase pairs by two equations in Z/3:
+
+       X = U02 + U12 + B + Σ Aₑ,
+       Y = U01 + U12 − B + Σ A′ₑ.
+
+   Uij is indexed by the two IDs in roles i,j, Aₑ and A′ₑ by the
+   IDs in extra role e and role 0, and B by the three core IDs. All
+   these random tables are independent; U12 and B are each shared
+   across the two equations. The host for any fixed tables is an
+   ordinary simple r-graph (`graph_uniform`). For **every** table,
+   one role ordering and completion of the last phase pair give
+   `edge_density` ≥ 1/(r^r 9^q). Discarding other orders is harmless
+   after q → ∞. No edge density concentration is needed.
+2. `fixed_roles` forces every successful cycle to repeat one permutation.
+   `Consistent.total` sums window equations over ℓ blocks at a fixed
+   offset. Those phase sums do not change when moving one role across
+   the cut. For a pair table the changes at its two roles are opposite
+   (`pair_opposite`). If IDs are distinct **within each role**, its
+   change is uniform: `pairDiff_onto` inserts a single nonzero cell,
+   and `mask_uniform` proves joint uniformity of 2k+3 changes.
+3. `forced` fixes all 2k+3 changes and equates two core trigger changes.
+   In either cyclic orientation that equality forces the sum of the
+   3ℓ trigger entries to vanish in Z/3 (`sum_triggers`).
+   `trigger_distinct` establishes their independence from distinct
+   table indices, including ℓ = 2. `phase_det` gives **at most**
+   9^(r−1) assignments once an initial block minus one phase pair
+   is specified as free data. Only necessity is used, not a converse
+   solvability claim. Thus, writing n = rℓ, one copy succeeds with
+   probability at most
+
+       9^(r−1−n) 3^(−2k−3) Pr[Σ B = 0] = 9^(−n) · 3 Pr[Σ B = 0].
+
+4. `clock_formula` uses the nontrivial cube root of unity to compute
+   3 Pr[Σ B = 0] exactly. `clock_length` chooses a Bernoulli trigger
+   whose complex moment has argument 2π/(3·3ℓ). Its (3ℓ)-th power has
+   negative real part, and cos x + √3 sin x ≤ exp(√3 x) yields the
+   uniform cap `clockFactor` = 1−exp(−2π/√3). `one_copy` and
+   `repeat_bound` raise the resulting bound to q **conditional on the
+   same roles and IDs**, never multiplying the role cost by q.
+5. The bijection in `labeled_rate` averages over all vertex maps,
+   including repeated vertices. `collision_bound` charges bad IDs
+   by at most rℓ²/|J|. `clock_average` and `finite_clock` combine this
+   with the unconditional edge bound. `repeated_clock` takes |J| → ∞
+   at fixed q first. `sidorenko_lower` then takes arbitrarily large q
+   to discard the constant r^r. These are bounds on a supremum over
+   finite hosts, not an infinite random host premise.
+
+### Recovery and cross-checks
+
+Resume from `tight_excess`, `finite_clock`, `clock_average`, `one_copy`,
+`forced`, and `sum_triggers`; the Lean files are directly imported.
+Use the earlier cache line plus:
+
+```sh
+lake exe cache get Mathlib.Analysis.SpecialFunctions.Pow.Real Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds Mathlib.Data.ZMod.Basic Mathlib.Tactic.Abel Mathlib.Tactic.FinCases
+lake build
+lake env lean FormalResearch/Audit.lean
+lake env leanchecker --fresh FormalResearch
+python3 scripts/check_imports.py
+python3 scripts/check_tight_cycles.py
+python3 scripts/check_clock.py
+```
+
+The independent Python control builds raw equations on physical
+windows, eliminates all phase and mask variables over Z/3 and checks
+for rank 2n−1 with a single residual equation containing all 3ℓ triggers
+with the same sign. All 2,650 tests passed: all role permutations for
+r = 3…6 at ℓ = 2, 3, 5 plus 40 seeded larger instances through r = 26.
+Deleting the shared 12 mask leaves two constraints already for r = 3,
+ℓ = 2. At θ = 1/4 the six-trigger return factor is 3810/4096,
+**before** role cost. The checks are not Lean premises.
+
+Local Lean 4.33.0 / pinned Mathlib: the combined build passed (2,253
+jobs), 243 named checks used only propext, Classical.choice and
+Quot.sound. Fresh kernel replay of the combined root, the direct-import
+check and the prohibited-token scan all passed. The earlier upper controls
+were rerun unchanged (2,016 uniform and 2,016 weighted inequalities).

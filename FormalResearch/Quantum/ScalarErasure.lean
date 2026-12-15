@@ -58,11 +58,13 @@ theorem dh_deriv {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     HasDerivAt dh (1/(1-x^2)) x := by
   have hp : 1 + x ≠ 0 := by linarith [hx.1]
   have hm : 1 - x ≠ 0 := by linarith [hx.2]
-  have hs : 1 - x^2 ≠ 0 := by nlinarith [mul_pos (show 0 < 1+x by linarith [hx.1])
-    (show 0 < 1-x by linarith [hx.2])]
+  have hs : 1 - x^2 ≠ 0 := by
+    have v := mul_pos (show 0 < 1+x by linarith [hx.1]) (show 0 < 1-x by linarith [hx.2])
+    nlinarith
   have a := ((hasDerivAt_id' x).const_add 1).log hp
   have b := ((hasDerivAt_id' x).const_sub 1).log hm
   convert! (a.sub b).div_const 2 using 1
+  rw [show (1-x^2) = (1+x)*(1-x) by ring]
   field_simp
   <;> ring
 
@@ -141,9 +143,11 @@ theorem h_strict {x y : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) (hy : y ∈ Ioo (0:ℝ) 
       k t * (1-t^2) * (1-(t*y)^2) = log 2 * y^2 * (1-t^2) - h y * (1-(t*y)^2) := by
     have p := pos t ht
     have q := sub_pos.mpr (square_lt ht)
-    unfold k
-    field_simp
-    <;> ring
+    have shift (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+        (log 2 * (1/b*y*y) - 1/a*h y)*a*b = log 2 * y^2*a - h y*b := by
+      field_simp
+      <;> ring
+    exact shift _ _ q p
   have a := mul_nonpos_of_nonpos_of_nonneg
     (mul_nonpos_of_nonpos_of_nonneg kr (sub_pos.mpr (square_lt hr')).le) (pos r hr').le
   have b := mul_nonneg (mul_nonneg ks (sub_pos.mpr (square_lt hs')).le) (pos s hs').le

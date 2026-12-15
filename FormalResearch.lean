@@ -6,3 +6,7 @@ import FormalResearch.Quantum.JointResolvent
 import FormalResearch.Quantum.PencilLaw
 import FormalResearch.Quantum.Classicalization
 import FormalResearch.Quantum.ScalarErasure
+import FormalResearch.Quantum.Averaging
+import FormalResearch.Quantum.UniformCalculus
+import FormalResearch.Quantum.SpectralCoordinates
+import FormalResearch.Quantum.MixedPencil

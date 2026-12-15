@@ -107,3 +107,17 @@ No unsaved earlier entropy continuation is relied upon.
   after `lake exe cache get`. Next: trace-entropy curvature in arbitrary
   dimensions and integrating the one-sided comparison. No quantum
   entropy or equality claim at this checkpoint.
+
+### Curvature infrastructure (development)
+
+* `Averaging` and `UniformCalculus`: candidate positive extension of
+  uniform averaging on bounded functions. Positivity is not assumed on
+  unbounded tests. All uses of continuity or differentiation through
+  the extension require uniform bounds on a compact window.
+* `SpectralCoordinates` and `MixedPencil`: candidate trace tangent and
+  exact gradient divided difference. They use independent left/right
+  eigenbases, including repeated eigenvalues. See `entropy_tangent`
+  and `UniformAvg.gradient_delta`.
+* Development state: unverified. First scalar-only CI exposed an
+  indentation and rational simplification issue; these have been
+  revised. Next checkpoint requires the full CI replay.

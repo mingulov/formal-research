@@ -1,1 +1,13 @@
 import FormalResearch.Discrete.OffsetSegment
+import FormalResearch.Discrete.TightEntropy
+import FormalResearch.Discrete.TightCloning
+import FormalResearch.Discrete.TightCells
+import FormalResearch.Discrete.TightPeeling
+import FormalResearch.Discrete.TightModel
+import FormalResearch.Discrete.TightSweep
+import FormalResearch.Discrete.TightCube
+import FormalResearch.Discrete.TightCount
+import FormalResearch.Discrete.TightBound
+import FormalResearch.Discrete.TightCycle
+import FormalResearch.Discrete.TightHost
+import FormalResearch.Discrete.TightUniform

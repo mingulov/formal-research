@@ -5,9 +5,9 @@
 This is a public Lean research workspace. Treat branches, draft PRs, logs and artifacts as public. Keep private notes, credentials and unpublished third-party material out of them. Use public references or self-contained statements.
 
 - Work on a separate branch and maintain one draft PR per research direction. Open it early so CI checks subsequent pushes. Update the same PR as the proof evolves. Never push directly to main.
-- Keep the PR in draft until the owner requests review readiness. Summarize the precise claim, assumptions, remaining gaps, checks and recovery steps. Identify any dependency on another PR.
+- Leave research PRs open as drafts indefinitely, including after all proofs pass CI. Record completion, assumptions, remaining gaps, checks, dependencies and recovery steps in the draft itself. Do not mark ready for review, close the PR, delete its branch or promote results to main unless Denis Mingulov explicitly requests that action. Do not add research summaries or links to main to announce progress.
 - Merge only after Denis Mingulov explicitly authorizes that specific PR and the current revision passes CI. If the code changes after approval, obtain fresh permission. Never enable auto-merge or bypass checks. Green CI alone grants no permission.
-- Selected completed results belong in [mingulov/math](https://github.com/mingulov/math). Obtain separate permission before transferring work, publishing externally or creating a release.
+- Do not copy results to other repositories (including mingulov/math), publish externally or create releases without a separate explicit request from Denis Mingulov.
 
 ## Formalization standards
 
@@ -24,7 +24,7 @@ This is a public Lean research workspace. Treat branches, draft PRs, logs and ar
 ## CI and release policy
 
 - Run Lean proof checks on every pull request, including drafts, on pushes to main and on manual dispatch. For a branch without a PR, use manual dispatch if verification is needed. Cancel superseded runs for the same ref.
-- Before merge, verify that the latest PR run of **Lean proof checks / verify** succeeded. Recheck after base changes that affect the proof. Report failures, cancellations and pending runs accurately.
+- At each completed research milestone, verify that the latest PR run of **Lean proof checks / verify** succeeded. Recheck after base changes that affect the proof. Report failures, cancellations and pending runs accurately.
 - Require a pinned Lean and Mathlib build, fresh kernel replay, the project-wide axiom allowlist, named theorem dependency reports and `python3 scripts/check_imports.py`. Do not relax these checks to get a green build.
 - Pin external actions by full commit SHA. Use read-only repository permissions and no persisted checkout credentials. Keep PR verification independent of secrets. Mathlib caching is allowed. Rebuild project proofs from source.
 - CI verifies research only. Do not configure automatic deployments, releases or publication.

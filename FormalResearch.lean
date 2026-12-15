@@ -44,3 +44,16 @@ import FormalResearch.Quantum.RenyiCQ
 import FormalResearch.Quantum.QuarticMoments
 import FormalResearch.Quantum.QuarticProduct
 import FormalResearch.Quantum.QuarticBEC
+import FormalResearch.Quantum.RenyiSupport
+import FormalResearch.Quantum.QuarticEquality
+import FormalResearch.Quantum.FifthMoments
+import FormalResearch.Quantum.FifthOrder
+import FormalResearch.Quantum.FifthProduct
+import FormalResearch.Quantum.FifthBEC
+import FormalResearch.Quantum.SixthWords
+import FormalResearch.Quantum.SixthMoments
+import FormalResearch.Quantum.SixthGram
+import FormalResearch.Quantum.SixthOrder
+import FormalResearch.Quantum.SixthCovariance
+import FormalResearch.Quantum.SixthProduct
+import FormalResearch.Quantum.SixthBEC

@@ -571,3 +571,12 @@ import FormalResearch.Discrete.FanSliceLoad
 import FormalResearch.Discrete.FanSliceGain
 import FormalResearch.Discrete.FanSliceWitness
 import FormalResearch.Discrete.FanSliceWide
+import FormalResearch.Discrete.FanRungBound
+import FormalResearch.Discrete.FanRungSeven
+import FormalResearch.Discrete.FanRungScale
+import FormalResearch.Discrete.FanRungLoad
+import FormalResearch.Discrete.FanRungPeak
+import FormalResearch.Discrete.FanRungLaw
+import FormalResearch.Discrete.FanRungWindow
+import FormalResearch.Discrete.FanRungEdge
+import FormalResearch.Discrete.FanRungTransition

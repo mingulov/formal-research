@@ -3755,3 +3755,68 @@ built jobs), `lake env lean FormalResearch/Audit.lean` (2,103 named
 checks, only propext, Classical.choice and Quot.sound), proof-token
 scan, `python3 scripts/check_imports.py` and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+## Pointwise path budgets XXXII: a staircase and a seven-letter obstruction
+
+Continuation of `0c7105b4ca754aafcb194f98696c433a9902bc39`, under the same hypotheses, notation and
+degree convention as XXX–XXXI. Let J be the supremum under the same
+budget as B, but restricted to the row-size profile of one full row
+and n−1 rows each missing a single cell. It is identical for **all**
+placements of the missing cells: see
+[`rung_realize`](FormalResearch/Discrete/FanRungPeak.lean).
+
+### A strict finite separation
+
+At n=7, k/d=56/55, **every** admissible comparison on this profile
+gives less than 1243/1225, but five complete columns plus one cell
+at 55→56 gives more. Thus no maximizer has this row profile.
+For gap h the earliest permissible start is 55h. Removing the
+upper clip from both width bills can only increase their ratio;
+the unclipped ratio decreases with the starting degree.
+The bounds for h=1, h=2 and all h≥3 respectively are
+
+    (1+6Q^55)/(1+6Q^56), (1+6Q^110)/(1+6Q^112), 1+18Q^165(1−Q),
+
+where Q=42/43. The witness has ratio
+(7/36+(35/36)^55)/(7/36+(35/36)^56). The strict comparisons
+and the entire infinite tail are certified, not a search cutoff.
+See [`rung_bound`, `rung_order`, `rung_long`](FormalResearch/Discrete/FanRungBound.lean)
+and [`rung_seven`, `rung_seven_excludes`](FormalResearch/Discrete/FanRungSeven.lean).
+This does not identify the seven-letter maximum or claim minimality of seven.
+
+### The exact asymptotic loss
+
+* If e/(n² log n)→x∈(0,1) with j<1/x<j+1, j a positive
+  integer, then n²(J−1)→j whereas n²(B−1)→1/x. Thus
+  n²(B−J)→1/x−j>0, and the profile fails to maximize
+  eventually. [`rung_law`, `rung_loss`](FormalResearch/Discrete/FanRungLaw.lean)
+* If j≥2 is a fixed integer and je/n²−log n→y∈ℝ, then
+  n²(J−1)→max(j−1, j/(1+exp y)), while n²(B−1)→j.
+  The gap is positive throughout this moving window.
+  [`rung_transition`, `rung_edge_loss`](FormalResearch/Discrete/FanRungTransition.lean)
+
+The key distinction is integer rounding of the *increment*. Short
+increments h≤j have excess at most (1−Q^j)/Q^j. Longer increments
+require D≥h(e−1), and h Q^(h(e−1)) decreases once 2Q^(e−1)≤1.
+At nonintegral reciprocal scale, the latter tail becomes negligible,
+and D=ej, K=D+j reaches the former bound asymptotically.
+At integral reciprocal scale, isolate the j-th increment: starts
+j(e−1) and je differ by a bounded shift, so they have the same
+discounted limit, competing with the undiscounted (j−1)-st increment.
+See [load limits](FormalResearch/Discrete/FanRungScale.lean),
+[lower and upper controls](FormalResearch/Discrete/FanRungLoad.lean),
+[window limits](FormalResearch/Discrete/FanRungWindow.lean) and
+[three-way split](FormalResearch/Discrete/FanRungEdge.lean).
+The adjustable-column law of XXXI has no such staircase.
+
+### Checks and recovery
+
+`python3 -B scripts/check_rung.py` confirmed the rational witness,
+1,120 exact comparisons (158 with active clipping), 1,904 tail
+bounds and 36 separate 500-digit diagnostics. These controls are
+not proof dependencies. The nine new FanRung modules passed the
+pinned `lake build` (3,110 cached and built jobs),
+`lake env lean FormalResearch/Audit.lean` (2,134 named checks, only
+propext, Classical.choice and Quot.sound), proof-token scan,
+`python3 -B scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

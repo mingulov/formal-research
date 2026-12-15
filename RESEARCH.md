@@ -1940,3 +1940,122 @@ sixteen scripts passed. Local build: 2,474 jobs, 1,141 named
 checks under the three-axiom allowlist, imports, prohibited-token
 scan and fresh replay. Combined with e8dddf5: 2,924 jobs and
 1,402 named checks.
+
+## Pointwise path budgets XVI: the margin-only approximation dichotomy
+
+Continuation of e5ca7cc5403138d599b8e63804e2b21f212f42c6.
+Fix any d≥2 and feasible density 0<p<1 for finite uniform matrices
+(equivalently, rational p). Suppose two square zero-one matrices on
+the same alphabet have density p and identical **indexed row and
+column counts**. How far apart can the prices on t disjoint d-stars
+be, allowing any joint sampler?
+
+* If p≥p_d of XV, the prices agree for every t.
+* If p<p_d, there are two **fixed** such matrices and constants
+  1≤A<B for which one admits cap A^t while the other requires at
+  least B^t for every t. Neither matrix size nor density changes.
+
+Thus even a finite comparison factor depending on d,p alone is
+possible iff factor one works. See
+[FanMarginDichotomy](FormalResearch/Discrete/FanMarginDichotomy.lean)
+`finite_margin_factor_iff`,
+[FanMarginSeparation](FormalResearch/Discrete/FanMarginSeparation.lean)
+`uniform_separation` and
+[FanMarginPower](FormalResearch/Discrete/FanMarginPower.lean).
+Here `starCopies t d` has the centers and leaves in the common
+index type; the unused sites in the opposite parts are harmless.
+
+For a **single** nonempty forest with maximum branching degree d,
+the same switch characterizes when the margins determine the price.
+This holds for all real 0<p<1 with arbitrary priors (even strictly
+positive priors on six letters suffice for failure), and for all
+rational 0<p<1 with uniform priors. See
+[FanMarginSwitch](FormalResearch/Discrete/FanMarginSwitch.lean)
+`margin_density_switch` and
+[FanMarginUniform](FormalResearch/Discrete/FanMarginUniform.lean)
+`uniform_margin_density_switch`. These are pointwise sampler
+results, not additional restrictions on the entropy bound.
+
+### Changing four entries
+
+Take q,a,b as in XV: b=pq, a=(p−b)/(1−b), 1−a>p and
+J=a/p+q^d<1. Choose small positive τ,u with 2τ<1−a−p,
+2u<min(b,1−b). Write v=(1−a−p−2τ)/2. Give the earlier
+and later alphabets masses
+
+    earlier:  a, p, τ, τ, v, v
+    later:    b−2u, u, u, u, u, 1−b−2u.
+
+Row 0 accepts everything, rows 1,4,5 accept A={0,1,2}.
+Rows 2,3 in the block matrix accept {0,3,4} and A;
+in the spread matrix they accept {0,3,2} and {0,1,4}.
+Every nonuniversal row has mass b and every column keeps
+its mass. See [FanMarginDegree](FormalResearch/Discrete/FanMarginDegree.lean).
+
+Bound the block retention (inverse price) from above by
+covering row 0, the leaf words A^d, and row 2 words not in A^d.
+For the spread retention use a feasible law from below:
+
+    block  ≤ J + (τ/p) (q^d−((b−2u)/p)^d)
+    spread ≥ J + (2τ/p) (q^d−((b−u)/p)^d).
+
+These are strictly separated by strict convexity. See
+[FanMarginAligned](FormalResearch/Discrete/FanMarginAligned.lean)
+`aligned_offer` and
+[FanMarginSpread](FormalResearch/Discrete/FanMarginSpread.lean)
+`offer_gap`, `spread_prepaid`.
+
+For the lower certificate allocate a/p to row 0 with one
+mandatory redraw outside A, and q^d to row 1 conditional iid
+on A. Give each exceptional row its full mixed-pin mass on
+words outside A^d. Pins containing a letter outside A cost
+at most (a+2τ)/p; complete leaf pins in A get no exceptional
+contribution. For k<d pinned leaves in A the scaled slack is
+
+    p−a(1−k/d)−p q^(d−k) ≥ (p−a−p q^d)/d.
+
+Choose 2τd≤p−a−p q^d. This handles all partial pins; see
+[FanMarginEscape](FormalResearch/Discrete/FanMarginEscape.lean)
+through [FanMarginCharge](FormalResearch/Discrete/FanMarginCharge.lean).
+For a forest choose one τ small enough for all branching degrees
+where J<1. The other components already have a unit guarantee
+for the spread matrix. Tensorization gives the gap, including
+against arbitrary couplings. See
+[FanMarginComponents](FormalResearch/Discrete/FanMarginComponents.lean)
+and [FanMarginForest](FormalResearch/Discrete/FanMarginForest.lean).
+
+### Removing the weights without changing any cap
+
+At any positive density, for **any arity and pattern**, splitting
+letters into fibers and pulling back the relation preserves all
+feasible caps:
+[FanCloneInvariant](FormalResearch/Discrete/FanCloneInvariant.lean)
+`clone_iff`. Push a fine sampler down; in the opposite direction
+sample each fine letter independently within its prescribed fiber
+according to the conditional prior. The full pin bound rules out
+positive sampler atoms over null prior atoms. See
+[FanClonePin](FormalResearch/Discrete/FanClonePin.lean).
+Choose rational parameters by strictness and continuity at
+rational p, then clear the denominators on one common alphabet
+for both priors. This realizes p exactly; see
+[FanMarginRational](FormalResearch/Discrete/FanMarginRational.lean)
+and [FanClonePair](FormalResearch/Discrete/FanClonePair.lean).
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_margins.py`.
+Independent exact-fraction controls (not Lean inputs) included
+two uniform pairs with **exact** prices:
+
+* 6×6, d=3, p=4/9: 512/489 versus 1.
+* 8×8, d=2, p=7/16: 343/340 versus 1.
+
+Use respectively one or two universal rows, then copies of {0,1},
+and two final rows {0,1},{2,3} or {0,2},{1,3}. The script checks
+primal certificates against every cylinder and a matching cover:
+6,260 pins here and 58,653 more on nine perturbations. No claim
+of minimal alphabet or sharpness of the general perturbation
+bounds. All prior seventeen scripts passed. Local build: 2,500
+jobs, 1,210 named three-axiom checks, imports, prohibited-token
+scan and fresh replay. Combined with e8dddf5: 2,950 jobs and
+1,471 named checks.

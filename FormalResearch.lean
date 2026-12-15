@@ -1,1 +1,7 @@
 import FormalResearch.Discrete.OffsetSegment
+import FormalResearch.Quantum.Variational
+import FormalResearch.Quantum.TrialSplit
+import FormalResearch.Quantum.Whitening
+import FormalResearch.Quantum.JointResolvent
+import FormalResearch.Quantum.PencilLaw
+import FormalResearch.Quantum.Classicalization

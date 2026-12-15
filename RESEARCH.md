@@ -3204,3 +3204,149 @@ and built jobs), `lake env lean FormalResearch/Audit.lean`
 `lake env leanchecker --fresh FormalResearch`,
 `python3 scripts/check_imports.py`, proof-token scan and the above
 independent controls passed.
+
+## Pointwise path budgets XXVII: all widths and degree pairs with arbitrary priors
+
+This continues 841cde317009e78f4e6b590cd1072de072e8b241. The quantifiers change here:
+the two independent priors can now be optimized, not just the relation.
+A result in this model does not assert the same asymptotics on
+uniform square tables. There is no uniform lower bound on edge
+density. The sampling law under comparison can still correlate all
+vertices, and must satisfy every pointwise pin at once.
+
+### One explicit scalar, one fixed support
+
+For n≥2 and 2≤d<k let W(n,d,k) be the supremum of C_k/C_d over
+all n-letter alphabets, their two product priors and Boolean
+relations with 0<P<1. The **same** instance is used for both prices.
+Put m=n−1, c=c_k=1/L_k, h=k−d and
+
+    u = min( m^(−1/d), (d c/(h m))^(1/k) ),
+    D = m u^d / (c + m u^k).
+
+Then **W≥D at each finite triple**, and
+
+    W(n,d,k) / D → 1     as k→∞, uniformly in n≥2 and 2≤d<k.
+
+In particular d can remain fixed. There is no bounded-ratio,
+fixed-gap or convergent-width assumption. For each desired factor
+y>1 there is a threshold on k alone after which one can choose
+two priors on the **single table** with a full row and all other
+rows accepting just their own diagonal entry. Their price ratio
+beats every competitor on at most n letters up to the factor y.
+Only the priors vary with the two degrees, size and precision,
+not the competitor.
+
+The finite lower and the relative optimum are
+[`wide_lower`](FormalResearch/Discrete/FanWideLower.lean) and
+[`weighted_lower`, `weighted_profile`](FormalResearch/Discrete/FanWidePeak.lean).
+The formal alphabet size is N+2 (so m=N+1).
+[`wide_upper`](FormalResearch/Discrete/FanWideUpper.lean) and
+[`universal_jump_table`](FormalResearch/Discrete/FanWideUniversal.lean)
+give the simultaneous quantifiers. These are statements about all
+finite laws, not bounds on the performance of a particular LP solver.
+
+### Strict alphabet hierarchy
+
+For k=2d, abbreviate L=L_{2d}. The scalar reduces exactly to
+
+    D = sqrt(mL)/2      if m≤L,
+        mL/(m+L)        if m≥L.
+
+Thus for each fixed n, W(n,d,2d)²/L → (n−1)/4. On **every**
+strictly larger alphabet the single table above eventually beats
+all smaller-alphabet tables and priors. Even n=2 gives unbounded
+doubling response, in contrast to fixed uniform priors in XXIII.
+This does not contradict the binary sharp cap at a single degree.
+See [`double_model`](FormalResearch/Discrete/FanWideDouble.lean)
+and [`weighted_double`, `double_fixed`, `double_strict`](FormalResearch/Discrete/FanWideStrict.lean).
+
+### Why an alphabet loses one whole letter
+
+Track the center masses x_i of an optimal d-star law, scaled to
+sum H_d. The row-wise pin bounds give x_i≤q_i^d with
+q_i=min(1,b_i/P). Transport through all h new leaves without
+intermediate reoptimization. Each row has final scaled mass
+**exactly** x_i q_i^h. Restore high rows just once, as in XXVI.
+The low set S={i:b_i<P} has at most m members since someone
+attains the mean. Define q by ∑_{i∈S} x_i=m q^d. A common tangent
+
+    k q^h x_i ≤ d x_i q_i^h + h q^k
+
+gives ∑_{i∈S} x_i q_i^h ≥ m q^k after summation. Writing
+A=min(1,α{b_i≥P}/P), this yields the coupled inequalities
+
+    H_d ≤ A + m q^d,       H_k ≥ A + (1−A) m q^k,       m q^d ≤ 1.
+
+See [`flow_many`, `flow_refill`](FormalResearch/Discrete/FanWideTrace.lean),
+[`wide_moment`](FormalResearch/Discrete/FanWideMoment.lean) and
+[`wide_reduce`](FormalResearch/Discrete/FanWideReduce.lean).
+Dropping the subtraction of one letter would lose a genuine
+constant for fixed alphabets.
+
+### Two upper regimes, without a gap restriction
+
+The scalar D maximizes min(1,m q^d)/(c+m q^k) over q≥0.
+At u, either m u^d=1 or h m u^k=d c; the same power tangent
+proves optimality in both cases. See
+[`wide_arg`](FormalResearch/Discrete/FanWideModel.lean) and
+[`wide_opt_all`](FormalResearch/Discrete/FanWideOpt.lean).
+
+Take fixed 0<θ≤1/4. The tilted premium estimate of XXVI gives
+A+θ H_k≥c+(log θ)/k≥(1−θ)c eventually because L_k/k→0.
+If A≥θ then X=C_k/C_d≤1/θ. Otherwise the coupled inequalities
+give X≤1+(1+θ)D/(1−θ). This controls all D≥1/θ².
+For smaller D the additive error is not negligible. Write t=h/k.
+The row-count bound and the scalar trial q=(θ m L_k)^(−1/k)
+give, respectively,
+
+    X ≤ (2 m L_k)^t,
+    min(θ L_k, (θ m L_k)^t) ≤ (1+θ) D.
+
+As k grows, a bounded D forces the second branch and t uniformly
+small, so (2/θ)^t≤1+θ eventually. This also covers h→∞.
+See [`wide_additive`](FormalResearch/Discrete/FanWideLarge.lean),
+[`wide_coarse`, `wide_probe`](FormalResearch/Discrete/FanWideCoarse.lean)
+and [`wide_small`](FormalResearch/Discrete/FanWideSmall.lean).
+
+### A lower bound with no rounding loss
+
+Take s=max(u,u_k) where u_k is the clipping corner. On the fixed
+table use one full row, one distinguished diagonal entry and m−1
+ordinary diagonal entries. For a real scale r tending to infinity
+the center probabilities are (1−s)/r, 1−(1−s+m−1)/r and 1/r
+per ordinary entry. The leaf probabilities are 1−(s+(m−1)u)/r,
+s/r and u/r per ordinary entry. Their true edge density divided
+by 1/r tends to one. The dedicated-column equality of XXV gives
+
+    H_j → min(1, 1−s+s^j+(m−1)u^j).
+
+This is at least m u^d at d and at most c+m u^k at k. Raising
+the distinguished entry to the clipping corner if necessary
+keeps its full starting contribution. If u=1, D≤1 and the
+lower bound needs no limit. All strict tests below D use finite,
+positive-density witnesses; no attainment at zero is assumed.
+See [`wide_sample`](FormalResearch/Discrete/FanWideBlocks.lean),
+[`wide_trial`](FormalResearch/Discrete/FanWideTrial.lean) and
+[`wide_contact`](FormalResearch/Discrete/FanWideLower.lean).
+
+### Checks, negative control and recovery
+
+`python3 -B scripts/check_wide.py --lp` checks 1,050 rational
+degree pairs, 175 scalar profiles with 350,350 independent trials,
+and 516 uncompressed LPs with 225,310 pins, 933 comparisons and
+104 dedicated equalities. These are independent controls.
+The approximation is **not** an exact finite identity. For n=2,
+d=2, k=8, the full-row/diagonal relation with earlier probabilities
+(1/16,15/16) and later probabilities (13/16,3/16) gives the ratio
+10561676744005/4903947862837>2. Yet D<2: c₈>1/4 since
+8(3/4)⁷>1, and 2(1/4+x⁴)−x≥1/8 for x≥0 by the tangent
+at 1/2, applied with x=q².
+
+The 17 proof files from FanWideFlow through FanWideStrict passed
+the pinned `lake build` (3,047 cached and built jobs),
+`lake env lean FormalResearch/Audit.lean` (1,927 named checks;
+only propext, Classical.choice and Quot.sound),
+`lake env leanchecker --fresh FormalResearch`,
+`python3 scripts/check_imports.py`, proof-token scan and the
+controls above. No priority claim.

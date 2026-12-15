@@ -2611,3 +2611,133 @@ large matrices in memory. Previous controls passed. Local build:
 2,619 jobs, 1,562 named checks under the three-axiom allowlist,
 imports, prohibited-token scan and fresh replay. Combined with
 e8dddf5: 3,069 jobs and 1,823 named checks.
+
+## Pointwise path budgets XXII: one exact number reads every branching count
+
+Continuation of e255ecd07000baea9db3ebf243d761404aa1e5f3.
+
+### Two cutoff-free probes
+
+For any finite disjoint stars D write h_j for the number of earlier
+vertices with j distinct later neighbors, j≥2. Write C_D(R) for the
+least pointwise cap on the given finite probability space and relation.
+The relations below are fixed before D, with uniform independent priors.
+
+* **One table.** At the 2×2 OR relation (a row or a column, density
+  3/4), C_D determines every h_j. Conversely, equality of all h_j
+  implies equality of C_D. See
+  [FanPrimeBinary](FormalResearch/Discrete/FanPrimeBinary.lean)
+  `binary_decodes`.
+* **One ratio.** There are two 96×96 relations R,S of density 3/16,
+  with the same indexed row sums and the same indexed column sums,
+  for which C_D(R)/C_D(S) has exactly the same distinguishing power.
+  See [FanPrimeUniform](FormalResearch/Discrete/FanPrimeUniform.lean)
+  `contrast_decodes`. The two probes are alternatives. The second
+  does not purport to be an elementary switch.
+
+Neither statement needs any upper bound on the degrees, the number
+of centers, or their multiplicities. Isolates and single-edge stars
+are invisible. The conclusion is about **exact rational readings
+on integer profiles**, not a stable linear inverse on real profiles
+as in XIX. No complexity claim is made for computing a price given
+an arbitrary instance.
+
+### Why these particular probes work
+
+For the binary relation the exact OR formula gives inverse star
+price H_j=(2/3)(1+(2/3)^j). Thus
+
+    C_D = ∏_{j≥2} ( 3^{j+1} / [2(3^j+2^j)] )^{h_j}.
+
+For the other pair take disjoint eight-letter blocks U,V of the 96
+later letters. Initially 84 earlier letters accept exactly U, and
+the other 12 accept its complement. Change 9 of each group to use
+V in place of U. This changes exactly 288 incidences, preserving both
+indexed margins. The two inverse prices for j≥2 are
+
+    H_j(R)=2/3+(4/9)^j,       H_j(S)=2/3+(3/2)(4/9)^j.
+
+For either table, the high centers pay 2/3, using an iid law outside
+both U and V. This is feasible because the outside has mass 5/6,
+well above p=3/16. The U-only group pays the entire common word at
+the later pin rate. After the change, add all V-only words on the
+9 switched low letters at their mixed rate. The low groups and the
+high group use pairwise disjoint supports on every nonempty later
+pin. At the empty pin their combined cost is at most 26/27.
+Matching upper covers for the retained mass use exactly those three
+kinds of pins. See [FanPrimePay](FormalResearch/Discrete/FanPrimePay.lean),
+[FanPrimeCover](FormalResearch/Discrete/FanPrimeCover.lean) and
+[FanPrimeValue](FormalResearch/Discrete/FanPrimeValue.lean).
+With T_j=3^j+2^j, the single-star price ratio is 3 T_{2j−2}/T_{2j−1}.
+
+### The arithmetic ingredient is classical
+
+Every T_n (n≥1) has a prime factor absent from all earlier positive
+indices. This is a special case of the primitive-divisor theorem;
+see K. Zsigmondy, [Zur Theorie der Potenzreste](https://zenodo.org/records/2131326),
+Monatshefte für Mathematik und Physik 3 (1892), 265–284. The Lean
+proof derives exactly the needed instance rather than assuming it.
+
+Write n=c m with c a power of two and m odd. Möbius inversion of
+log T_{c j} on divisors j of m gives a sum strictly larger than
+c φ(m)−2: the total normalized error is bounded by the geometric
+series in 2/3. For each prime p dividing T_n, p≥5, put
+t=ord_p(−(3/2)^c). Lifting the exponent gives the inverted valuation
+zero except at m=t or m=t p^a, a≥1. In the latter case its value
+is one, and p has to be the largest prime divisor of m since t divides
+p−1. But log p < c φ(m)−2 in that case, since φ(m)≥p−1.
+Hence m=t must occur (n=1 is immediate). Comparing powers equal
+to −1 modulo p excludes every earlier index, even with a different
+two-part. See [FanPrimeLog](FormalResearch/Discrete/FanPrimeLog.lean),
+[FanPrimeValuation](FormalResearch/Discrete/FanPrimeValuation.lean),
+[FanPrimeLast](FormalResearch/Discrete/FanPrimeLast.lean) and
+[FanPrimeFresh](FormalResearch/Discrete/FanPrimeFresh.lean)
+`plus_primitive`.
+
+Now compare two readings at their largest differing degree.
+Cross-multiplication and the new prime in the corresponding denominator
+force equality of those multiplicities. This works even when the
+new prime occurs to higher order. See
+[FanPrimeInjective](FormalResearch/Discrete/FanPrimeInjective.lean)
+`reading_injective`, `fork_ladder` and `contrast_ladder`.
+
+### Resolution and decoding
+
+Let N bound the number of vertices in stars with at least two leaves,
+that is, ∑_{j≥2}(j+1)h_j. The reduced numerator of the OR price is
+**exactly** three to this active size. Inverse prices therefore lie on
+the mesh 3^(−N). For the contrast, the numerator and denominator
+are both at most 9^N, so distinct readings differ by at least 81^(−N).
+See [FanPrimePrecision](FormalResearch/Discrete/FanPrimePrecision.lean)
+`binary_reduced`, [FanPrimeSpacing](FormalResearch/Discrete/FanPrimeSpacing.lean)
+`binary_spacing`, and [FanPrimeHeight](FormalResearch/Discrete/FanPrimeHeight.lean)
+`ratio_spacing`.
+
+Conversely, (d,d+2) and (d+1,d+1) each use two centers and 2d+2
+leaves. The difference of their **inverse** binary prices is exactly
+(4/81)(2/3)^d. The absolute difference of their contrasts is at most
+3(4/9)^d. See [FanPrimeClose](FormalResearch/Discrete/FanPrimeClose.lean)
+and [FanPrimeNoise](FormalResearch/Discrete/FanPrimeNoise.lean).
+Thus Θ(N) fractional bits are sufficient and necessary in order
+for guaranteed separation under arbitrary absolute observation error,
+even for the pair of readings together. This does not claim optimal
+constants in the exponent.
+
+The independent decoder in `scripts/check_probe.py` needs no
+factorization: descend from the bit length of the reduced denominator
+and peel off the full token as many times as it divides. No token at
+a larger absent degree can divide what remains, by its new prime.
+All denominator tokens survive reduction: for the contrast, odd and
+even indices of T cannot share primes by the same parity argument.
+The decoder is an auxiliary implementation, not a Lean runtime claim.
+
+### Checkpoint
+
+Rerun the root commands and `python3 -B scripts/check_probe.py`.
+The script checks the explicit 96×96 margins, 9,560 nonzero packing
+cylinders at degrees 2 through 6, 2,004 exact decoding round trips,
+and 200 equal-size comparisons. Previous controls passed. Standalone:
+2,956 jobs, fresh replay, imports, prohibited-token scan and 1,652
+named checks under the three-axiom allowlist. Combined with e8dddf5:
+3,105 jobs and 1,913 named checks. Next question: how large must
+a uniform table be for a robust distinction between large degrees?

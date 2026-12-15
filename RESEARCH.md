@@ -2259,3 +2259,146 @@ is a proof input. The prior nineteen scripts passed.
 Local build: 2,546 jobs, 1,321 named checks under the three-axiom
 allowlist, imports, prohibited-token scan and fresh replay.
 Combined with e8dddf5: 2,996 jobs and 1,582 named checks.
+
+## Pointwise path budgets XIX: all differences of forest prices
+
+Continuation of d8255f267b2f27132045c13ff178e1b38d8fd80d.
+Fix a maximum degree D and a density 0<p<1. Call a degree
+2≤j≤D active if p<p_j, with the exact cutoff from XV. Write
+h_j(F) for the number of earlier vertices of F with j distinct
+later neighbors. Let F,G be arbitrary disjoint star forests of
+maximum degree ≤D, allowing isolates and repeated edges. Put
+
+    B(R) = C_F(R)/C_G(R),
+    M = Σ_{active j} |h_j(F)−h_j(G)|.
+
+The forests need not live on the same vertex sets. Their
+prices are evaluated at the same target relation and priors.
+
+* At **every real density** p, the indexed row masses suffice
+  to determine B on all finite instances iff M=0. When M>0, even
+  both sets of indexed margins fail on six-letter examples
+  with strictly positive priors.
+  See [FanDegreeWeighted](FormalResearch/Discrete/FanDegreeWeighted.lean)
+  `relative_rows_iff`, `relative_separation` and
+  [FanDegreeDistance](FormalResearch/Discrete/FanDegreeDistance.lean)
+  `degreeDistance_iff`.
+* For rational p, on uniform n×n matrices with pn² integral, for
+  every sufficiently large n and 1≤k≤n²,
+
+      max |log B(R) − log B(S)| = Θ_{D,p}(M k / n²),
+
+  the maximum over pairs at distance at most k elementary
+  switches. It is zero when M=0. Constants and size threshold
+  are uniform over **both forests**, including when component
+  counts grow or nearly cancel. Lower witnesses have positive
+  indexed margins and, for k=1 and M>0, use one actual switch.
+  See [FanDegreeRatio](FormalResearch/Discrete/FanDegreeRatio.lean)
+  `relative_switch_upper` and
+  [FanDegreeLower](FormalResearch/Discrete/FanDegreeLower.lean)
+  `relative_switch_lower`.
+
+### Why arbitrary signed differences cannot cancel
+
+The stronger statement is about real weights v_j of either sign,
+not just integer differences. Define
+
+    L_v(R) = Σ_{active j} v_j log C_j(R),
+
+where C_j is the single-star price. The same quantitative theorem
+holds with log B replaced by L_v and M by Σ|v_j|. The lower pair
+can depend on v, n and k. See
+[FanTriangularScale](FormalResearch/Discrete/FanTriangularScale.lean)
+`score_lower` and
+[FanTriangularRate](FormalResearch/Discrete/FanTriangularRate.lean)
+`score_switch_upper`. The latter uses the sum of the edit rates
+from XVIII. The reduction from forest ratios follows because
+each component contributes its log price exactly, counts of
+degrees zero and one are irrelevant, and inactive terms are
+unchanged when row masses agree. See
+[FanDegreeTax](FormalResearch/Discrete/FanDegreeTax.lean) and
+[FanDegreeStable](FormalResearch/Discrete/FanDegreeStable.lean).
+
+To test an active degree d, take XVII's two weighted endpoints
+with the same six-letter predicates for every d, varying the
+priors. Shrink τ a little further so that
+
+    a ≥ p(1−q^(d−1)).
+
+The full d-star has a positive log gap. Yet for every smaller
+active j both endpoints have cost 1: take scaled masses
+p(1−q^j) on the universal row and p q^j on the common row,
+ignoring all exceptional letters. The power chord and mandatory
+redraw pay every partial pin. See
+[FanTriangularUnit](FormalResearch/Discrete/FanTriangularUnit.lean)
+and [FanTriangularTest](FormalResearch/Discrete/FanTriangularTest.lean).
+No sign or closed formula for the entries above the diagonal
+is needed.
+
+Pick the largest degree with v_j nonzero. Its test sees only
+the diagonal contribution. Compactness of the coefficient unit
+sphere makes the best absolute signal across these probes
+bounded away from zero uniformly. Clone each probe and pad
+**before** choosing the signed switch chunk, as in XVIII. Only
+finitely many base sizes occur; take a common size threshold,
+then rescale v. See
+[FanTriangularUniform](FormalResearch/Discrete/FanTriangularUniform.lean),
+[FanTriangularLift](FormalResearch/Discrete/FanTriangularLift.lean)
+and [FanTriangularCore](FormalResearch/Discrete/FanTriangularCore.lean).
+
+### Exactly one fixed measurement per active degree
+
+There is a stronger quantifier order. For fixed D,p as in the
+rational result and every admissible large n,k, let h denote the
+number of active degrees. One can choose **h pairs before seeing
+the forests or weights**. Write r_i for the vector of their
+single-star log-price changes, multiplied by n²/k. Then for all
+real coefficient vectors v simultaneously,
+
+    A ||v||₁ ≤ Σ_{i=1}^h |⟨v,r_i⟩| ≤ B ||v||₁,
+
+with fixed A,B>0 depending only on D,p. See
+[FanResponseBasis](FormalResearch/Discrete/FanResponseBasis.lean)
+`switch_basis`. For k=1 these are literal single switches. Fewer
+linear readings cannot give this estimate on real scores, by
+[FanResponseMinimal](FormalResearch/Discrete/FanResponseMinimal.lean)
+`stable_minimal`. This dimension lower bound is **not** asserted
+for access to exact real numbers on integer profiles alone.
+
+To see the selection argument, suppose the first measurements
+interpolate arbitrary data from a chosen subset of coordinates.
+Subtract the current interpolant from a new coordinate vector.
+The residual w has new coordinate 1 and is invisible to all
+selected rows. Use the signed lower theorem to pick one row r
+with |⟨w,r⟩| ≥ c ||w||₁. Add a multiple of w to interpolate r too.
+If the old inverse bound was K and each available row satisfies
+|⟨v,r⟩| ≤ b ||v||₁, the new bound is at most ((c+b)K+1)/c.
+Only h such steps are needed. See
+[FanResponseSelect](FormalResearch/Discrete/FanResponseSelect.lean)
+and its imports.
+
+For an unknown forest this measurement is precisely the normalized
+log-price change of that forest, by
+[FanResponseProfile](FormalResearch/Discrete/FanResponseProfile.lean)
+`legal_profile`. If two candidate profiles each have total absolute
+reading error <A/2, their active counts agree exactly:
+[FanResponseDecode](FormalResearch/Discrete/FanResponseDecode.lean)
+`profile_decode`. This is a stability and identifiability result.
+It does not give a computationally efficient way to evaluate a
+pointwise price, nor a practical alphabet-size threshold.
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_triangular.py`.
+Exact checks covered 234,612 cylinder inequalities at p=1/3 and
+p=1/2 for all pairs of test and query degrees 2,3,4, plus
+6,750 signed integer profiles. For these finite examples the script
+checks matching primal and cover certificates even above the
+diagonal. Optional `--lp` solved all 36 weighted instances from
+scratch using SciPy. A separate elementary sign-row control checked 225 exact
+pivots and 900 noisy integer recoveries. These controls do not
+enter the proof.
+The prior twenty scripts passed. Local build: 2,574 jobs,
+1,394 named checks under the three-axiom allowlist, imports,
+prohibited-token scan and fresh replay. Combined with e8dddf5:
+3,024 jobs and 1,655 named checks.

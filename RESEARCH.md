@@ -1556,3 +1556,90 @@ scan and fresh replay. Next target: a polynomial certificate uniform
 in the parameters. First try the square t,s≥1/2 by centering each
 profile at (1,t,t,t,t²,t²,t²,t³), controlling a single quadratic form
 by products of Gram and commutator margins, then polarizing.
+
+## Unrestricted order-six result on two entire entropy squares
+
+**This is an unconditional theorem on a restricted set of entropies,
+not a conditional claim about the preceding relaxation.** Let
+
+    L = ln 2,    C = ln(256/99)/5 = 0.1900115… nats = 0.2741286… bits.
+
+If H,G are **both** in [0,C] or **both** in [L−C,L], HGT (V.15)
+holds at order six without any restriction on the input class.
+In particular both input pairs may be noncommuting, mixed, outside
+the doubled-commuting class, of arbitrary finite dimension and with
+arbitrary priors. See [SixSquareHGT](FormalResearch/Quantum/SixSquareHGT.lean):
+
+* `hgt_V5_six_squares` is the fair-input specialization starting from
+  four complex PSD trace-one branches. `squares_bound` needs only
+  that the two subnormalized pairs each have total trace one.
+* `hgt_V5_six_squares_minimum` proves attainment by fair qubit
+  inputs at every prescribed pair in the two squares, against all
+  finite competitors. `low_square_sharp` and `high_square_sharp`
+  give iff tests. Apart from an endpoint input (entropy 0 on the
+  lower square, L on the upper), both inputs must have
+  `ClassicalShape` or both `DualShape`, respectively.
+* [PetzSixSquares](FormalResearch/Quantum/PetzSixSquares.lean)
+  transfers through the exact chain rule. Both the sixth-order
+  sandwiched XOR region and the reciprocal one-sixth Petz CNOT region
+  are exactly their scalar bands on these squares. Every attainable
+  triple has a fair 3-by-2 realization. This concerns three numbers,
+  not a compression of the channels. No printed conjecture is
+  attributed to (V.17) itself.
+
+**Proof.** Write p=f(t) and W=t(1−t). The cutoff is t≥1/2,
+or p≥99/8; reflection replaces p with 32/p. Center each profile
+at b(t)=(1,t,t,t,t²,t²,t²,t³). With the same word names as above set
+
+    a = t−(2u+2v+w)/5,    b = q−t³,
+    c = u−w, d = u−4v+3w, e = x−z, g = x−4y+3z.
+
+These six numbers are nonnegative by the smooth envelope and
+commutator squares. Write X for this vector (the last entry is
+named f in Lean). The inner product inherited from the word
+multiplicities has quadratic form
+
+    Q(X) = 30a²−2ab+(16/15)b²
+           +(21/8)(c²+e²)+(3/4)(cd+eg)+(9/40)(d²+g²).
+
+[Seven supports](FormalResearch/Quantum/SixBallQuantum.lean)
+give the [polynomial certificate](FormalResearch/Quantum/SixBall.lean)
+
+    Q(X)+(a²+b²)/125 ≤ W(30a+b).
+
+The supports are three homogeneous cubic tests at the BSC point,
+two signed commutator tests, and two reflected tests. Each is
+multiplied by a linear form with nonnegative integer coefficients.
+After subtracting these products from 100000 times the proposed
+slack, all 27 nonconstant coefficients are positive (minimum 160).
+The multipliers were found by linear programming; Lean checks the
+actual seven products and polynomial arithmetic. No numerical
+oracle is used in the proof.
+
+For profiles with parameters t,s and offsets X,Y the exact deficit is
+
+    f(ts)−p_XOR = W(s)(15a_X+s b_X)+W(t)(15a_Y+t b_Y)−⟨X,Y⟩.
+
+[Polarization](FormalResearch/Quantum/SixPolarBound.lean) bounds
+2 W(t)W(s) times this deficit from below by
+
+    [W(s)²(a_X²+b_X²)+W(t)²(a_Y²+b_Y²)]/125.
+
+At zero width the corresponding offset vanishes. Otherwise equality
+forces both smooth envelopes to saturate, recovering the matrix
+equations. Reflecting both inputs proves the other square.
+
+**Recovery.** Same build, named audit, imports, prohibited-token scan
+and fresh replay; 3,131 jobs, 1,434 named checks using only the three
+standard axioms. Run
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_six_squares.py`.
+This recomputes 27 exact rational coefficients, then independently
+checks 200 fair full-rank genuinely noncommuting input pairs outside
+both previous classes in each square and 96 boundary/interior
+targets. Small witness reconstruction errors were below 10⁻¹⁵.
+The earlier one-sided obstruction is also checked in
+[SixNegative](FormalResearch/Quantum/SixNegative.lean).
+
+Next target: strengthen the radius estimate towards t=1/4 using
+reflected cubic supports on short parameter intervals. Unequal
+sides of the entropy midpoint generally need a different argument.

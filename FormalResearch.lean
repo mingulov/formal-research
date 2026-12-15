@@ -202,3 +202,15 @@ import FormalResearch.Quantum.SixWalsh
 import FormalResearch.Quantum.SixCubic
 import FormalResearch.Quantum.SixCuts
 import FormalResearch.Quantum.SixReduction
+import FormalResearch.Quantum.SixNegative
+import FormalResearch.Quantum.SixOffset
+import FormalResearch.Quantum.SixBall
+import FormalResearch.Quantum.SixRows
+import FormalResearch.Quantum.SixBallQuantum
+import FormalResearch.Quantum.SixPolar
+import FormalResearch.Quantum.SixPolarBound
+import FormalResearch.Quantum.SixSquare
+import FormalResearch.Quantum.SixSquareDual
+import FormalResearch.Quantum.SixSquareEntropy
+import FormalResearch.Quantum.SixSquareHGT
+import FormalResearch.Quantum.PetzSixSquares

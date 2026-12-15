@@ -1736,3 +1736,176 @@ equality set is the whole seam F(t)F(s)=32. For those pairs both
 classical/classical and reflected/reflected saturate. A natural
 alternative to polarization is to pair direct supports on one
 input with reflected supports on the other.
+
+## Full order-six triangle: Lean reduction + exact rational candidate
+
+**Status distinction.** The same-half, one-sided and endpoint results
+above are still unconditional Lean theorems. The remaining cases of
+Hirche–Guan–Tomamichel [arXiv:2305.02589v1](https://arxiv.org/abs/2305.02589v1)
+p. 7, Conjecture V.5, (V.15), both branches at order 6, reduce in Lean
+to **one scalar certificate family**. Below is a proposed proof of that
+family with a standalone, exact rational-arithmetic checker. Its last
+step has not been verified by the Lean kernel. No floating-point LP,
+finite grid, entropy test or external checker is used as a Lean premise.
+
+### What Lean checks here
+
+[SixTriangle](FormalResearch/Quantum/SixTriangle.lean)
+`hgt_V5_six_of_triangle` proves the literal two inequalities for
+finite PSD pairs of total trace one, given `Triangle`. As before,
+this includes the equiprobable case and does not assume commutation
+of either input. It suffices to bound the joint price by h(ts) for
+input prices h(t), h(s) with product at least 32. The complementary
+branch then follows by reflection. Order the two inputs so t ≥ s,
+put h(t)h(v)=h(k)h(s)=32, and write z₀ for the midpoint,
+h(z₀)²=32. The only domain left is
+
+    z₀ < k ≤ t < 1 ,     0 ≤ s,v ≤ 1 .
+
+This includes the noncentral seam t=k. The endpoint t=1 is handled
+separately. Here h(x)=1+15x+15x²+x³; t,k,s,v are **squared biases**.
+
+Use column offsets X,Y from SixOffset. Denote the matrix of `score`
+by Q and that of `spin` by R, with R²=32I. Write a(t)=(15,t,0,0,0,0)ᵀ,
+e=(0,0,1,0,0,0)ᵀ. With d=1−t,
+
+    r_t = h(t) v(1−v)/(td),
+    C_t = (A_t,B_t,8,8t,0,8d)ᵀ,
+    A_t = (r_t(16+v)−26t/5−46)/31,
+    B_t = (r_t(30v+15)+30t−78)/31,
+    X̄ = R X + td C_t .
+
+The definition of r_t in [SixSpin](FormalResearch/Quantum/SixSpin.lean)
+has no endpoint singularity. X̄ is the reflected offset scaled by
+the original price. Analogously Ȳ corresponds to s and its dual k.
+Let H(t) consist of ten rows: the six coordinate rows, `sGap`/2,
+then `bend₀`, `bend₁`, `bend₂` divided by 100. L(t) is its first
+nine rows. [SixTangent](FormalResearch/Quantum/SixTangent.lean)
+establishes H(t)X, H(v)X̄, H(s)Y, H(k)Ȳ ≥ 0 componentwise.
+
+[SixWedge](FormalResearch/Quantum/SixWedge.lean) gives
+
+    λ = (a(t)ᵀC_k − a(k)ᵀC_t)/(2 r_t)
+      = 15/62 ((r_k/r_t) κ(t,s) − κ(k,v)) ≥ 0,
+    κ(t,s) = 16+t+s+2ts.
+
+For any bilinear form F, [SixPin](FormalResearch/Quantum/SixPin.lean)
+constructs V=`pin F` with C_tᵀV=a(t)ᵀ and
+VC_k=a(k)−λRᵀe/4. [SixCross](FormalResearch/Quantum/SixCross.lean)
+then gives the exact identity, writing p₁₂ for the joint price,
+
+    U = −(Q + λeeᵀ + RᵀV) R / 32,
+    h(ts)−p₁₂ = Xᵀ U Ȳ + X̄ᵀ V Y + λ X_c Y_c .
+
+Thus U nonnegative on the product of the t,k tangent cones and V
+nonnegative on the v,s cones are sufficient. This is precisely
+`Crosses`; `Triangle` requires such a V for all parameters above.
+
+### Proposed certificate for the remaining quantifiers (outside Lean)
+
+The small data file [six_triangle.json](scripts/six_triangle.json)
+contains **integers only** as numerical data. The two polynomial
+matrices M (9 by 9, labels V) and N (10 by 10, labels U) are
+entrywise nonnegative on the triangle. Set
+
+    p=(1−t)/(19/25),  q=(t−k)/(19/25),  w=(k−6/25)/(19/25).
+
+They are nonnegative and sum to 1 since h(6/25)²<32; p>0. For each
+of 55 entries the six integers divided by D multiply the basis
+
+    p², 2pw, w², 2pq, 2qw, q².
+
+All omitted entries are zero. Take F=L(v)ᵀ M L(s) and G=H(t)ᵀ N H(k).
+It remains to show V−F and U−G entrywise nonnegative. Put
+E_t=L(v)C_t and E_k=L(s)C_k. Expanding `pin` and using
+(R C_t)_c=−8r_t gives
+
+    u = a(t)−L(s)ᵀ Mᵀ E_t,     y = a(k)−λRᵀe/4−L(v)ᵀ M E_k,
+    δ = a(t)ᵀC_k−E_tᵀ M E_k,
+    V−F = (euᵀ + yeᵀ)/8 − δeeᵀ/64.
+
+Only 11 entries survive here, so there are 36+11=47 tests.
+
+**Separated variables.** Each entry is a convex combination over
+the six basis terms above, replacing M,N by their respective
+constant control matrices. For each term it is bilinear in
+
+    Z(t) = (1,t,v,A_t,B_t,(E_t)₈,(E_t)₉,1/r_t,t/r_t)ᵀ
+
+and the first seven coordinates of Z(k) (one-based indices).
+Indeed E_t starts with C_t followed by zero, and
+
+    r_k = 2A_k−B_k/15+14/5+2k/5,
+    r_k s = 31A_k+26k/5+46−16r_k.
+
+These identities give exactly the λ expression in the checker.
+The first coordinates homogenize all constants. Evaluating at pairs
+of coordinate vectors recovers the 9 by 7 coefficient matrices
+T_{i,b}, for test i and control b. All 282 entrywise absolute
+sums are at most 19; the largest is 2836900267/155000000.
+
+**Rational enclosure.** For x=(1−t)/(19/25) let Π_i(t) be the
+degree-four univariate Bernstein polynomial in x with controls
+row i of the JSON field Q (here i=0,…,8, unrelated to the score
+matrix). The checker proves Π₀>0 and, writing ε=1/32000,
+
+    |Z_i(t)−Π_i(t)/Π₀(t)| ≤ ε x,   |Z_i|, |Π_i/Π₀| ≤ 2.
+
+Here is why its univariate checks suffice. Put g=v/d. Then
+
+    h(t) g (15 + 15dg + d²g²) = 31+16t+t²
+
+by the complementary price equation, strictly increasing on g≥0.
+Bracket g by 1/10+d(J(x) ± 1/200000000) using the rational quartic
+J in the script. Its denominator and the lower bracket are positive;
+substitution gives opposite signs on [0,1]. From the same equation
+
+    A_t = (5 h(t)g−t²−10t−5)/(5t),
+    B_t = d²(1−h(t)g³)/t.
+
+A increases with g, B decreases. The checker verifies A_lower≥0
+and r_lower>0. Substitute these intervals with the appropriate
+signs in the two remaining rows of E_t and the reciprocal terms.
+The script certifies the two enclosure inequalities coordinate by
+coordinate after clearing positive denominators. For a polynomial
+Σ a_j x^j, the coefficients tested are Σ_{j≤i} a_j binom(N−j,i−j),
+i=0,…,N. They multiply x^i(1−x)^(N−i). Nonnegativity suffices;
+when strict positivity is required both endpoint controls are positive.
+The bound by two follows from the raw coordinate control ratios.
+
+**Bivariate sign check.** Replacing both Z vectors by Π/Π₀ costs
+at most 2·19·ε(p+(p+q)) < (2p+q)/760 per test by telescoping the
+two factors. The exact integer convolution in the checker verifies
+every ordinary monomial coefficient of
+
+    Σ_b basis_b Π(t)ᵀ T_{i,b} Π(k)
+       − (2p+q)(p+q+w) Π₀(t) Π₀(k)/760,
+
+using the first seven entries on the right. Homogenize by
+x_t=p, 1−x_t=q+w, x_k=p+q, 1−x_k=w. All 47·66=3,102 coefficients
+of degree ten are nonnegative, just three are zero, and all 47
+p¹⁰ coefficients are positive. This would give strict positivity
+of all residuals on the required domain. In particular vanishing
+of the deficit would force X=0 or Ȳ=0. This last claim and its
+translation to equality conditions are **not yet** Lean results.
+
+### Recovery
+
+    lake build
+    lake env lean FormalResearch/Audit.lean
+    python3 scripts/check_imports.py
+    lake env leanchecker --fresh FormalResearch
+    python3 -B scripts/check_six_triangle.py
+
+Local Lean results: 3,157 jobs; 1,565 named checks, only propext,
+Classical.choice, Quot.sound; fresh replay, imports and prohibited
+token scan passed. [check_six_triangle.py](scripts/check_six_triangle.py)
+requires SymPy. 44 univariate numerator/denominator checks, maximum
+degree 74, and the 3,102 coefficients above passed. Dropping all V
+products gives a rejected certificate (second U residual); this
+is a negative control, not a counterexample to the inequality.
+The LP that suggested the data is not needed to replay the checks.
+Next: prove the enclosures and the rational matrix convolution in
+Lean, then eliminate `Triangle` and transfer sharpness to the
+reciprocal Petz region. This is one order only, not a real-order
+or unrestricted-parameter claim.

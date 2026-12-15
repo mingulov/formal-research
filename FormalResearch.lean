@@ -234,3 +234,9 @@ import FormalResearch.Quantum.SixHalfDual
 import FormalResearch.Quantum.SixHalfEntropy
 import FormalResearch.Quantum.SixHalfHGT
 import FormalResearch.Quantum.PetzSixHalf
+import FormalResearch.Quantum.SixSpin
+import FormalResearch.Quantum.SixTangent
+import FormalResearch.Quantum.SixWedge
+import FormalResearch.Quantum.SixCross
+import FormalResearch.Quantum.SixPin
+import FormalResearch.Quantum.SixTriangle

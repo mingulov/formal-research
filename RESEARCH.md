@@ -22,6 +22,84 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## Linear final checks at all odd lengths
+
+Continuation of [the nine-point results](https://github.com/mingulov/formal-research/commit/302441ab2c21848be074f0d53b8a23b393e6ad20).
+Take n=3ℓ, b=n−1 and K of order 3^(2s), s≥1. Keep every nonmultiple
+of three among X,…,X^(n−2), then append any t ternary linear
+readings of X^b. As above, safety means no list of n distinct field
+elements returns. For odd ℓ:
+
+* A **single** choice of final projection of width s works for
+  every odd ℓ over this K.
+* If b divides 3^(2s)−1, every safe projection satisfies
+
+      s − ⌊log₃(3ℓ−2)⌋ ≤ t.
+
+  Thus the half-field rate is sharp up to a constant along an
+  unbounded arithmetic progression for every fixed odd ℓ. This
+  includes an existence theorem for the fields and tests along
+  the progression; no asymptotic bound outside the stated
+  divisibility condition is asserted.
+* If b divides 3^s+1 the minimum is **exactly s**. In particular
+  this holds for ℓ=(9^a+1)/2 and s=(2a+1)(2j+1), a,j≥0. The first
+  nontrivial instance is ℓ=5, s=3, hence fifteen points over F₇₂₉.
+
+See [`orbit_common`, `orbit_window`, `orbit_exact`, `orbit_family`,
+`orbit_cofinal`](FormalResearch/Discrete/PackedOrbitWindow.lean).
+The earlier ℓ=3 argument is stronger at that length: it also
+handles cases when the subfield condition fails. These results
+concern linear readings and the no-distinct-return requirement,
+not a global optimum for arbitrary trigger laws.
+
+### The obstruction
+
+The configuration zero together with all b-th roots of unity
+has zero moments through n−2, by summing geometric progressions.
+After scaling by z≠0, its last moment is −z^b since n=0 in K.
+Consequently the kernel A of any safe test misses H, the group
+of nonzero b-th powers. We have |H|=(q−1)/b for q=|K|. See
+[the cyclic group](FormalResearch/Discrete/PackedOrbitPowers.lean),
+[the configuration](FormalResearch/Discrete/PackedOrbitList.lean)
+and [the return test](FormalResearch/Discrete/PackedOrbitSafe.lean).
+
+If b divides 3^s+1 then H contains the multiplicative group of
+the subfield F of size 3^s. Indeed every such element raised to
+(q−1)/b is one, so is a b-th power. Thus the projection is
+injective on F, forcing t≥s. See
+[`orbit_subfield`](FormalResearch/Discrete/PackedOrbitLift.lean).
+
+### A variance proof with no character sums
+
+Write h=|H| and m=|A|. For the centered indicator
+g(z)=q·1_A(z)−m, consider ∑_{x∈H} g(v+ux) as (u,v) ranges
+over K². Different x produce orthogonal terms because the two
+evaluations determine the affine map uniquely. Hence
+
+    ∑_{u,v} (∑_{x∈H} g(v+ux))² = h q² m(q−m).
+
+At each of the hm choices (u,v)∈H×A, every summand is −m,
+since A−A=A misses H·H=H. Keeping just these terms shows
+h²m² ≤ q²(q−m). Substitution of h gives m² < b² q (separate
+m=1; otherwise q(q−m)<(q−1)²). Since q≤m·3^t this proves
+3^s < b·3^t. See [orthogonality](FormalResearch/Discrete/PackedOrbitVariance.lean),
+[incidence](FormalResearch/Discrete/PackedOrbitIncidence.lean)
+and [the finite bound](FormalResearch/Discrete/PackedOrbitAlmost.lean).
+
+### Checks and recovery
+
+`python3 -B scripts/check_orbit.py` independently checks five
+exact energy identities over F₈₁, the failure of subfield
+containment there at ℓ=3, all 728 scaled fifteen-point lists
+over F₇₂₉ (52 slopes, all 26 subfield units covered), and 576
+cases of the explicit progression with 24 negative controls.
+
+Eight modules passed the pinned `lake build` (2,729 jobs),
+`lake env lean FormalResearch/Audit.lean` (606 named checks, one
+with no dependencies and all others within propext, Classical.choice
+and Quot.sound), the proof-token scan, `python3 -B scripts/check_imports.py`
+and `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
 ## The same threshold for arbitrary degree-five side checks
 
 Continuation of [the linear projection theorem](https://github.com/mingulov/formal-research/commit/332bd2120c3b60962009a845d41a30a27540f2bc).

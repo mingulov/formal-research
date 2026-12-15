@@ -124,4 +124,12 @@ import FormalResearch.Discrete.PackedGradePlane
 import FormalResearch.Discrete.PackedGradeSharp
 import FormalResearch.Discrete.PackedGradeLine
 import FormalResearch.Discrete.PackedGradeFree
+import FormalResearch.Discrete.PackedOrbitVariance
+import FormalResearch.Discrete.PackedOrbitIncidence
+import FormalResearch.Discrete.PackedOrbitPowers
+import FormalResearch.Discrete.PackedOrbitList
+import FormalResearch.Discrete.PackedOrbitSafe
+import FormalResearch.Discrete.PackedOrbitAlmost
+import FormalResearch.Discrete.PackedOrbitLift
+import FormalResearch.Discrete.PackedOrbitWindow
 import FormalResearch.Discrete.TightLee

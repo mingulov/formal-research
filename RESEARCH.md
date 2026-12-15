@@ -2138,7 +2138,7 @@ biased one-dimensional inputs and rotated complex pure pairs.
 rank-threshold negative control remains active. No numerical
 conclusion is used in Lean. No claim for all real orders.
 
-## HGT (V.15), order seven: both branches and exact attainable regions
+## HGT (V.15), order seven: exact attainable regions and equality
 
 Stacked on [the order-six proof](https://github.com/mingulov/formal-research/commit/11b320c8d5534a70052c61120533d13a4702d7ff).
 Source: [Hirche, Guan and Tomamichel v1, Conjecture V.5, (V.15)](https://arxiv.org/pdf/2305.02589v1#page=7).
@@ -2286,6 +2286,44 @@ pairs of tangent offsets. This discharges the only extra premise of
 the external checker, the JSON data nor numerical approximations
 are trusted.
 
+### Exactly which inputs attain the bound?
+
+[SevenRigidity](FormalResearch/Quantum/SevenRigidity.lean)
+`full_rigidity` is an iff for the actual inputs, not merely a supply of
+examples. It needs no rank, prior or commutativity premise. Define
+
+    balanced(A,B,t) : AB = BA and B² = t A².
+
+A direct input at price p means balanced(P+Q,P−Q,pick(p)), with P,Q
+its two original subnormalized branches. A reflected input means
+balanced(A′,B′,pick(64/p)) on the normalized doubled Gram coordinates
+from [SevenDual](FormalResearch/Quantum/SevenDual.lean). Then either
+input entropy at 0 or L suffices. Otherwise the minimum is attained iff
+
+* H+G ≤ L and **both** inputs are direct, or
+* H+G ≥ L and **both** inputs are reflected.
+
+On the seam these alternatives form a union, not permission to mix
+types. `direct_sharp` and `reverse_sharp` give the inclusive branch
+versions separately. [PetzSevenRigidity](FormalResearch/Quantum/PetzSevenRigidity.lean)
+`hgt_V_17_seven_iff` gives the equivalent maximizing criterion directly
+on the seventh roots of the original Petz branches via `Shape` and
+`DoubleShape`, without having to obtain a down-arrow state first.
+
+Proof checkpoints: [SevenPinned](FormalResearch/Quantum/SevenPinned.lean)
+makes the low-side correction strict when the relevant third offset
+is positive and the other vector is nonzero. The high-side correction
+is strict on any two nonzero offsets. In the interior, zero direct
+offset forces positive third reflected offset and conversely.
+[SevenCritical](FormalResearch/Quantum/SevenCritical.lean)
+`Lens.equality` combines these facts with both phase charges and strict
+positivity of the wedge away from the seam. The alternatives are two
+vanishing direct offsets or, only on the seam, two vanishing reflected
+offsets. [SevenFaces](FormalResearch/Quantum/SevenFaces.lean) supplies
+both converses and the degenerate faces. [SevenBalanced](FormalResearch/Quantum/SevenBalanced.lean)
+uses a weighted square with test A(B²−t A²) and removes the weight by
+positivity of A±B. This step covers singular matrices.
+
 ### Recovery
 
     lake build
@@ -2294,11 +2332,11 @@ are trusted.
     lake env leanchecker --fresh FormalResearch
     python3 -B scripts/check_seven_triangle.py
     OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_seven_full.py
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_petz_sharp.py
 
-Local Lean: 3,245 jobs, 2,030 named checks (propext, Classical.choice,
-Quot.sound only), import and prohibited-token checks passed. The
-previous reduction (3,221 jobs) also passed full fresh replay; check
-the current PR verification run for the replay at this revision.
+Local Lean: 3,253 jobs, 2,072 named checks (propext, Classical.choice,
+Quot.sound only), import and prohibited-token checks and fresh kernel
+replay passed.
 
 The independent SymPy control verifies the univariate enclosures at
 both precisions (25 tests each), and 23,436 homogeneous degree-26
@@ -2316,5 +2354,10 @@ the signed expression agrees with a separate full-matrix calculation.
 Small-witness entropy error was below 10⁻¹⁵ in all 640 controls.
 These are finite diagnostics, not the proof.
 
-Next: classify all attaining inputs at seven, including the seam.
+[Independent Petz checks](scripts/check_petz_sharp.py) compare the
+matrix tests against direct calculations of the CNOT objective. At
+m=7 the 55×55 grid includes biased scalars and rotated complex
+noncommuting qubits. All 980 predicted equalities matched (largest
+absolute gap <10⁻¹⁵); all 2,045 predicted strict cases were separated
+by >0.00043 nats. The script retains lower-order controls.
 No all-order or priority claim.

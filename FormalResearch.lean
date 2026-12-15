@@ -328,3 +328,11 @@ import FormalResearch.Quantum.SevenFull
 import FormalResearch.Quantum.PetzSevenFull
 import FormalResearch.Quantum.PetzSevenMaximum
 import FormalResearch.Quantum.SevenMinimum
+import FormalResearch.Quantum.SevenPinned
+import FormalResearch.Quantum.SevenCritical
+import FormalResearch.Quantum.SevenTypes
+import FormalResearch.Quantum.SevenFaces
+import FormalResearch.Quantum.SevenBalanced
+import FormalResearch.Quantum.SevenFullSharp
+import FormalResearch.Quantum.SevenRigidity
+import FormalResearch.Quantum.PetzSevenRigidity

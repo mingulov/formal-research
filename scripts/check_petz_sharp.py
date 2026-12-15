@@ -47,7 +47,7 @@ def shapes(s,m):
     p,q = (mulpower(x,1/m) for x in s)
     k = np.linalg.matrix_power(p+q,m).trace().real
     x,y = p*k**(-1/m),q*k**(-1/m)
-    # Invert the price in the proved interval; at six this is cubic.
+    # Invert the price in the proved interval; at six and seven this is cubic.
     def pick(z):
         return (1-2*inverse(L-log(z)/(m-1),m))**2
     U,V = mulpower(2*x,.5),mulpower(2*y,.5)
@@ -89,8 +89,6 @@ def main():
         err = max(abs(e) for e in minima)
         assert err<1e-9
         print(m,"erasure equalities",len(minima),"max abs error",err)
-        if m not in (4,5,6):
-            continue
         qubits = [f(H,m) for f in (direct,dual) for H in grid]
         assert max(abs(up(cq(*s),m)-H)
                    for s,H in zip(qubits,list(grid)*2))<1e-9
@@ -103,7 +101,7 @@ def main():
             assert 0<tiny<2e-12 and delta>1e-3
             print("  cutoff negative control, true eigenvalue",tiny,"entropy error",delta)
         all_inputs = qubits+states+[source(3),source(3,False,.23)]
-        if m==6:
+        if m in (6,7):
             # Biased one-dimensional equality witnesses and rotated
             # complex noncommuting qubits outside the real chart.
             unitary = np.array([[1.,1j],[1j,1.]])/sqrt(2)

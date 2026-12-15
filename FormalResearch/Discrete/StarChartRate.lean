@@ -33,16 +33,29 @@ def chartsRate [Fintype J] (x : Spot (m+2) r → J) (g : Role k ≃ Fin r)
 
 variable [Fintype J] (f : Frame k d e) {p : Law Trice}
 
-theorem chart_return (hr : r = k+3) (hp : Tuned m p) (q : ℕ)
+
+/-- Any law of q phase rules admitting the indicated clean-layout rate.
+The rules need not be independent between coordinates. -/
+def Gain (r m d : ℕ) (t : Law (Rules q k J)) :=
+  ∀ (x : Spot (m+2) r → J) (g : Role k ≃ Fin r), faults J x = 0 →
+    t.av (fun T => (uniform (Codes q (m+2) r)).mass (ReturnRun x g T)) ≤
+      (clockFactor^d / 9^(r*(m+2)))^q
+
+def withAtlas (t : Law (Rules q k J)) := (uniform (Atlas k J)).independent t
+
+theorem star_gain (hp : Tuned m p) (q : ℕ) (J : Type) [Fintype J] (r : ℕ) :
+    Gain r m d (trials f q J p) :=
+  fun _ g z => near_repeat_bound f g (near_of_zero g z) hp q
+
+theorem chart_gain (hr : r = k+3) {t : Law (Rules q k J)} (gain : Gain r m d t)
     (x : Spot (m+2) r → J) (g : Role k ≃ Fin r) :
-    (draw f q J p).av (chartsRate x g) ≤
+    (withAtlas t).av (chartsRate x g) ≤
       (tax r / 9^q)^(r*(m+2)) *
         ((clockFactor^d)^q + ((9:ℝ)^(r-1))^q * weightBad J (charge r) x) := by
   let a := uniform (Atlas k J)
-  let t := trials f q J p
   let h (T : Rules q k J) := (uniform (Codes q (m+2) r)).mass (ReturnRun x g T)
-  have he : (draw f q J p).av (chartsRate x g) = a.mass (Sealed x g) * t.av h := by
-    rw [draw,Law.independent_av]
+  have he : (withAtlas t).av (chartsRate x g) = a.mass (Sealed x g) * t.av h := by
+    rw [withAtlas,Law.independent_av]
     change a.av (fun σ => t.av (fun T => (if Sealed x g σ then 1 else 0)*h T)) = _
     simp only [Law.av_scale]
     rw [mul_comm,Law.mass,← Law.av_scale]
@@ -55,7 +68,7 @@ theorem chart_return (hr : r = k+3) (hp : Tuned m p) (q : ℕ)
   rw [he]
   by_cases z : faults J x = 0
   · have u : t.av h ≤ (clockFactor^d / 9^(r*(m+2)))^q :=
-      near_repeat_bound f g (near_of_zero g z) hp q
+      gain x g z
     refine le_trans (mul_le_mul B u vn (sn.trans B)) ?_
     rw [scale_ratio,weightBad,z,pow_zero,mul_one,if_neg (by omega),mul_zero,add_zero]
   have u : t.av h ≤ ((9:ℝ)^(r-1)/9^(r*(m+2)))^q :=
@@ -63,5 +76,12 @@ theorem chart_return (hr : r = k+3) (hp : Tuned m p) (q : ℕ)
   refine le_trans (mul_le_mul B u vn (sn.trans B)) ?_
   rw [scale_ratio,weightBad,if_pos (by omega)]
   exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (by positivity)) (by positivity)
+
+theorem chart_return (hr : r = k+3) (hp : Tuned m p) (q : ℕ)
+    (x : Spot (m+2) r → J) (g : Role k ≃ Fin r) :
+    (draw f q J p).av (chartsRate x g) ≤
+      (tax r / 9^q)^(r*(m+2)) *
+        ((clockFactor^d)^q + ((9:ℝ)^(r-1))^q * weightBad J (charge r) x) :=
+  chart_gain hr (star_gain f hp q J r) x g
 
 end FormalResearch.Discrete.Tight.Star

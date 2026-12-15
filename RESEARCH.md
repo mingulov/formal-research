@@ -22,6 +22,113 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## Packing every pair of leaves: stronger exponent and dense witnesses
+
+This is a new lower construction for the same simple finite hosts as
+[Lee, Def. 1.2](https://arxiv.org/pdf/2509.08680#page=2). It strengthens
+[the disjoint-arm clock bound and linear-order result](https://github.com/mingulov/formal-research/commit/a74fd9558867bff20454dcd1abf6c7dff0c9a3e1).
+For every r ≥ 3 and ℓ ≥ 2, put n=rℓ, κ=1−exp(−2π/√3) and
+c=−log(κ)/log(9) ≈ 0.012260725. Then
+
+    (r−2)c ≤ s(C_n^(r)) − n ≤ (r+3) 2^(r−2) − 2r.
+
+The new lower bound is **strictly stronger at every r ≥ 4**, with
+twice the preceding leading coefficient in r. At r=3 the same bound
+is recovered. [PackedLee](FormalResearch/Discrete/PackedLee.lean)
+`Packed.packed_excess`, `Packed.strict_improvement` prove both claims.
+There is no matching rank upper bound or assertion of optimality.
+
+At each fixed r and 0 ≤ h < (r−2)c there exist a density floor p₀>0
+and constants K,A>0 such that, for **every** ℓ ≥ 2, some simple
+r-graph on exactly Kℓ vertices has p≥p₀ and 0<t<p^(n+h), and any
+such host on N vertices satisfies ℓ≤A N. See
+[PackedDense](FormalResearch/Discrete/PackedDense.lean)
+`Packed.dense`, `Packed.matching_order`. This uses ordered edge density
+and labelled homomorphisms, not injective maps or fractions of
+unordered subsets. The constants can depend on r,h. The converse
+uses the shadow estimate below and requires the positive density
+floor. No finite attainment at h=(r−2)c is asserted; the endpoint
+for the supremum follows because p^s ≤ t at the supremal exponent s.
+
+### One scalar bank
+
+Let a=r−1, D=a(a−1)/2. Label one role as hub and index the other
+a roles by leaves. Every leaf i has a phase coordinate and its own
+pair-mask table N_i on (leaf i, hub). For each unordered pair i<j
+draw a uniform pair-mask table M_ij and a biased triple-trigger
+table B_ij on (i,j,hub). In coordinate i require the sum of phases
+in an edge to equal
+
+    N_i + ∑_{i<j}(M_ij − B_ij) + ∑_{j<i}(M_ji + B_ji),
+
+reading each entry at the IDs in its stated roles. Thus different
+coordinates **share** pair masks and triggers. Two independent scalar
+banks use exactly a pairs of ternary phase coordinates per vertex.
+See [PackedRoles](FormalResearch/Discrete/PackedRoles.lean) and
+[PackedScalar](FormalResearch/Discrete/PackedScalar.lean).
+
+For an arbitrary physical role order, take cyclic block sums before
+and after replacing leaf i. Each response coordinate must have zero
+change. In the j-coordinate with j≠i only the {i,j} term changes.
+Write m_ij for the total change of M_ij on replacing i (its change
+at j is −m_ij), and Δ_i B_ij for the change in B_ij. The two
+off-diagonal equations give
+
+    m_ij = −Δ_i B_ij,       −m_ij = Δ_j B_ij.
+
+Consequently Δ_i B_ij=Δ_j B_ij. The earlier order-independent
+three-role identity forces the sum of its 3ℓ trigger entries to
+vanish. After these tests, each diagonal equation fixes one more
+independent spoke-mask change. See [PackedOff](FormalResearch/Discrete/PackedOff.lean)
+`force_pair` and [PackedReturn](FormalResearch/Discrete/PackedReturn.lean)
+`force_all`. This is a necessary-condition argument: no assumption
+of sufficiency of the reduced equations is needed.
+
+### Counting the shared restrictions
+
+On the same locally clean layouts as below, each trigger return
+has probability ≤κ/3 and each prescribed mask change costs 1/3.
+The diagonal targets may depend on all preceding draws. Conditional
+on them, the spoke masks are still uniform. Thus one scalar bank
+passes with probability at most
+
+    (κ/3)^D 3^(−D) 3^(−a) = κ^D 3^(−a²).
+
+For two banks the factor is κ^(2D) 9^(−a²). The unconditional
+phase cap at fixed responses is (9^(r−1−n))^a, leaving
+
+    κ^(2D) 9^(−an) = (κ^(r−2) / 9^n)^a.
+
+See [PackedPrice](FormalResearch/Discrete/PackedPrice.lean)
+`price_chain`, `pass_factor`, [PackedSignals](FormalResearch/Discrete/PackedSignals.lean)
+`scalar_bound`, `batch_bound`, and
+[PackedBatch](FormalResearch/Discrete/PackedBatch.lean) `batch_rate`.
+
+Only whole batches are independently repeated.
+[PackedCopies](FormalResearch/Discrete/PackedCopies.lean) `packed_gain`
+establishes the clean-layout bound with exponent r−2 whenever q is a
+multiple of a. The chart and weighted-repeat argument below now takes
+an arbitrary law of q phase rules satisfying `Star.Gain`; independence
+between its coordinates is **not** assumed. `Star.gain_witness`
+applies that proof unchanged, with `Star.dense_multiple` choosing the
+copy count on the required progression. Earlier public theorem
+statements are retained as special cases.
+
+### Recovery
+
+Run the earlier commands plus `python3 -B scripts/check_packed.py`.
+This independent mod-3 elimination starts from the physical windows,
+without the reduced leaf equations. It checks full rank and the
+complete residual trigger space for 510 layouts through r=16, including
+remote singleton reuse with distinct phase variables. Removing one
+pair mask and reversing one trigger sign convention are negative
+controls at seven ranks each. The script is diagnostic, not trusted.
+The earlier controls pass unchanged. Root build: 2,312 jobs, 463 named
+checks with only propext, Classical.choice and Quot.sound, fresh kernel
+replay, imports and prohibited-token scan passed. The combined build
+with the pointwise path draft at 6a287db passed (2,376 jobs, 813 named
+checks). No toolchain or dependency change is required.
+
 ## Matching linear witness order at density bounded below
 
 This **strengthens** the [polynomial-size result](https://github.com/mingulov/formal-research/commit/7d0036c26a9bb127ef5af15e00cd5dca5864b903)

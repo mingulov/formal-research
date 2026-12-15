@@ -18,13 +18,17 @@ variable {k r d e l m q : ℕ} {J C : Type}
 
 variable {s : ℝ}
 
-theorem dense_clock (r : ℕ) (h : s < d*clockExcess) :
-    ∃ q : ℕ, 2 * r.factorial * (clockFactor^d)^q <
+theorem dense_multiple (r a : ℕ) (ha : 1 ≤ a) (h : s < d*clockExcess) :
+    ∃ q : ℕ, a ∣ q ∧ 2 * r.factorial * (clockFactor^d)^q <
       (tax r/9^q/4)^s * (1/4) := by
   have P := tax_pos r
   have pos := clockFactor_pos
-  obtain ⟨q,hq⟩ := pow_unbounded_of_one_lt (8 * r.factorial / (tax r/4)^s) (speed_gt h)
-  refine ⟨q,?_⟩
+  have high : 1 < speed d s ^ a := one_lt_pow₀ (speed_gt h) (by omega)
+  obtain ⟨n,hq⟩ := pow_unbounded_of_one_lt (8 * r.factorial / (tax r/4)^s) high
+  let q := a*n
+  refine ⟨q,dvd_mul_right _ _,?_⟩
+  rw [← pow_mul] at hq
+  change _ < speed d s ^ q at hq
   rw [speed,inv_pow,← one_div,div_lt_div_iff₀ (by positivity) (by positivity),one_mul,
     mul_pow] at hq
   have e : ((9:ℝ)^q)^s = ((9:ℝ)^s)^q := by
@@ -33,6 +37,12 @@ theorem dense_clock (r : ℕ) (h : s < d*clockExcess) :
   rw [div_right_comm,Real.div_rpow (by positivity) (by positivity),e,
     div_mul_eq_mul_div,lt_div_iff₀ (by positivity)]
   linarith only [hq]
+
+theorem dense_clock (r : ℕ) (h : s < d*clockExcess) :
+    ∃ q : ℕ, 2 * r.factorial * (clockFactor^d)^q <
+      (tax r/9^q/4)^s * (1/4) := by
+  obtain ⟨q,_,hq⟩ := dense_multiple r 1 le_rfl h
+  exact ⟨q,hq⟩
 
 theorem dense_cost (r d q : ℕ) :
     ∃ M : ℕ, 0 < M ∧ 2*r^3 ≤ M ∧

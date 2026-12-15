@@ -20,29 +20,29 @@ variable [Fintype J] [Nonempty J] (f : Frame k d e)
 
 def graphAt (w : Roll k q J) := sheet w.1 w.2
 
-theorem mean_edges (hr : r = k+3) (q : ℕ) (p : Law Trice) :
+theorem edge_expectation (hr : r = k+3) (t : Law (Rules q k J)) :
     (1-(r:ℝ)*r/Fintype.card J)*(tax r/9^q) ≤
-      (draw f q J p).av (fun w => edgeD r (graphAt w)) := by
-  let t := trials f q J p
+      (withAtlas t).av (fun w => edgeD r (graphAt w)) := by
   let h (σ : Atlas k J) (T : Rules q k J) := edgeD r (sheet σ T)
-  rw [draw,Law.independent_av]
+  rw [withAtlas,Law.independent_av]
   change _ ≤ (uniform (Atlas k J)).av (fun x => t.av (h x))
   rw [Law.av_comm _ _ h]
   rw [← t.av_const ((1-(r:ℝ)*r/Fintype.card J)*(tax r/9^q))]
   exact t.av_le (fun T => sheet_mean hr T)
 
-theorem mean_cycles (hr : r = k+3) {p : Law Trice} (hp : Tuned m p) (q : ℕ)
+theorem cycle_expectation (hr : r = k+3) {t : Law (Rules q k J)}
+    (gain : Gain r m d t)
     (tail : (uniform (Spot (m+2) r → J)).av (weightBad J (charge r)) ≤
       (clockFactor^d)^q / ((9:ℝ)^(r-1))^q) :
-    (draw f q J p).av (fun w => cycleD r m (graphAt w)) ≤
+    (withAtlas t).av (fun w => cycleD r m (graphAt w)) ≤
       2 * r.factorial * (clockFactor^d)^q * (tax r/9^q)^(r*(m+2)) := by
-  let a := draw f q J p
+  let a := withAtlas t
   let u := uniform (Spot (m+2) r → J)
   have h (w : Roll k q J) : cycleD r m (graphAt w) = u.av (fun x => rollout x w) :=
     cycle_mean hr m _ _
   simp_rw [h]
   rw [Law.av_comm _ _ (fun w x => rollout x w)]
-  refine (u.av_le (fixed_ids f hr hp q)).trans ?_
+  refine (u.av_le (fixed_gain hr gain)).trans ?_
   rw [Law.av_scale,Law.av_scale,Law.av_add,Law.av_const,Law.av_scale]
   have z := (le_div_iff₀ (by positivity)).mp tail
   rw [mul_comm] at z
@@ -52,5 +52,17 @@ theorem mean_cycles (hr : r = k+3) {p : Law Trice} (hp : Tuned m p) (q : ℕ)
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (add_le_add_right z _)
         (by positivity)) (by positivity)
     _ = _ := by ring
+
+theorem mean_edges (hr : r = k+3) (q : ℕ) (p : Law Trice) :
+    (1-(r:ℝ)*r/Fintype.card J)*(tax r/9^q) ≤
+      (draw f q J p).av (fun w => edgeD r (graphAt w)) :=
+  edge_expectation hr (trials f q J p)
+
+theorem mean_cycles (hr : r = k+3) {p : Law Trice} (hp : Tuned m p) (q : ℕ)
+    (tail : (uniform (Spot (m+2) r → J)).av (weightBad J (charge r)) ≤
+      (clockFactor^d)^q / ((9:ℝ)^(r-1))^q) :
+    (draw f q J p).av (fun w => cycleD r m (graphAt w)) ≤
+      2 * r.factorial * (clockFactor^d)^q * (tax r/9^q)^(r*(m+2)) :=
+  cycle_expectation hr (star_gain f hp q J r) tail
 
 end FormalResearch.Discrete.Tight.Star

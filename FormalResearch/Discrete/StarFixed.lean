@@ -36,17 +36,24 @@ theorem all_orders (hr : r = k+3) (x : Spot (m+2) r → J) (w : Roll k q J) :
   rw [if_neg z,zero_mul]
   exact (y.mass_empty (fun _ h => z h.1)).le
 
-theorem fixed_ids (hr : r = k+3) {p : Law Trice} (hp : Tuned m p) (q : ℕ)
+theorem fixed_gain (hr : r = k+3) {t : Law (Rules q k J)} (gain : Gain r m d t)
     (x : Spot (m+2) r → J) :
-    (draw f q J p).av (rollout x) ≤
+    (withAtlas t).av (rollout x) ≤
       r.factorial * ((tax r / 9^q)^(r*(m+2)) *
         ((clockFactor^d)^q + ((9:ℝ)^(r-1))^q * weightBad J (charge r) x)) := by
-  let a := draw f q J p
+  let a := withAtlas t
   have eq : a.av (fun w => ∑ g, chartsRate x g w) = ∑ g, a.av (chartsRate x g) := by
     simp only [Law.av,mul_sum]
     rw [sum_comm]
   refine (a.av_le (all_orders hr x)).trans (eq.trans_le ?_)
-  refine (sum_le_sum (fun g _ => chart_return f hr hp q x g)).trans_eq ?_
+  refine (sum_le_sum (fun g _ => chart_gain hr gain x g)).trans_eq ?_
   rw [sum_const,card_univ,loc_card hr,nsmul_eq_mul]
+
+theorem fixed_ids (hr : r = k+3) {p : Law Trice} (hp : Tuned m p) (q : ℕ)
+    (x : Spot (m+2) r → J) :
+    (draw f q J p).av (rollout x) ≤
+      r.factorial * ((tax r / 9^q)^(r*(m+2)) *
+        ((clockFactor^d)^q + ((9:ℝ)^(r-1))^q * weightBad J (charge r) x)) :=
+  fixed_gain hr (star_gain f hp q J r) x
 
 end FormalResearch.Discrete.Tight.Star

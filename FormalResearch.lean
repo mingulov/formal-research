@@ -84,4 +84,14 @@ import FormalResearch.Discrete.StarSelect
 import FormalResearch.Discrete.StarConst
 import FormalResearch.Discrete.StarDense
 import FormalResearch.Discrete.StarMatching
+import FormalResearch.Discrete.PackedRoles
+import FormalResearch.Discrete.PackedScalar
+import FormalResearch.Discrete.PackedOff
+import FormalResearch.Discrete.PackedReturn
+import FormalResearch.Discrete.PackedPrice
+import FormalResearch.Discrete.PackedSignals
+import FormalResearch.Discrete.PackedBatch
+import FormalResearch.Discrete.PackedCopies
+import FormalResearch.Discrete.PackedDense
+import FormalResearch.Discrete.PackedLee
 import FormalResearch.Discrete.TightLee

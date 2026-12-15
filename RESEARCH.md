@@ -2824,3 +2824,126 @@ Standalone verification on Lean 4.33.0 / the pinned Mathlib revision:
 prohibited-token scan passed. A comparison of neighboring degrees needs a
 different argument: the upper envelope does not by itself control small
 differences of two nearby prices.
+
+## Pointwise path budgets XXIV: the exact response to one more leaf
+
+Continuation of d3a2803a0cbb412650ef4401af4c3260c3bb4328.
+Use the same C_j, n, Q, U, B as in XXIII. All results concern one
+relation with fixed priors across the degree comparison. This section
+answers the finite-gap question, including a gap of one. No priority claim.
+
+### Finite maximum and equality
+
+Take n≥2, integers k>d≥2, and assume
+
+    Q^d < 1/2,       1 + 3n Q^d < d/n².                       (stepRoom)
+
+Among **all** Boolean n×n relations of density 0<P<1 with uniform
+priors, the maximum of C_k/C_d is B(d)/B(k). A table is a maximizer
+if and only if one row is full and every other row omits exactly one
+entry. The missing entries may lie in arbitrary columns. See
+[FanStepExact](FormalResearch/Discrete/FanStepExact.lean)
+`all_pairs_exact` (greatest element, not just a supremum). The
+sufficient condition involves only d, so **all** pairs starting at
+or above d have the same maximizers. It is not claimed necessary.
+
+Two bounds on C_j separately would not settle even the first step.
+For n=4,d=32 the profile (2,2,2,3) of row cardinalities has low ratio
+8/9. Bounding P/C_d above by the mixed cover and P/C_{d+1} below
+by the surviving mass would allow an excess of 3(8/9)^32 > 0.069,
+whereas the true maximum is B(32)/B(33)−1 < 0.015. Here stepRoom
+already holds. This is a failure of that comparison, not a
+counterexample to either individual bound.
+
+### A difference estimate independent of the finite-alphabet argument
+
+For arbitrary finite independent priors α,β and 0<P<1, put H_j=1/C_j,
+b_i=β(neighbors of i), q_i=b_i/P, a=α{i:b_i≥P} (ties survive), and
+M_j=∑_{b_i<P} α_i q_i^j. For **every** k≥d≥2,
+
+    0 ≤ P(H_d−H_k) ≤ M_d−M_k.
+
+See [FanStepDifference](FormalResearch/Discrete/FanStepDifference.lean)
+`star_difference`. Even if neither mixed cover is exact, its decrease
+bounds the actual decrease. To extend an optimal d-star law, retain
+a fraction min(1,q_i) on center i and put one more leaf at a fresh slot,
+drawing conditionally from β on its allowed letters. Zero-degree rows
+have zero retention. For any pin the new slot is either untested or
+costs a factor P paid for by the retention. This does not require the
+old leaf coordinates to be conditionally independent.
+[FanStepTransfer](FormalResearch/Discrete/FanStepTransfer.lean)
+`extension_retention` proves feasibility after rescaling, including the
+zero retained mass case. For the loss, a mixed pin on the center
+and all d leaves implies P H_d ν[center=i] ≤ α_i q_i^d. Sum over
+the low rows and telescope.
+
+If a≥P all prices are one. Otherwise, discounting the low rows by
+the common factor (P−a)/(1−a) in the offer construction gives
+P H_j ≥ a+(P−a)M_j/(1−a) (`moment_floor`). Thus for L>0 and b≤a,
+a sufficient condition for C_{d+1}/C_d < 1+L is that every low q satisfy
+
+    (1−b) q^d (1−q) < L [b+(P−b)q^(d+1)].
+
+This is [FanStepAverage](FormalResearch/Discrete/FanStepAverage.lean)
+`contrast_from_rows`, by averaging and using the difference estimate.
+
+### Why the row inequality is strict on all other tables
+
+Now take uniform square tables. Set L=B(d)/B(d+1)−1 and
+ε=(1−q)/(1−Q)−1≥0. The mesh gives P n²(1−q)≥1,
+hence 1−P≤1/n+ε. If P≤(n−1)/n, each low row misses at least
+two cells, so ε≥1/n; take A=1. For a higher density outside the
+maximizing profile there are at least two surviving rows; take A=2.
+In either case A≤na, n(1−P)≤A−1+2nε, and ε>0 or A>1.
+
+Use (1+ε)Q=q+ε to bound (1+ε)[1+(n−1)Q^(d+1)] above by
+
+    1+ε + Q^d [3nε+2(A−1)] + Q^d (nP−A)q
+      < A(1+dε/n²) + Q^d (nP−A)q.
+
+The strict inequality is stepRoom. Multiplication by q^d and
+Bernoulli's q^d(1+dε/n²)≤Q^d give the required row inequality
+with b=A/n (q=0 is immediate). See
+[FanStepStrict](FormalResearch/Discrete/FanStepStrict.lean)
+`step_compare` and `irregular_step`. Thus H_j/B(j) strictly increases
+outside the maximizing profile; on that profile it is constant by XXIII.
+
+### Relative asymptotics over the full range of gaps
+
+Suppose n→∞, d/n²−log n→x in ℝ, and h is **any** sequence of positive
+integer gaps. Then stepRoom holds eventually and
+
+    max_R C_{d+h}(R)/C_d(R) − 1
+        ~ (1−exp(−h/n²)) / (exp x + exp(−h/n²)).
+
+The ratio of the two sides tends to one, even if h=1 or h/n² has
+no limit. With A=(n−1)Q^d the finite ratio lies between
+min(1,A exp x) and (1+2/n)(1+|A exp x−1|+2A/n), by
+[FanStepProfile](FormalResearch/Discrete/FanStepProfile.lean)
+`profile_finite` under stepRoom and `profile_relative` for the limit.
+The exact excess is (1−Q^h)/(1/A+Q^h); the proof controls the
+complement directly, rather than subtracting two asymptotic prices.
+
+In particular the adjacent excess multiplied by n² tends to
+1/(1+exp x), as does the excess divided by h/n² whenever h=o(n²).
+For h/n²→y finite the maximum itself tends to
+(1+exp(−x))/(1+exp(−x−y)). See
+[FanStepLimits](FormalResearch/Discrete/FanStepLimits.lean)
+`adjacent_limit`, `gap_microscopic`, `gap_macroscopic`.
+
+### Reproduction
+
+The 15 new proof modules run from FanStepSlot through FanStepLimits.
+The independent control `python3 -B scripts/check_steps.py` tests
+14,076 exact row profiles, 13,173 strict scalar inequalities and 160
+floating diagnostics. Add `--lp` with SciPy to solve 234 numerical pin
+LPs for all 5 nontrivial 2×2 and 34 nontrivial 3×3 row/column orbits at
+six degrees each. These use exchangeable leaf histograms and
+hypergeometric pin probabilities, not an assumed formula for C_j.
+No numerical test is a Lean premise.
+Standalone checks on the pinned Lean and Mathlib versions:
+`lake build` (2,990 cached and built jobs), `lake env lean
+FormalResearch/Audit.lean` (1,759 named checks under the standard
+three-axiom allowlist), `lake env leanchecker --fresh FormalResearch`,
+`python3 scripts/check_imports.py`, prohibited-token scan and
+`python3 -B scripts/check_steps.py --lp` all passed.

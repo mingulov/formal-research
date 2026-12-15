@@ -1,1 +1,8 @@
 import FormalResearch.Discrete.OffsetSegment
+import FormalResearch.Discrete.OffsetComponents
+import FormalResearch.Discrete.OffsetCartesian
+import FormalResearch.Discrete.OffsetDensity
+import FormalResearch.Discrete.OffsetBuckets
+import FormalResearch.Discrete.OffsetEnvelope
+import FormalResearch.Discrete.OffsetQuery
+import FormalResearch.Discrete.OffsetIndex

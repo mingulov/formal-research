@@ -11,6 +11,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Linear offset maximum-segment index | [#15](https://github.com/mingulov/impwaf/pull/15) | Local split lemma candidate, checks pending |
 | Streaming MPHF construction | [#16](https://github.com/mingulov/impwaf/pull/16) | Not started |
 | Tight-cycle density, two-sided exponent | [#17](https://github.com/mingulov/impwaf/pull/17), BRIDGE + SCANS §3 + FLUX | Two-sided bounds for simple hosts; improved constants, finite witnesses and leading term; upper bound also for product laws |
+| Partite path count and bounded-degree Sidorenko exponent | [#17](https://github.com/mingulov/impwaf/pull/17), PATHS | Theorem checked, including the partite domain of Lee’s Problem 6.3 |
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
 | Binary information combining | #18, ERASURE.md | Not started |
@@ -270,3 +271,128 @@ jobs), 243 named checks used only propext, Classical.choice and
 Quot.sound. Fresh kernel replay of the combined root, the direct-import
 check and the prohibited-token scan all passed. The earlier upper controls
 were rerun unchanged (2,016 uniform and 2,016 weighted inequalities).
+
+## Partite paths, an entropy sampler and Lee’s Problem 6.3
+
+**Status: theorem checked.** Separate direction stacked on [#8,
+52f203e](https://github.com/mingulov/formal-research/commit/52f203ec64dd97a20a77a6d52a49e4c5b320c4f3)
+for its finite-law and host definitions. Original private claim:
+[impwaf #17, PATHS.md](https://github.com/mingulov/impwaf/blob/edb0e6a841f589fc3eaed3db2efa7aa3c03258d4/research/2026-12-14-trust-saffron/PATHS.md),
+commit `edb0e6a841f589fc3eaed3db2efa7aa3c03258d4`. Namespace
+`FormalResearch.Discrete.Paths`. The proof here is different from the
+notebook: a log-test estimate replaces pointwise pruning, the loss
+constant and the tensor-power limit. It does **not** claim the
+notebook’s stronger pointwise marginal-density control.
+
+### Statement and scope
+
+Rechecked [Lee, arXiv:2509.08680v2, Definition 1.2, p. 2](https://arxiv.org/pdf/2509.08680#page=2)
+and [Problem 6.3, p. 19](https://arxiv.org/pdf/2509.08680#page=19).
+The definition is for r-partite r-graphs. The problem omits the word
+“partite”. We retain that domain explicitly. No priority claim.
+
+* [`lee_63`](FormalResearch/Discrete/PathLee.lean) gives exactly the
+  existential upper bound with the explicit function
+  **fᵣ(Δ) = 1 + ∑_{j=0}^{r−2}(1+Δ)^j**. It applies for all r ≥ 2, all
+  natural Δ and every finite simple r-partite F of maximum degree ≤ Δ.
+  The exponent is the supremum of nonnegative s such that some finite
+  nonempty simple r-uniform host G gives t(F,G) = t(edge,G)^s > 0.
+  It includes the edge count. `exponent_forall` checks that this
+  supremum controls every positive-density host without assuming a
+  maximum is attained.
+* `exponent_le` proves the finer bound s(F) ≤ B for each part order.
+  `exponent_linear` only requires degree ≤ Δ in the middle parts.
+  The path weights start at 1 on active first-part vertices. Each
+  subsequent weight is the sum of the weights of **distinct** earlier
+  co-neighbors. Isolates cost 0. Thus B, their sum, counts directed
+  shadow paths from the first part, including trivial ones.
+* [`Partite`, `hom_bound`, `hom_linear`](FormalResearch/Discrete/PathHost.lean):
+  a part coloring is bijective on every edge; `partite_uniform`
+  derives uniformity. Maps of vertices need not be injective. The
+  density denominator is |V(G)|^|V(F)|; the single-edge density is
+  r!·|E(G)|/|V(G)|^r, as verified via `ordered_density`.
+* [`path_bound`](FormalResearch/Discrete/PathSampler.lean) holds in
+  the broader setting of any finite r-ary relation of product density
+  p, r ≥ 1. Using the same relation for each edge and independent
+  labels with one law per part, the probability of satisfying all
+  edges is at least p^B. Empty relations, zero masses, isolated slots
+  and repeated edge indices are allowed. The common finite label and
+  slot types allow different parts to be padded with zero masses and
+  isolated slots. `slots_fits` and `diagonal_mass` verify the literal
+  projection from rectangular assignments to ordinary vertex maps.
+
+### Proof map: a single sampler, all observed subsets
+
+Use natural logarithms. For every p > 0, [`sampler`](FormalResearch/Discrete/PathSampler.lean)
+constructs a law ν supported on solutions. For every subset S of
+coordinates and test f depending only on S, nonnegative everywhere
+and positive on that support,
+
+    Eν log f ≤ log Eπ f − w(S) log p,    Eπ f > 0.
+
+Here π is the independent product law, w(S) sums the path weights.
+This variational entropy statement gives the probability bound by
+testing the indicator of solutions. It does not divide by zero:
+all support and positivity conditions are proved at the point of use.
+
+1. [`PathPattern`](FormalResearch/Discrete/PathPattern.lean) stores
+   the **latest** part at coordinate 0 for deletion by `Fin.succ`.
+   Earlier weights are unchanged. `charge` uses max(1,w(Nᵥ)) on
+   active vertices; this uniformly covers the first part. In later
+   parts Nᵥ contains an active first-part vertex.
+2. Let q(z) be the link density at a candidate last label z. Draw
+   z from π₀ tilted by q(z)/p, then draw the earlier assignment Y
+   from the inductively obtained sampler of that link.
+   [`tilt_test`, `tilt_cost`](FormalResearch/Discrete/PathEntropy.lean)
+   prove that the anchor costs K = E log q(z) − log p ≥ 0.
+   The expected earlier charge for weight w is w(−log p − K).
+   An earlier-only test costs no K; a joint test observing z costs
+   one K, still within −w log p whenever w ≥ 1.
+   [`anchor_joint` and `anchor_earlier`](FormalResearch/Discrete/PathAnchor.lean)
+   are the two versions of this cancellation.
+3. For each new vertex v, let aᵥ(Y) be the original mass of labels
+   satisfying all its incident edges. The anchor is one such label.
+   Test the joint law with the indicator of this condition divided
+   by aᵥ(Y). It depends only on z and Nᵥ, and its independent mean
+   is at most 1, even with zero extension masses off the support.
+   [`prepare`](FormalResearch/Discrete/PathPrepare.lean) obtains
+   E[−log aᵥ(Y)] ≤ −w(v) log p for all v under **one** earlier law.
+   For an isolate aᵥ = 1.
+4. Discard z and independently redraw each new label restricted to
+   its valid extensions given Y. [`block_marginal`, `row_budget`](FormalResearch/Discrete/PathRows.lean)
+   show that a test observing only T of the new labels pays exactly
+   the indicated sum of upper bounds over T. Average over Y and use
+   the earlier estimate on the test integrated against the original
+   unrestricted row. `redraw` combines these costs without conditioning
+   on a simultaneous high-density event.
+5. [`PathDegree`](FormalResearch/Discrete/PathDegree.lean) avoids
+   counting individual paths. Sum old weights along one edge to obtain
+   its load. A new vertex costs at most the sum of old loads over
+   incident edges; sharing a neighbor only helps. Thus the maximum
+   load starts at 1 and grows by at most 1+Δ at each middle part.
+   Summing anew over incidences gives `count_le`, i.e. B ≤ fᵣ(Δ)e(F).
+
+### Reproduction and negative control
+
+Use the pinned Lean and Mathlib caches above, then:
+
+```sh
+lake build
+lake env lean FormalResearch/Audit.lean
+lake env leanchecker --fresh FormalResearch
+python3 scripts/check_imports.py
+python3 scripts/check_paths_entropy.py
+```
+
+Local: 2,262 build jobs. 311 named checks used only propext,
+Classical.choice and Quot.sound. Import and prohibited-token checks
+passed. Fresh kernel replay passed.
+
+The separate Python control enumerates actual satisfying probabilities
+and every KL marginal on small positive-density instances, not
+pointwise density ratios. 950 instances overall; 75,336 marginals
+checked. A negative control catches the necessity of the change of
+measure: one equality edge, earlier law (0.999,0.001), uniform last
+law. With an **untilted** anchor the earlier marginal costs about
+2.761 nats, strictly exceeding its log 2 budget. These floating-point
+tests are independent diagnostics, not premises.

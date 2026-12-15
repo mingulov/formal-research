@@ -36,3 +36,12 @@ import FormalResearch.Discrete.ClockAverage
 import FormalResearch.Discrete.TightExponent
 import FormalResearch.Discrete.ClockLower
 import FormalResearch.Discrete.TightLee
+import FormalResearch.Discrete.PathEntropy
+import FormalResearch.Discrete.PathAnchor
+import FormalResearch.Discrete.PathRows
+import FormalResearch.Discrete.PathPattern
+import FormalResearch.Discrete.PathPrepare
+import FormalResearch.Discrete.PathSampler
+import FormalResearch.Discrete.PathDegree
+import FormalResearch.Discrete.PathHost
+import FormalResearch.Discrete.PathLee

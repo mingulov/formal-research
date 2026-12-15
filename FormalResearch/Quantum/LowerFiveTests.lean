@@ -1,7 +1,7 @@
 import FormalResearch.Quantum.LowerFiveBalanced
 
 /-!
-# Matrix rigidity in the order-four lower bound
+# Matrix rigidity in the order-five lower bound
 
 A pair of Hilbert-space tests characterizes the two nontrivial
 families. The first is on the original blocks and the second is on

@@ -109,3 +109,16 @@ import FormalResearch.Quantum.LowerFiveBSC
 import FormalResearch.Quantum.LowerFivePureState
 import FormalResearch.Quantum.LowerFivePSC
 import FormalResearch.Quantum.LowerFiveSharp
+import FormalResearch.Quantum.LowerSixGram
+import FormalResearch.Quantum.LowerSixCurve
+import FormalResearch.Quantum.LowerSixSecant
+import FormalResearch.Quantum.LowerSixEnvelope
+import FormalResearch.Quantum.LowerSixBranches
+import FormalResearch.Quantum.LowerSixProjected
+import FormalResearch.Quantum.LowerSixEntropy
+import FormalResearch.Quantum.LowerSixBounds
+import FormalResearch.Quantum.LowerSixHGT
+import FormalResearch.Quantum.LowerSixBalanced
+import FormalResearch.Quantum.LowerSixTight
+import FormalResearch.Quantum.LowerSixExact
+import FormalResearch.Quantum.LowerSixSharp

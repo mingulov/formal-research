@@ -938,3 +938,105 @@ joint output reduced the discrepancy to −1.15·10⁻¹¹. Rebuilding the
 intended exact family and reorthogonalizing its rotations at 55 digits
 before a direct joint eigensolve gave a discrepancy below 10⁻⁴⁸.
 This is a conditioning control, not a proof or a counterexample.
+
+## Order six: exact mixed-input minimum over the whole entropy square
+
+**Scope change.** The proof below needs one commuting pair of
+branches, on either side. The other input may be arbitrary and
+noncommuting. This does **not** solve (V.15) at order six for two
+arbitrary quantum inputs. Both preceding orders need no such assumption.
+
+* [`Six.hgt_V5_six_mixed`](FormalResearch/Quantum/LowerSixHGT.lean)
+  gives both inclusive branches of (V.15) under this hypothesis.
+  The stronger `direct_entropy` gives the BSC expression even when
+  H+G > log 2, and allows arbitrary priors.
+* [`Six.hgt_V5_six_mixed_minimum`](FormalResearch/Quantum/LowerSixSharp.lean)
+  realizes that exact stronger minimum with two fair diagonal qubit
+  inputs at every H,G in [0,log 2]. The comparison class includes
+  **all** finite-dimensional competitors with at least one commuting
+  pair, not just qubits or diagonal pairs.
+* [`Six.matrix_rigidity`](FormalResearch/Quantum/LowerSixExact.lean)
+  characterizes equality in the stronger expression: at least one
+  input has endpoint entropy, or both are symmetric. Symmetry means
+  M=P+Q and D=P−Q commute and D²=t M², with t the squared bias of
+  the order-six binary channel of the same entropy.
+
+**Prior-art boundary.** For the direct inequality alone there is
+also a paper route: [Heinävaara, Theorem 1.4 and Lemma 1.6](https://arxiv.org/pdf/2310.03227#page=2)
+represent the positive pencil A±sB by a scalar pair a≥|b|
+with the same sixth powers under integration. Weight by 42a⁶
+and use the law of b/a, discarding a=0. When the partner commutes,
+joint traces reduce by diagonalization to that same pencil, so
+[Hirche, Theorem IV.8 and Lemma IV.10](https://arxiv.org/pdf/2004.14408#page=7)
+give the BSC inequality. The Lean proof does not assume these
+external results. This observation alone does not classify equality,
+compare the two candidate branches, or treat two noncommuting inputs.
+
+### Proof map
+
+Use the seven sixth-order words u,v,w,x,y,z,q in
+[SixthWords](FormalResearch/Quantum/SixthWords.lean). Write
+
+    m=(2u+2v+w)/5, n=(2x+2y+z)/5, p=32K=1+15m+15n+q,
+    h(t)=1+15t+15t²+t³=p, 0≤t≤1.
+
+[LowerSixCurve](FormalResearch/Quantum/LowerSixCurve.lean) and
+[LowerSixEntropy](FormalResearch/Quantum/LowerSixEntropy.lean)
+prove existence, uniqueness and the inverse identities for the
+ordinary binary entropy b(r)=−log(r⁶+(1−r)⁶)/5 on [0,1/2].
+The normalization gives tr A⁶=1. The [first step](FormalResearch/Quantum/LowerSixGram.lean)
+uses symmetrized cubics rather than an assumed ordering of the seven
+words. For C=8u−2v−6w and D=8x−2y−6z, both nonnegative,
+
+    45(n−2tm+t²) = 5‖ABB+BAB+BBA−3t AAA‖² + 3t C + D,
+    45(q−2tn+t²m) = 5‖t(AAB+ABA+BAA)−3 BBB‖² + 3t D + t² C.
+
+The [price envelope](FormalResearch/Quantum/LowerSixEnvelope.lean)
+then yields m ≤ t and q ≥ t³, including for noncommuting states.
+Consequently 1+15m a+15n a²+q a³ ≤ h(ta) for 0≤a≤1. Its slack is
+exactly a(1−a)[15(t−m)+a(q−t³)].
+
+Suppose now the **first** input commutes. Its three two-B words
+coincide, as do the three four-B words, and m≥n≥q. With primes for
+the second input, the [exact tensor price](FormalResearch/Quantum/LowerSixProjected.lean)
+is 1+15mm′+15nn′+qq′. Replacing (m′,n′,q′) by (s,s²,s³), h(s)=p′,
+increases this price by
+
+    15(m−n)(s−m′) + (n−q)(q′−s³) ≥ 0.
+
+Applying the envelope at a=s now gives p₁₂ ≤ h(ts). A trace-level
+swap and normalized commutation [give the price bound](FormalResearch/Quantum/LowerSixBounds.lean)
+handle the reversed input order. For interior parameters, equality
+forces [both moment triples](FormalResearch/Quantum/LowerSixTight.lean)
+to be symmetric. The [commutator and vanishing cubic](FormalResearch/Quantum/LowerSixBalanced.lean)
+recover both matrix identities on the original blocks. The zero
+eigenspace is retained throughout. Endpoint sufficiency follows
+by matching the erasure upper and direct lower bounds.
+
+To compare the two candidate branches, let h(t)h(v)=32 and W(t)=t(1−t).
+The [secant lemma](FormalResearch/Quantum/LowerSixSecant.lean) gives
+(1+7t)(1+7v) ≤ 8 and controls F(t)=(t²+15t+15)(t²+16t+31) via
+the slope (1+7t)/(4+7t). This proves the required monotonicity on
+the implicit cubic curve without differentiating an inverse. Since
+
+    31(h(ts)−1)−(h(t)−1)(h(s)−1) = 15W(t)W(s)(16+t+s+2ts),
+
+[LowerSixBranches](FormalResearch/Quantum/LowerSixBranches.lean)
+compares the BSC and PSC prices, including the seam.
+
+**Recovery.** Same build, import/prohibited-token checks, axiom audit,
+fresh replay and preceding controls. Cumulative local build: 3,039 jobs
+and 983 named standard-only axiom checks. All imports, the prohibited-token
+scan and fresh kernel replay passed. Run also
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_lower_six_mixed.py`.
+Direct spectral controls: 600 strict mixed pairs (480 low / 120 high,
+minimum direct slack 2.68·10⁻⁶ nats), 491 predicted equalities (maximum
+error 1.56·10⁻¹⁵). For two noncommuting pure inputs with complementary
+parameters .15 and .19 the stronger direct inequality fails by about
+.008896 nats, while the conjectured high branch agrees to 2.3·10⁻¹⁶.
+This negative control is **not** a counterexample to (V.15).
+
+**Remaining obstruction.** If neither pair commutes, the aggregate
+product above loses two covariance terms among the two- and four-B
+necklaces. The signs in the Gram tests control each input separately;
+using those tests alone to discard the covariance is not justified.

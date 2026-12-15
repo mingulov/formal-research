@@ -5,9 +5,9 @@
 This is a public Lean research workspace. Treat branches, draft PRs, logs and artifacts as public. Keep private notes, credentials and unpublished third-party material out of them. Use public references or self-contained statements.
 
 - Work on a separate branch and maintain one draft PR per research direction. Open it early so CI checks subsequent pushes. Update the same PR as the proof evolves. Never push directly to main.
-- Leave research PRs open as drafts indefinitely, including after all proofs pass CI. Record completion, assumptions, remaining gaps, checks, dependencies and recovery steps in the draft itself. Do not mark ready for review, close the PR, delete its branch or promote results to main unless Denis Mingulov explicitly requests that action. Do not add research summaries or links to main to announce progress.
+- Summarize the claim, assumptions, remaining gaps, checks, dependencies and recovery steps in the draft PR.
 - Merge only after Denis Mingulov explicitly authorizes that specific PR and the current revision passes CI. If the code changes after approval, obtain fresh permission. Never enable auto-merge or bypass checks. Green CI alone grants no permission.
-- Do not copy results to other repositories (including mingulov/math), publish externally or create releases without a separate explicit request from Denis Mingulov.
+- Obtain separate authorization for releases and external publication.
 
 ## Formalization standards
 

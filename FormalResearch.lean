@@ -122,3 +122,16 @@ import FormalResearch.Quantum.LowerSixBalanced
 import FormalResearch.Quantum.LowerSixTight
 import FormalResearch.Quantum.LowerSixExact
 import FormalResearch.Quantum.LowerSixSharp
+import FormalResearch.Quantum.LowerSixPure
+import FormalResearch.Quantum.LowerSixRect
+import FormalResearch.Quantum.LowerSixBlock
+import FormalResearch.Quantum.LowerSixReflects
+import FormalResearch.Quantum.LowerSixSide
+import FormalResearch.Quantum.LowerSixDual
+import FormalResearch.Quantum.LowerSixReflected
+import FormalResearch.Quantum.LowerSixCompression
+import FormalResearch.Quantum.LowerSixPureShape
+import FormalResearch.Quantum.LowerSixDualExact
+import FormalResearch.Quantum.LowerSixPurePrice
+import FormalResearch.Quantum.LowerSixPSC
+import FormalResearch.Quantum.LowerSixPureSharp

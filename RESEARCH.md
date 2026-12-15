@@ -1040,3 +1040,103 @@ This negative control is **not** a counterexample to (V.15).
 product above loses two covariance terms among the two- and four-B
 necklaces. The signs in the Gram tests control each input separately;
 using those tests alone to discard the covariance is not justified.
+
+## Order six: pure-state partners and sharpness on a union
+
+This extends the previous mixed theorem in a genuinely different
+direction. Either input may be a fair pure-state channel (two arbitrary
+unit vectors, not necessarily distinct or orthogonal). Its partner may
+have arbitrary finite dimension, spectrum, commutation and prior. In
+particular, **neither original pair needs to commute**. The all-square
+sharp expression in this class is the *complementary* PSC branch
+
+    H + G − log 2 + b(b⁻¹(log 2−H) ∗ b⁻¹(log 2−G)).
+
+Use [hgt_V5_six_pure](FormalResearch/Quantum/LowerSixReflected.lean)
+for the paper-facing two implications. The underlying [dual bound and
+matrix rigidity](FormalResearch/Quantum/LowerSixDualExact.lean)
+need only that one normalized pair commutes after doubling (defined
+below). An endpoint on either side suffices for equality. In the
+interior, equality holds iff *both* doubled pairs commute and each
+doubled bias squared equals its own squared-bias parameter times its
+doubled total squared.
+
+[LowerSixPureSharp](FormalResearch/Quantum/LowerSixPureSharp.lean)
+proves that **every** pair of fair pure channels gives exactly this
+formula. `hgt_V5_six_pure_minimum` constructs fair qubit witnesses at
+each prescribed (H,G) in [0,log 2]² and compares them with all
+dual-commuting-on-one-side competitors. Finally
+`hgt_V5_six_union_minimum` takes the union of the direct and doubled
+classes: a direct commuting pair on either side **or** a commuting
+doubled pair on either side. The original two-branch conjectured
+expression is the exact minimum throughout this union. Both qubit
+constructions attain the seam. This is **not** unrestricted order six.
+
+### Rectangular Gram argument
+
+Let A,B be the normalized total and bias. Set X=A+B, Y=A−B and
+U=√X, V=√Y. Use the doubled matrices
+
+    C = diag(X,Y),      D = [  0  UV ]
+                            [ VU   0 ].
+
+For Ψₘ(A,B)=tr((A+B)ᵐ+(A−B)ᵐ)/2, the following identities are
+formalized for **every positive integer m** in
+[LowerSixRect](FormalResearch/Quantum/LowerSixRect.lean) and
+[LowerSixBlock](FormalResearch/Quantum/LowerSixBlock.lean):
+
+    Ψₘ(C,D) = 2ᵐ tr Aᵐ,
+    Ψₘ(C⊗C′,D⊗D′) = 2ᵐ⁺¹ Ψₘ(A⊗A′,B⊗B′).
+
+Indeed C+D is the outer Gram product of the column (U,V)ᵀ. Its
+inner Gram product is 2A. For the tensor identity, use columns with
+nonzero blocks (U⊗U′,V⊗V′) and (U⊗V′,V⊗U′) respectively on the even
+and odd pairs of positions. Their ranges are orthogonal; their inner
+Gram products are 2(A⊗A′ ± B⊗B′). Changing the sign of one V handles
+the other sign. No inverse, full support or diagonalization of a tensor
+product is required.
+
+[Normalize](FormalResearch/Quantum/LowerSixDual.lean) C,D by
+(2p)⁻¹ᐟ⁶ where p=Ψ₆(A,B)=32K. The three prices then transform as
+
+    (p,q,r) ↦ (32/p, 32/q, 32r/(pq)).
+
+Apply the already proved direct bound to the new matrices; it needs
+only positivity, trace normalization and one commuting pair, not
+that the coordinates be reconstructed as a particular CQ channel.
+Applying the direct iff argument at the same time proves rigidity,
+including the endpoints by the erasure inequality.
+
+For a fair pair of rank-one projectors P,Q, write M=(P+Q)/2 and
+T=P−Q. Since MT+TM=T and tr T=0, in an eigenbasis of M only the
+1/2-eigenspace can contribute to the diagonal of T; its sum is
+zero. Thus tr f(M)²P = tr f(M)²Q for **every** real spectral weight
+([LowerSixPure](FormalResearch/Quantum/LowerSixPure.lean)). In
+particular X,Y are equal-trace rank-at-most-one matrices. They satisfy
+X²=cX and Y²=cY with the same c, which gives [CD=DC](FormalResearch/Quantum/LowerSixReflects.lean).
+Rank-one compression further forces [the precise squared-bias
+identity](FormalResearch/Quantum/LowerSixPureShape.lean).
+
+To achieve any H, put t=b⁻¹(log 2−H), a=(1−t)/(t⁶+(1−t)⁶)¹ᐟ⁶,
+b₀=t/(t⁶+(1−t)⁶)¹ᐟ⁶ and use vectors (a³,±b₀³).
+Their [price](FormalResearch/Quantum/LowerSixPurePrice.lean) is
+(tr A)⁶=(a+b₀)⁶, including both endpoints. See
+[LowerSixPSC](FormalResearch/Quantum/LowerSixPSC.lean).
+
+**Recovery.** Same build, audit, import, prohibited-token checks,
+fresh replay and preceding controls. Cumulative local build: 3,052
+jobs and 1,062 named standard-only axiom checks. Run also
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_lower_six_pure.py`.
+There are 600 pure-vs-quantum comparisons (480 low / 120 high, 591
+with PSC slack above 10⁻⁹ nats), 741 predicted equalities (maximum
+error 3.36·10⁻¹⁴), and 100 block identity controls at nine integer
+orders. The all-square PSC inequality fails by .008896 nats on the
+two BSCs with crossovers .15 and .19, where the direct bound is
+tight. A separate numerical negative control reproduces a spurious
+.01109-nat gap from treating a positive eigenvalue below 2·10⁻¹²
+as zero. For exactly diagonal marginals the check preserves every
+positive eigenvalue, including witness products below 10⁻¹⁹.
+
+The outstanding case is when both original pairs and both doubled
+pairs fail to commute. The block identities exchange the two branches
+but do not by themselves bound the remaining necklace covariances.

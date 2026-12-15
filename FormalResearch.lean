@@ -1,1 +1,17 @@
 import FormalResearch.Discrete.OffsetSegment
+import FormalResearch.Quantum.Packed
+import FormalResearch.Quantum.TableT
+import FormalResearch.Quantum.TableD
+import FormalResearch.Quantum.TableH
+import FormalResearch.Quantum.TableG
+import FormalResearch.Quantum.TableR
+import FormalResearch.Quantum.TableP
+import FormalResearch.Quantum.TableS
+import FormalResearch.Quantum.Spectral
+import FormalResearch.Quantum.Margins
+import FormalResearch.Quantum.Forms
+import FormalResearch.Quantum.Lift
+import FormalResearch.Quantum.Maps
+import FormalResearch.Quantum.Index
+import FormalResearch.Quantum.Coordinates
+import FormalResearch.Quantum.QubitQutrit

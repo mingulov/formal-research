@@ -1632,3 +1632,91 @@ All thirteen earlier scripts passed. Local build: 2,422 jobs,
 987 named checks within the three-axiom allowlist, imports,
 prohibited-token scan and fresh replay passed. Combined build
 with e8dddf5: 2,872 jobs, 1,248 named checks.
+
+## Pointwise path budgets XIII: the earlier law is prescribed
+
+Continuation of 8e8a490debdb4bd3c08d99fc7df7c6cebfa00c76.
+Keep the forest D of XII and 0<p<1. Fix the earlier law α on
+a finite alphabet V with at least two elements. The later law β
+on V and the relation are adversarial, subject to density p.
+Define q(a)=(p−a)/(p(1−a)) for 0≤a<p. Then
+
+    1/C_{p,α}(D) = min_{S⊆V : α(S)<p} ∏ᵢ F_{dᵢ}(p,q(α(S))).
+
+[FanPrescribedExact](FormalResearch/Discrete/FanPrescribedExact.lean)
+`fixed_earlier_exact` gives the finite optimum and one attaining
+relation, with α unchanged and β supported on at most two letters:
+accept when the earlier letter belongs to S or the later letter
+is the marked one. [FanCoarsen](FormalResearch/Discrete/FanCoarsen.lean)
+shows that projecting a competitor to these two flags preserves
+all cylinder guarantees; [FanSubsetOR](FormalResearch/Discrete/FanSubsetOR.lean)
+then uses XII's exact binary lower bound. Restricting XII's
+minimum to subset masses is not automatic: the decomposition
+into pairs there can split the mass of one atom.
+
+### A simultaneous cutoff and the constructive upper bound
+
+Write bᵢ for the later mass accepted by earlier letter i. On
+**every** instance, the subset {i : bᵢ≥p} works for all leaf
+counts simultaneously, with no atom split in the choice of the
+subset. If its mass a is at least p, its rows suffice for unit
+cost, and one can use the empty subset in the formula. Otherwise
+put qᵢ=bᵢ/p and consider a star with d≥2 leaves.
+
+* Assign a high row j mass αⱼ/p. Start a low row i with mass
+  r αᵢ qᵢ^d/p, using independent conditional letters. Write
+  L=1−a, M=∑low αᵢ qᵢ^d and x=∑high αⱼ(qⱼ−1).
+* The redraw probability on row j is
+  τⱼ=(qⱼ−1) min(d,p/(1−p)). Put z=∑high αⱼ τⱼ and
+  B=min(L,p−a+z). Begin with r=B/L; decrease r only if needed
+  to obtain a+rM≤p, then with equality. This retains at least
+  F_d(p,q(a)). Indeed M≥L Q^d, Q=1−x/L≥q(a), by the tangent
+  inequality. If B=L this is enough. Otherwise, when d x B≤zL,
+  Bernoulli gives B Q^d≥p−a. In the remaining case necessarily
+  x=(1−p)z/p and d(1−p)B≥pL; a tangent at q(a) gives
+  B(Q^d−q(a)^d)≥(a−z)q(a)^d, so B Q^d≥p q(a)^d.
+  See [FanPremium](FormalResearch/Discrete/FanPremium.lean)
+  and [FanPremiumPlan](FormalResearch/Discrete/FanPremiumPlan.lean).
+* Each high row chooses a low row with probability
+  θᵢ=αᵢ(1−qᵢ^d)/(L−M). Its single redraw, when made, is on
+  a letter outside that low row. For k pinned leaves let λ
+  be the total θ-mass of low rows that accept every pin.
+  In units of the prior divided by p, the high charges are at
+  most a−λ(k/d)z. The low charges are at most
+  rM+(p−a−rM)+λ(k/d)z by the chord bound on qᵢ^(d−k).
+  Thus the shared budget is satisfied. The individual mixed
+  bounds are checked separately, including zero degrees.
+  See [FanHighBatch](FormalResearch/Discrete/FanHighBatch.lean),
+  [FanLowBatch](FormalResearch/Discrete/FanLowBatch.lean)
+  and [FanPrescribedBatch](FormalResearch/Discrete/FanPrescribedBatch.lean).
+* [FanPrescribedForest](FormalResearch/Discrete/FanPrescribedForest.lean)
+  combines the resulting samplers. The earlier `forest_paste`
+  is now a specialization of the same gluing lemma.
+
+### A two-leaf test of exact bisection
+
+At p=3/5 and d=2 the inverse price is at least 25/27. The
+two terms in the OR minimum, after subtracting 25/27 and
+multiplying by 1−3q/5, are
+
+    ((1−q)(9q−3)^2+3q+1)/135,      2(3q−1)^2/27.
+
+Only the second can vanish, exactly at q=1/3, hence at a=1/2.
+[FanPartition](FormalResearch/Discrete/FanPartition.lean)
+`partition_fork` proves that the least cap is 27/25 **iff**
+some subset has α-mass 1/2. For normalized positive integer
+weights this is the exact bisection decision, not an approximation
+statement. No complexity-class formalization is claimed.
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_prescribed.py`.
+This separate rational test constructs full offers on all 512
+relations on three letters at three pairs of priors (skipping
+density zero and one) for two leaves, and samples the same grid
+for three leaves. It verified 97,456 cylinders up to permutation
+of the leaves and 1,330 bisection tests. All fourteen earlier
+scripts passed. Local build: 2,440 jobs, 1,036 named checks in
+the three-axiom allowlist, imports, prohibited-token scan and
+fresh replay passed. Combined build with e8dddf5: 2,890 jobs
+and 1,297 named checks.

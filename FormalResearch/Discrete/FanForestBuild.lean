@@ -46,12 +46,13 @@ theorem in_branch (g : DisjointStars D) (i : I) (e : E) (j : Fin 2) :
     rw [child_iff,one_parent g (edge_child D e),mem_singleton,eq_comm]
   · exact mem_singleton
 
-theorem forest_paste (g : DisjointStars D) (hp : 0 < P) (pl : P < 1)
-    (e : Paths.density p R = P) (S : Finset I) :
+theorem paste_from {price : I → ℝ} (g : DisjointStars D) (hp : 0 < P) (pl : P < 1)
+    (e : Paths.density p R = P)
+    (localPlan : ∀ i, Atomic (crop D (children D i)) p R (price i)) (S : Finset I) :
     ∃ μ : Law (Assignment 2 I V),
       (∀ z, 0 < μ.p z → ∀ u, D 1 u ∈ S → R (fun j => z j (D j u))) ∧
       ∀ T a, P^Paths.price (paths D) T * μ.mass (pin T a) ≤
-        (∏ i ∈ S, (rowFloor p R P (children D i).card)⁻¹) * (Paths.prior p).mass (pin T a) := by
+        (∏ i ∈ S, price i) * (Paths.prior p).mass (pin T a) := by
   induction S using Finset.induction_on with
   | empty =>
     refine ⟨Paths.prior p,by simp,?_⟩
@@ -60,7 +61,7 @@ theorem forest_paste (g : DisjointStars D) (hp : 0 < P) (pl : P < 1)
     exact mul_le_of_le_one_left (Law.mass_nonneg _ _) (pow_le_one₀ hp.le pl.le)
   | @insert i S hi ih =>
     obtain ⟨μ,a,b⟩ := ih
-    obtain ⟨ν,c,d⟩ := each_star g hp pl e i
+    obtain ⟨ν,c,d⟩ := localPlan i
     let B := branchSet D i
     refine ⟨glue B μ ν,?_,?_⟩
     · intro z hz
@@ -78,11 +79,19 @@ theorem forest_paste (g : DisjointStars D) (hp : 0 < P) (pl : P < 1)
       rw [f]
       exact a x hx u w
     intro T z
-    rw [prod_insert hi,mul_comm (rowFloor _ _ _ _)⁻¹]
+    rw [prod_insert hi,mul_comm (price i)]
     have q := d (innerPart T B) z
     rw [e] at q
     exact glue_cost p T B z (w:=paths D) (u:=paths D)
       (fun _ _ => le_rfl) (prices_crop _ _) hp pl.le (b _ _) q
+
+theorem forest_paste (g : DisjointStars D) (hp : 0 < P) (pl : P < 1)
+    (e : Paths.density p R = P) (S : Finset I) :
+    ∃ μ : Law (Assignment 2 I V),
+      (∀ z, 0 < μ.p z → ∀ u, D 1 u ∈ S → R (fun j => z j (D j u))) ∧
+      ∀ T a, P^Paths.price (paths D) T * μ.mass (pin T a) ≤
+        (∏ i ∈ S, (rowFloor p R P (children D i).card)⁻¹) * (Paths.prior p).mass (pin T a) := by
+  exact paste_from g hp pl e (each_star g hp pl e) S
 
 theorem forest_sufficient (g : DisjointStars D) (hp : 0 < P) (pl : P < 1)
     (wp : 0 < W) (h : ∀ q ∈ Set.Icc (0:ℝ) 1, W ≤ forestValue D P q) :

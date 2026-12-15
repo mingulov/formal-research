@@ -22,6 +22,60 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## Every fixed simple host eventually beats the edge-power bound
+
+A finite-size refinement of the [two-sided inequality](https://github.com/mingulov/formal-research/commit/c8145792b5508c7367cdfc628de02936334cdc87).
+The positive excess takes a **supremum over hosts at each length**.
+The order of quantifiers matters. For r ≥ 3 let G be any simple
+r-graph on N vertices, p its positive ordered edge density, ℓ=m+2,
+t the labelled density of the tight cycle of length rℓ. Write
+B=(r+1)2^r−4r. In the namespace `FormalResearch.Discrete.Tight`:
+
+* [ShadowBound](FormalResearch/Discrete/ShadowBound.lean)
+  `fixed_host_gain` proves t / p^(rℓ) → ∞ for each fixed G.
+  `violation_size` shows that *any* violation t < p^(rℓ) requires
+
+      m < (r+1) N log N,        m r < B N log(1/p).
+
+  In particular the necessary size is linear in length at fixed r
+  and density bounded below. Without that density restriction the
+  first inequality still forces N log N to grow at least linearly.
+* More precisely, `shadow_bounds` gives
+
+      log(t/p^(rℓ)) ≥ m r / N
+        − min{ r(r+1) log N + (3r−1) log p, B log(1/p) }.
+
+  These are natural logarithms. Neither the order of the smallest
+  possible witnesses nor an optimal coefficient is claimed.
+
+**Proof.** Project a uniformly sampled ordered edge away from one
+position. Its entropy deficit relative to r−1 independent uniform
+letters is the surplus in the expected log fiber size, over log(Np).
+Two of the remaining positions cannot coincide. Under the uniform
+reference law they coincide with probability 1/N. The finite entropy
+inequality against the uniform mass cut down to the allowed set gives
+a deficit ≥1/N (`entropy_miss`, `shadow_loss` in
+[ShadowEntropy](FormalResearch/Discrete/ShadowEntropy.lean)).
+The diagonal opening already suffices: store just one edge twice,
+apply the scan estimate with the improved rate and pay at most r
+times the opening entropy deficit. Alternatively open with the full
+cube and use the same improved rate. [ShadowScan](FormalResearch/Discrete/ShadowScan.lean)
+`shadow_cost` and `diagonal_cost` give both arguments. No rate of
+convergence for a Markov chain is assumed. The argument uses r ≥ 3
+and simplicity; it is not asserted for all ordered relations.
+
+**Checks.** Rerun the root build, named audit, imports and fresh replay
+as below, plus `python3 -B scripts/check_shadow.py`. The latter
+enumerates all 44 nonempty simple hosts up to isomorphism of rank
+3 or 4 on at most five vertices. It counts walks on ordered
+(r−1)-windows, independently of the sweep model. Both bounds passed
+on 308 host/length pairs through ℓ=97, even replacing exp(1/N) by the
+stronger N/(N−1) per step in this diagnostic. Only the displayed
+bounds above are claimed here. Local build (2,266 jobs), 297 named
+three-axiom checks, imports, prohibited-token scan and fresh replay
+passed. The combined build with the path draft at 9a59a95 also passed
+(2,322 jobs, 624 named checks).
+
 ## New lower bound: the excess grows at least linearly in r
 
 This strengthens the [single-clock result](https://github.com/mingulov/formal-research/commit/52f203ec64dd97a20a77a6d52a49e4c5b320c4f3)

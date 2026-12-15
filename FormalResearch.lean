@@ -45,4 +45,7 @@ import FormalResearch.Discrete.StarCopies
 import FormalResearch.Discrete.StarAverage
 import FormalResearch.Discrete.StarLower
 import FormalResearch.Discrete.StarLee
+import FormalResearch.Discrete.ShadowEntropy
+import FormalResearch.Discrete.ShadowScan
+import FormalResearch.Discrete.ShadowBound
 import FormalResearch.Discrete.TightLee

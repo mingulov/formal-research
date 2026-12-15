@@ -283,6 +283,15 @@ import FormalResearch
 #print axioms FormalResearch.Discrete.Tight.Star.threshold
 #print axioms FormalResearch.Discrete.Tight.Star.excess_diverges
 #print axioms FormalResearch.Discrete.Tight.Star.no_uniform_correction
+#print axioms FormalResearch.Discrete.Tight.shadow_coincide
+#print axioms FormalResearch.Discrete.Tight.entropy_miss
+#print axioms FormalResearch.Discrete.Tight.shadow_loss
+#print axioms FormalResearch.Discrete.Tight.shadow_stable
+#print axioms FormalResearch.Discrete.Tight.shadow_cost
+#print axioms FormalResearch.Discrete.Tight.diagonal_cost
+#print axioms FormalResearch.Discrete.Tight.shadow_bounds
+#print axioms FormalResearch.Discrete.Tight.violation_size
+#print axioms FormalResearch.Discrete.Tight.fixed_host_gain
 #print axioms FormalResearch.Discrete.Tight.excess_at_length
 #print axioms FormalResearch.Discrete.Tight.finite_witness
 #print axioms FormalResearch.Discrete.Tight.tight_leading

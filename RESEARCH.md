@@ -433,3 +433,92 @@ direct imports and prohibited-token scan passed. Additional control:
 edges and triangles for F = K₃, n = 0,1,3,7,15,31. The largest host
 has 256 vertices; its edge and triangle densities are respectively
 4099/8192 and 579/1048576. This is a diagnostic only.
+
+## Pointwise path budgets: sharp losses and connected obstructions
+
+**Question.** How much stronger would a pointwise version of the
+marginal guarantee in [the path sampler](https://github.com/mingulov/formal-research/blob/034015e00ff6108c8a1cfe0198f323dbf1564059/FormalResearch/Discrete/PathSampler.lean)
+be? This is a new comparison with that theorem, not an assertion
+attributed to Lee. In `FormalResearch.Discrete.Paths.Fan`,
+`Atomic A p R C` asks for **one** law ν supported on satisfying
+assignments such that for every coordinate subset S and every value a,
+
+    P^w(S) ν[X_S = a] ≤ C μ[X_S = a].
+
+P is the positive one-edge probability under independent part laws,
+μ the independent product on slots, w the sum of the same distinct-
+neighbor path weights as before. No division at zero, no full-support
+hypothesis, no independence assumed of ν. Earlier is part 1, later
+part 0 in Lean. On bipartite patterns active earlier slots cost one;
+later slots cost their number of distinct earlier neighbors
+(`earlier_price`, `later_price`). Repeated edges do not count twice.
+
+### Exact constant, even against correlated laws
+
+For t disjoint d-leaf stars (centers earlier), t ≥ 0, d ≥ 2, the least
+universal C is
+
+    (1 − u + u^d)^(−t),    u = d^(−1/(d−1)).
+
+* `Feasible` in `FanForest.lean`
+  uses the equivalent direct star coordinates: one center plus d
+  leaves per factor. All slots have weight one. Its queries run over
+  every center flag, subset of leaves and assignment in every factor.
+  It permits two different finite alphabets and an arbitrary relation.
+* `sharp`, `sharp_binary`, `finite_witness` in `FanSharp.lean` prove the
+  iff for arbitrary laws and for one fixed Boolean relation (OR), plus
+  a finite rejecting instance for every smaller C. In particular
+  `degree_two` gives (4/3)^t. The optimum is a universal guarantee;
+  the obstruction need not attain it at any single positive P.
+* **Upper.** With q(x) the conditional leaf success probability and
+  s = q(x)/P, tilt the center law by min(s,s^d), then draw all leaves
+  independently conditioned on success. Its normalizer is at least
+  1−u+u^d by the slope-one tangent at u. The same clipping function
+  is at most s^k for every 1 ≤ k ≤ d. These facts pay for all leaf
+  projections; the center-only test uses P min(s,s^d) ≤ q(x) ≤ 1.
+  See `retains`, `weight_cap`, `sample_caps` and `tensorize`.
+* **Lower.** For OR set the true-leaf probability to uP and the
+  true-center probability to P(1−u)/(1−uP); density is exactly P.
+  Every valid star has a true center or all leaves true. Taking all
+  2^t choices covers even a joint law with arbitrary correlations:
+  1 ≤ C ((1−u)/(1−uP) + u^d)^t. Send P down to zero through positive
+  reciprocal integers (`pay_cover`, `binary_pay`, `obstruction`).
+
+### Outside disjoint unions
+
+`charge_packing` works with the literal `Atomic` definition. If there
+are t vertex-disjoint two-leaf stars, with full-pattern leaf weights
+at most d, the same OR cover gives
+
+    1 ≤ C (α/P + (β/P^d)^2)^t
+
+for true-center and true-tip probabilities α and β. Extra edges
+are allowed. `fork_obstruction` proves that *any* earlier vertex with
+two distinct later neighbors rules out a universal unit cap, already
+at P = 1/2 with two symbols. This direction alone does not assert a
+converse.
+
+In `FanCycle.lean` the pattern `ringPattern t` for t > 0 alternates
+X(j,0), Y(j,0), X(j,1), Y(j,1), X(j+1,0) modulo t. Each Y joins
+its matching X and its successor (`ring_parents`); the successor
+walk from (0,0) reaches every site (`walk_site`). Thus even one
+connected 4t-cycle has an exponential obstruction, not just many
+components. With the **same** α = 15/31, β = 1/32 and P = 1/2 for all
+t, `cycle_cost` proves C ≥ (1984/1951)^t; `no_uniform_cycle_cost`
+excludes any fixed C. This is a lower bound, not an optimal constant
+on cycles. None of these examples violates the KL sampler, the
+homomorphism inequality or a bound allowing arbitrary dependence on F.
+
+### Verification and recovery
+
+Rerun the pinned root commands and `python3 scripts/check_fan_caps.py`.
+The latter uses exact fractions for all Boolean relations, four
+marginal biases including zero and one, and d = 2,3,4 (564 positive
+instances, 65,988 cylinders). An independent ordinary-cycle enumeration
+checks the covers on all 7, 47, 322, 2,207 satisfying assignments at
+lengths 4, 8, 12, 16 respectively. These diagnostics are not premises.
+The root build (2,276 jobs), 394 named dependency checks (only propext,
+Classical.choice and Quot.sound), direct imports, prohibited-token
+scan and fresh replay passed locally. A combined source check against
+the new cycle base c814579 also passed build (2,286 jobs), all 439
+named checks, imports and the token scan; see PR CI for the merge replay.

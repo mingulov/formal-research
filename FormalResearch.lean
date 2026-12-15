@@ -46,3 +46,16 @@ import FormalResearch.Discrete.PathDegree
 import FormalResearch.Discrete.PathHost
 import FormalResearch.Discrete.PathLee
 import FormalResearch.Discrete.PathObstruction
+import FormalResearch.Discrete.FanClip
+import FormalResearch.Discrete.FanEvents
+import FormalResearch.Discrete.FanMeasure
+import FormalResearch.Discrete.FanUpper
+import FormalResearch.Discrete.FanForest
+import FormalResearch.Discrete.FanCover
+import FormalResearch.Discrete.FanBinary
+import FormalResearch.Discrete.FanSharp
+import FormalResearch.Discrete.FanAtomic
+import FormalResearch.Discrete.FanPacking
+import FormalResearch.Discrete.FanCharge
+import FormalResearch.Discrete.FanFork
+import FormalResearch.Discrete.FanCycle

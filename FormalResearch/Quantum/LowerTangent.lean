@@ -63,14 +63,19 @@ theorem cap_five (a : 0 ≤ x) (b : x ≤ 1) : cap x ≤ 5 := by
   rw [cap,div_le_iff₀ (mul_pos (by norm_num) (fac_pos a))]
   nlinarith [fac_low a]
 
-theorem cap_minorant (a : 0 ≤ x) : shape (cap x) ≤ 3/2*coeff x := by
+theorem cap_minorant_strict (a : 0 < x) : shape (cap x) < 3/2*coeff x := by
   have e : 3/2*coeff x-shape (cap x) =
       7*x^2*(1223*x^3+14353*x^2+43280*x+6804)/(640*(x+3)*(x+6)^2*(x+7)^2) := by
     unfold coeff shape cap fac
     field_simp
     ring
-  rw [← sub_nonneg,e]
+  rw [← sub_pos,e]
   positivity
+
+theorem cap_minorant (a : 0 ≤ x) : shape (cap x) ≤ 3/2*coeff x := by
+  rcases a.eq_or_lt with h|h
+  · norm_num [← h,shape,cap,coeff]
+  · exact (cap_minorant_strict h).le
 
 theorem Pair.minorant (s : Pair x y) : slope (ratio y x) ≤ 3/2*coeff x :=
   (shape_incr s.cap_bound (cap_five s.x0 s.x1)).trans (cap_minorant s.x0)

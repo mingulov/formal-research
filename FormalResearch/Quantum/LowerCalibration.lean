@@ -86,10 +86,11 @@ theorem Pair.width_eq (s : Pair x y) :
     field_simp
   linarith
 
-theorem Pair.ratio_anti (s : Pair x y) (r : Pair z t) (xz : x ≤ z) :
-    ratio z t ≤ ratio x y := by
-  have ty := s.antitone r xz
-  have dp := (h_compare s.x0 r.x0).mpr xz
+theorem Pair.ratio_strict (s : Pair x y) (r : Pair z t) (xz : x < z) :
+    ratio z t < ratio x y := by
+  have ty := s.antitone r xz.le
+  have dp := (h_compare s.x0 r.x0).mpr xz.le
+  have ds : h x < h z := lt_of_not_ge (mt (h_compare r.x0 s.x0).mp (not_le.mpr xz))
   have dy : 6*(y-t) ≤ h y - h t := by
     unfold h
     nlinarith [r.y0]
@@ -113,13 +114,20 @@ theorem Pair.ratio_anti (s : Pair x y) (r : Pair z t) (xz : x ≤ z) :
     linarith [mul_le_mul_of_nonneg_right num
       (mul_nonneg (h_pos s.x0).le (fac_pos s.y0).le),
       mul_le_mul_of_nonneg_left up dp']
-  have b : (h z-h x)*1000 ≤ fac x*(h z*fac t - h x*fac y) := by
+  have b : (h z-h x)*1000 < fac x*(h z*fac t - h x*fac y) := by
     linarith [mul_le_mul_of_nonneg_left den (fac_pos s.x0).le,
       mul_le_mul_of_nonneg_right (fac_low s.x0) dp']
   unfold ratio
-  rw [div_le_div_iff₀ (mul_pos (mul_pos (by norm_num) (h_pos r.x0)) (fac_pos r.y0))
+  rw [div_lt_div_iff₀ (mul_pos (mul_pos (by norm_num) (h_pos r.x0)) (fac_pos r.y0))
     (mul_pos (mul_pos (by norm_num) (h_pos s.x0)) (fac_pos s.y0))]
   linarith
+
+theorem Pair.ratio_anti (s : Pair x y) (r : Pair z t) (xz : x ≤ z) :
+    ratio z t ≤ ratio x y := by
+  rcases xz.eq_or_lt with q|q
+  · have e := le_antisymm (s.antitone r q.le) (r.antitone s q.ge)
+    rw [q,e]
+  · exact (s.ratio_strict r q).le
 
 theorem Pair.range (s : Pair x y) : dualGap ≤ ratio x y ∧ ratio x y ≤ 1 := by
   have a : Pair 0 1 := by constructor <;> norm_num [h]

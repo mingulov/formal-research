@@ -754,6 +754,144 @@ counterexample. Also, a numerical eigenvalue cutoff on a strictly
 positive pure-channel tensor marginal lost 0.000876 nats; this
 control now treats the known positive diagonal exactly in the power
 step. Neither numerical tolerances nor a rank cutoff enter Lean.
-The universal inequalities are proved. The initial checkpoint tests
-the equality witnesses numerically; it does not yet formalize their
-attainment or classify all equality cases.
+The initial numerical equality checks have since been replaced by the universal
+Lean results below.
+
+### Sharp minimum and all equality cases at order four
+
+[`hgt_V5_four_minimum`](FormalResearch/Quantum/LowerSharp.lean)
+quantifies over **every** pair H,G∈[0,log 2]. It constructs fair
+normalized complex branches on two-dimensional side registers
+with the two specified input entropies and exact equality in (V.15),
+then proves that no finite competitors, even with arbitrary priors,
+give smaller XOR entropy. No limiting construction is needed.
+`sharp_low` and `sharp_high` include the seam in both families.
+
+* For H+G ≤ L, use [two diagonal binary symmetric channels](FormalResearch/Quantum/LowerBSC.lean).
+  The normalized branches are diag(1−r,r), diag(r,1−r) with r=b⁻¹(H)
+  or b⁻¹(G).
+* For H+G ≥ L, [use two pure-state channels](FormalResearch/Quantum/LowerPSC.lean).
+  For the first take r=b⁻¹(L−H), a=c(1−r), b₀=cr,
+  c=((1−r)⁴+r⁴)^(−1/4), and the projectors onto (a²,±b₀²).
+  For the second replace H by G. The use of the complementary
+  entropy here is essential. [`psc_coordinates`](FormalResearch/Quantum/LowerPureState.lean)
+  checks the spectral scaling, including zero eigenvalues. The
+  total A=diag(a,b₀), contrast B with off-diagonal entries t,
+  t²=ab₀, give p=(a+b₀)⁴, d=ab₀(a−b₀)², e=0.
+
+**Rigidity.** [`matrix_rigidity`](FormalResearch/Quantum/LowerTests.lean)
+is an iff for the general arbitrary-prior statement. Write
+`Balanced(C,T,x)` for [C,T]=0 and T²=x C². For each input use its
+subnormalized PSD blocks P,Q, A and B as in the quartic upper
+bound, h(x)=p and h(y)=8/p on [0,1]. Define
+
+    ClassicalShape = Balanced(P+Q, P−Q, x)
+    DualShape      = Balanced(diag(A+B,A−B), off(UV,VU), y)
+    U=√(A+B), V=√(A−B).
+
+Equality holds exactly in the union of:
+
+1. One input entropy is 0 or log 2, the other arbitrary.
+2. H+G ≤ log 2 and **both** inputs satisfy ClassicalShape.
+3. H+G ≥ log 2 and **both** inputs satisfy DualShape.
+
+At the seam the union matters. Mixing the two families across
+inputs is not in general tight. The shape tests allow, for example,
+direct sums of rotated copies, not just the exhibited qubits. No
+claim of a unique representation by channels or of a canonical
+decomposition into pure sectors is needed.
+
+[Strict support](FormalResearch/Quantum/LowerAxes.lean) rules out
+a positive-width maximizer off both axes. With both widths positive,
+[axis saturation](FormalResearch/Quantum/LowerProfiles.lean)
+eliminates mixed axes and forces a product threshold for the
+opposite family. The direct profiles are d=0, e=E(x) and e=0,
+4d=pE(y), respectively. [`exact_iff`](FormalResearch/Quantum/LowerExact.lean)
+works in the actual entropy variables. The [matrix conversion](FormalResearch/Quantum/LowerBalanced.lean)
+uses the two Gram squares for the commutator and for T²−x C²;
+support recovery transports the first test back to P,Q. The second
+test follows by the same algebra on the block dual.
+
+**Recovery.** Same checks as above plus
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_lower_shapes.py`.
+Cumulative local build: 3,006 jobs, 774 named standard-only axiom
+checks. Imports and prohibited-token scan passed. Fresh kernel replay passed. The
+additional independent test used 1,024 ordered pairs of ordinary,
+rotated, direct-sum, unequal-prior, endpoint and perturbed sources.
+It predicted 189 equality cases (maximum absolute error 2.10·10⁻¹¹)
+and 835 strict ones (minimum slack 4.04·10⁻⁶). Three separate
+mixed-family seam controls had minimum slack 0.001759 nats.
+
+### Order five: a circle gives both branches
+
+The same [V.5 (V.15)](https://arxiv.org/pdf/2305.02589v1#page=7)
+applies with b(r)=−log(r⁵+(1−r)⁵)/4 and **all three**
+conditional entropies now at order five. In namespace
+`FormalResearch.Quantum.Renyi.Lower.Five`, see
+[`hgt_V5_five` and `arbitrary_priors`](FormalResearch/Quantum/LowerFiveHGT.lean)
+for fair and arbitrary priors. Their assumptions on the matrices
+are exactly as above. [`inv_bin` and `bin_inv`](FormalResearch/Quantum/LowerFiveEntropy.lean)
+again verify the inverse in both directions. No inference to
+intermediate real orders or larger integers is intended.
+
+**Proof.** Set p=16K=1+5(U+V+W), with order-five weighted coordinates
+U,V,W the real traces of AAABB, AABAB, ABBBB respectively. Put
+d=U−V, e=V−W. The upper-bound argument gives U≥V≥W≥0.
+This time the plain Gram estimate U²≤W and its dual suffice.
+[`endpoint_cs`](FormalResearch/Quantum/LowerFiveDual.lean)
+uses the inner product weighted by A. The same block construction
+now exchanges the two gaps with equal scale factors:
+
+    (p,d,e) ↦ (16/p, 4e/p, 4d/p).
+
+This follows by [trace expansion](FormalResearch/Quantum/LowerFiveExpand.lean)
+before [normalization](FormalResearch/Quantum/LowerFiveCoordinates.lean).
+The variables U=(p−1+10d+5e)/15 and W=U−d−e fix the two scalar
+quadratic constraints in the direct and swapped pictures.
+
+Write h(x)=1+10x+5x²=p, h(y)=16/p, c(x)=1/(1+x).
+The [duality curve](FormalResearch/Quantum/LowerFiveCircle.lean)
+is now a circle:
+
+    c(x)²+c(y)² = 5/4,      1/2 ≤ c(x),c(y) ≤ 1.
+
+Define F(u)=(1+u)(1+2u), a=F(c(x))/(2F(c(y))), b the swapped ratio.
+Then ab=1/4, p E(y)=8a E(x), and a decreases in x. Set R=d/2.
+The quadratic bound gives e+(2−3c(x)/2)d ≤ E(x). Replace the
+coefficient to obtain
+
+    e+(1/2+2b)R ≤ E(x),      R+(1/2+2a)e/4 ≤ a E(x).
+
+The [slack in the slope comparison](FormalResearch/Quantum/LowerFiveTangent.lean)
+is a positive multiple of 2c(x)c(y)−1, strictly positive away
+from the endpoints. Just as at order four, enlarge the second
+sector to the dual ratios when p₁p₂ ≥ 16. In normalized coordinates
+X=R/a, Y=e, the lines have slopes (1+a)/2 and (1+b)/2. Their
+[product estimate](FormalResearch/Quantum/LowerFivePoly.lean)
+requires only multiplying four linear inequalities by nonnegative
+coordinates and adding a nonnegative product of unused margins.
+
+For the total XOR price the [exact identity](FormalResearch/Quantum/LowerFiveBounds.lean) is
+
+    15(p₁₂−1)=(p₁−1)(p₂−1)+25D,
+    D=2d₁d₂+d₁e₂+e₁d₂+2e₁e₂.
+
+The product bound D ≤ 2E(x₁)E(x₂) gives p₁₂ ≤ h(x₁x₂).
+For p₁p₂ ≤ 16, the [swapped bound](FormalResearch/Quantum/LowerFiveSector.lean)
+is p₁₂ ≤ p₁p₂ h(y₁y₂)/16. As before, −log(p/16)/4 reverses both
+inequalities. [`exact_iff`](FormalResearch/Quantum/LowerFiveExact.lean)
+proves that equality is equivalent to one endpoint input, both
+d=0 and e=E(x) on the low branch, or both e=0 and 4d=p E(y) on
+the high branch. The two conditions at the seam are alternatives,
+not a requirement that each input meet both tests.
+
+**Recovery.** Same build, audit, replay, imports and previous
+controls, plus `OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_lower_five.py`.
+Cumulative local build: 3,020 jobs and 872 named standard-only
+axiom checks. Imports and prohibited-token scan passed. Fresh kernel replay passed.
+The independent spectral control checked 400 random pairs across
+both branches and 161 tight examples per family, with maximum
+absolute equality error below 1.01·10⁻¹⁵. Substituting the wrong
+branch failed by about 0.00644 nats. The trace iff is proved here;
+formal attainment and a matrix characterization at this order are
+separate from these numerical controls.

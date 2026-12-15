@@ -2741,3 +2741,86 @@ and 200 equal-size comparisons. Previous controls passed. Standalone:
 named checks under the three-axiom allowlist. Combined with e8dddf5:
 3,105 jobs and 1,913 named checks. Next question: how large must
 a uniform table be for a robust distinction between large degrees?
+
+## Pointwise path budgets XXIII: exact resolution on a finite alphabet
+
+Continuation of bd7a04b96a06483a779d09022be9d7c3a061fd8d.
+This answers the last question in XXII for single stars, in a different
+observation model: multiplicative rather than absolute error. Let
+C_j(R) denote the least simultaneous cap on one j-leaf star; the ratio
+below means C_k(R)/C_j(R), **for the same relation and the same priors**.
+In particular, this is not a bound for ratios across arbitrary relations.
+
+### A sharp envelope and a finite maximizer
+
+For n≥2 and d≥2 put
+
+    Q = n(n−1)/(n(n−1)+1),   U = n−1+1/n,
+    B(d) = min(U, 1+(n−1) Q^d).
+
+For uniform n×n relations of any density strictly between zero and one,
+the supremum of C_k(R)/C_j(R) over all such R and **all** j,k≥d is
+exactly B(d). See [FanTailSup](FormalResearch/Discrete/FanTailSup.lean)
+`width_exact`. The table with a single universal row and the remaining
+rows all missing the same column has C_j=U/B(j) for every j≥2. Thus j=d
+and k→∞ suffice. We do not infer attainment at finite k.
+
+If d/n²−log n→x in ℝ, even taking k=2d gives limiting maximum
+1+exp(−x), attained in the limit by the same table
+([FanTailDouble](FormalResearch/Discrete/FanTailDouble.lean)
+`doubling_transition`). Moreover the **exact** maximum for k=2d is
+eventually B(d)/B(2d), attained precisely when there is one universal
+row and each other row misses one entry, at arbitrary column positions.
+[FanTailRigidity](FormalResearch/Discrete/FanTailRigidity.lean)
+`doubling_exact` proves the finite statement assuming `widthRoom`;
+`doubling_rigidity` shows it applies eventually along every such sequence.
+The criterion is sufficient, not claimed necessary for any given n,d.
+
+### Proof map
+
+For arbitrary finite independent priors write p for density, H_j=1/C_j,
+a for the earlier mass of rows with conditional degree b≥p (including
+ties), and q for an upper bound on b/p on the other rows. Then
+
+    min(p,a) ≤ p H_j ≤ min(p,a+(1−a) q^j).
+
+The lower bound uses the simultaneous offer construction; the upper
+uses the mixed full-cylinder cover. The surviving mass a is positive.
+Thus every fixed relation has exponentially vanishing tail oscillation
+([FanTailRatio](FormalResearch/Discrete/FanTailRatio.lean)
+`fixed_relation_decay`). For a uniform n×n table, any low row falls
+short of p by at least 1/n² and has b≤1−1/n, giving q=Q.
+Also a≥1/n and p≤Ua. These inequalities give `width_upper`.
+The OR formula gives equality in the limiting comparison. In fact
+every listed row profile has the same price at every degree, by
+squeezing between the prescribed-mass lower and the mixed upper bounds
+([FanTailRegular](FormalResearch/Discrete/FanTailRegular.lean)).
+
+Outside that profile either a≥2/n or every low row misses at least two
+columns. The former cuts the residual coefficient by at least half;
+in the latter case the sharp low ratio drops by a relative factor
+at least 1+1/n³. Bernoulli gives a relative saving of at least
+1+min(1,d/n³) on raising to d. The strict condition
+1+(n−1)Q^(2d)<(1+u)(1−Q^d) for some 0≤u≤min(1,d/n³) absorbs the
+finite denominator B(2d). It holds in the window because n Q^d→exp(−x)
+and d/n²→∞. See [FanTailDefect](FormalResearch/Discrete/FanTailDefect.lean)
+and [FanTailRoom](FormalResearch/Discrete/FanTailRoom.lean).
+
+### Checks and recovery
+
+Rerun the root build, named audit, fresh kernel replay, import check and
+`python3 -B scripts/check_width.py`. The independent script tests
+28,152 exact row-vector envelopes, including 14,080 finite rigidity
+checks, and 20 numerical window diagnostics; it does not enumerate
+pin LPs. No computational check is a proof premise. The 19 modules
+from FanTailBase to FanTailRigidity and the control script were
+recovered from the earlier work in this direction. The two import
+and audit prefixes and all inherited Lean sources were compared with
+the exact parent tree before continuing.
+Standalone verification on Lean 4.33.0 / the pinned Mathlib revision:
+`lake build` (2,975 cached and built jobs), `lake env lean FormalResearch/Audit.lean`
+(1,706 named checks under the three-axiom allowlist), `lake env leanchecker
+--fresh FormalResearch`, `python3 scripts/check_imports.py`, and the
+prohibited-token scan passed. A comparison of neighboring degrees needs a
+different argument: the upper envelope does not by itself control small
+differences of two nearby prices.

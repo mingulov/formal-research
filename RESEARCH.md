@@ -1834,3 +1834,109 @@ scripts passed. Local build: 2,455 jobs, 1,089 named checks
 in the three-axiom allowlist, imports, prohibited-token scan
 and fresh replay passed. Combined build with e8dddf5: 2,905 jobs
 and 1,350 named checks.
+
+## Pointwise path budgets XV: exactly when the rows determine the price
+
+Continuation of 5c84ef6897b94bd30d7789eb5023865b6dcccab9.
+Fix any finite forest of disjoint stars with centers earlier, with
+largest branching degree d≥2. Fix 0<p<1. The following are equivalent:
+
+* For every pair of finite priors, any two relations at density p
+  with the **same ordered vector** of earlier row masses admit
+  precisely the same caps.
+* p≥p_d, where p_d=1/(1+v_d) and v_d is the unique root in (0,1)
+  of (1+v)(1−v²)^(d−1)=1.
+
+The threshold is included. It satisfies
+
+    (d−1)/d < p_d < d/(d+1).
+
+Thus p_d is strictly increasing, d(1−p_d)→1, and p₂=(√5−1)/2.
+This upgrades XIV from a test for a specific formula to an iff
+for **any** degree-only rule. With no branching, the unit cap
+always suffices. This concerns atomic path budgets, not the
+entropy inequality used to answer Problem 6.3.
+
+[FanShapeDegree](FormalResearch/Discrete/FanShapeDegree.lean)
+`forest_density_switch` and [FanForestShape](FormalResearch/Discrete/FanForestShape.lean)
+`forest_determined_iff` give the criterion. In
+[FanShapeRoot](FormalResearch/Discrete/FanShapeRoot.lean) and
+[FanShapeThreshold](FormalResearch/Discrete/FanShapeThreshold.lean),
+interpolation from a point at height at least one gives strict
+inequality at every smaller positive argument. Bernoulli gives
+strict excess at v=1/d; multiplying by (1+v²)^(d−1) shows
+(d−1)v<1 whenever 0<v<1 and the profile is at least one.
+
+### Exact tensorization on each individual instance
+
+At every density 0<p<1, with the relation and priors fixed,
+each component minimum exists and the forest minimum equals
+their **product**, even when allowing arbitrary dependence
+between components. In particular at p≥p_d the product runs
+over the reciprocals in XIV for all branching degrees; isolated
+sites, single edges and parallel copies need no extra charge.
+
+* [FanCapCompact](FormalResearch/Discrete/FanCapCompact.lean)
+  intersects the closed linear constraints for the law and cap
+  with a compact box using any feasible cap as upper bound.
+* [FanBranchRestrict](FormalResearch/Discrete/FanBranchRestrict.lean)
+  restores the reference law outside one component. For a pin
+  T away from that component, write X=p^cost(T) μ(T).
+  When X>0 the conditional law given T meets the local constraints
+  at cap C·prior(T)/X, by testing all unions with local pins.
+  Hence X≤C·prior(T)/Cᵢ where Cᵢ is the local optimum. This
+  also holds at X=0. See
+  [FanBranchConditional](FormalResearch/Discrete/FanBranchConditional.lean).
+* Divide one component at a time; the empty pin gives the lower
+  bound. Product laws attain it. See
+  [FanTensor](FormalResearch/Discrete/FanTensor.lean) and
+  [FanTensorValue](FormalResearch/Discrete/FanTensorValue.lean)
+  `instance_tensor`, `forest_by_rows`.
+
+### A matched pair on four letters below the switch
+
+Choose 0<q<1 so that, with b=pq and a=(p−b)/(1−b), we have
+1−a>p and a+p q^d<p. This uses the strict obstruction of XIV.
+Give earlier letters 0,1,2,3 masses a,p/2,(1−a)/2,(1−a−p)/2
+and later letters masses b²,b(1−b),b(1−b),(1−b)². All are
+strictly positive. Row 0 accepts all letters. In the aligned
+case all other rows accept A={0,1}. In the crossed case only
+row 2 changes, to B={0,2}. Every row keeps its mass.
+
+The aligned instance projects to binary OR, forcing a d-star
+retention of at most a/p+q^d. For the crossed instance first
+put mass a/p on row 0 using a uniformly chosen one of A or B
+and forcing one randomly chosen leaf outside it. Give rows
+1 and 2 each q^d/2 using conditional iid draws on A and B.
+If a fraction λ of A and B is compatible with a k-leaf pin,
+its scaled later-only cost is bounded by
+
+    a(1−λ k/d) + λ p q^(d−k) ≤ p.
+
+This is the chord bound between k=0,d. A nonempty pin to all
+ones has λ≤1/2, so the inequality has slack at least (p−a)/2.
+The empty pin also has slack. Thus row 3 can receive a positive
+extra mass on the all-ones word without violating even partial
+pins. See [FanShapePlan](FormalResearch/Discrete/FanShapePlan.lean)
+through [FanShapeSwitch](FormalResearch/Discrete/FanShapeSwitch.lean)
+`same_rows_gap`, `fork_shape_switch`.
+
+At every other component the crossed law can still meet the
+binary OR benchmark since every nonuniversal row has degree b.
+The strict saving therefore survives the full product. See
+[FanTensorGap](FormalResearch/Discrete/FanTensorGap.lean) and
+`forest_same_rows_gap`. No crossing example asserts optimality
+of its improving law or minimality of the alphabet size.
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_shape.py`.
+Exact fraction checks enumerated 39,000 pins in eight matched
+examples at d=2,…,5. With SciPy and `--lp`, 126 independent
+numerical optimizations checked all 42 comparisons of a joint
+two-star LP against separate component LPs within 1e−7 (12
+nonunit). These calculations are not proof inputs. The prior
+sixteen scripts passed. Local build: 2,474 jobs, 1,141 named
+checks under the three-axiom allowlist, imports, prohibited-token
+scan and fresh replay. Combined with e8dddf5: 2,924 jobs and
+1,402 named checks.

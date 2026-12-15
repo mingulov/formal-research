@@ -13,7 +13,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
 | Binary information combining | #18, ERASURE.md | Theorem checked: upper bound, equality iff, optimal one-extra-reading and two-noise slack certificates |
-| Rényi XOR and reciprocal Petz CNOT | HGT arXiv:2305.02589, V.5, V.6, V.17 | Exact regions m=4,5; restricted regions m=6; erasure endpoint m=4–7; constructive inclusion all integers m>1 |
+| Rényi XOR and reciprocal Petz CNOT | HGT arXiv:2305.02589, V.5, V.6, V.17 | Exact regions m=4,5; same-half and restricted regions m=6; erasure endpoint m=4–7; constructive inclusion all integers m>1 |
 | Qubit capacity horizon | #18, QUANTUM_HORIZON.md | Not started |
 | Fisher information and secret key | #18, FISHER_KEY.md | Not started |
 | Secret key at rank ≤4 | #18, RANK_FOUR.md | Not started |
@@ -1643,3 +1643,96 @@ The earlier one-sided obstruction is also checked in
 Next target: strengthen the radius estimate towards t=1/4 using
 reflected cubic supports on short parameter intervals. Unequal
 sides of the entropy midpoint generally need a different argument.
+
+## Same-half theorem at six, including the shared corner
+
+**Unconditional on half of the full entropy square.** For arbitrary
+finite-dimensional, independent binary CQ inputs, suppose H and G
+are both ≤ (ln 2)/2 or both ≥ (ln 2)/2. No assumption of commutation,
+rank, purity or a specific prior. In the notation of Hirche–Guan–
+Tomamichel [arXiv:2305.02589v1](https://arxiv.org/abs/2305.02589v1)
+p. 7, Conjecture V.5, (V.15), both branches hold at order **6**.
+This supersedes the domain restriction in the previous checkpoint.
+Opposite open halves are **not** covered in general.
+
+* [SixHalfHGT](FormalResearch/Quantum/SixHalfHGT.lean)
+  `hgt_V5_six_same_half` specializes to the literal normalized
+  fair-bit hypotheses. `same_half_bound` permits subnormalized
+  branches with total trace one. `hgt_V5_six_same_half_minimum`
+  gives a true minimum at every prescribed pair in this domain,
+  with witnesses on two fair qubits even against arbitrary priors.
+* [SixHalfEntropy](FormalResearch/Quantum/SixHalfEntropy.lean)
+  `low_half_sharp` and `high_half_sharp` prove iff equality. A
+  zero-entropy input on the lower half or an entropy-ln 2 input
+  on the upper gives equality. Otherwise the two low-side shapes
+  must both be classical (commutation and proportional squares),
+  the two high-side shapes both reflected. At H=G=(ln 2)/2,
+  exactly the **union** of these two pairwise conditions works.
+  In particular one cannot simply mix the minimizing types.
+* [PetzSixHalf](FormalResearch/Quantum/PetzSixHalf.lean) transfers
+  through the exact finite-dimensional chain rule:
+  `hgt_V_17_same_half`, `petz_same_half_region`,
+  `sandwiched_same_half_region` and the corresponding
+  `*_same_half_compression` give both scalar bands and fair 3-by-2
+  realizations of all attainable triples, for the reciprocal
+  one-sixth Petz CNOT and order-six sandwiched XOR respectively.
+  The CNOT conclusion is derived, not attributed as a printed
+  inequality in (V.17). Three entropies, not channels, are matched.
+
+**Why the midpoint works.** Use the centered profile (a,b,c,d,e,f)
+of the preceding checkpoint and write F(t)=1+15t+15t²+t³,
+z=F⁻¹(√32) on [0,1], W=t(1−t),
+G₅=120W−240a+8b−45c−3d+45e+3f. The new one-input estimate
+[Sector.center](FormalResearch/Quantum/SixHalfBall.lean) is
+
+    Q(X) + d G₅/10⁶ ≤ W (30a+2z b)       for every z ≤ t ≤ 1.
+
+A strictly positive definite loss in a,b would be false at the
+corner: the reflected extremizer is different from the classical
+one. The product loss is adapted to this degeneracy. On [z,3/10]
+the proof centers four reflected linear supports at z, checking
+their remainders by a rational enclosure
+24795762/10⁸ ≤ z ≤ 24795763/10⁸. A 26-product quadratic
+[identity](FormalResearch/Quantum/SixCenterIdentity.lean)
+recovers the exact slack times a positive polynomial **modulo
+F(z)²−32**. The equality uses the algebraic root, never its
+decimal approximation. [Each multiplier](FormalResearch/Quantum/SixCenterPositive.lean)
+is signed separately. On [3/10,11/20] and [11/20,1] the
+[Belt](FormalResearch/Quantum/SixBelt.lean) and
+[Far](FormalResearch/Quantum/SixFar.lean) proofs use rational
+supports with positive Bernstein remainders. Search and lattice
+basis reduction only found the certificates; they do not justify
+any theorem.
+
+Polarization adds 2W(t)(s−z)b_X to the first loss and the
+swapped term to the second. Away from the common corner one vanishing
+b forces balanced matrices by the odd Gram test. At the corner d=0
+forces the double commutator to vanish; G₅=0 forces commutation
+of the squared reflected total with reflected bias, hence commutation
+after taking the positive square root. See
+[SixHalfComm](FormalResearch/Quantum/SixHalfComm.lean),
+[SixHalfCenter](FormalResearch/Quantum/SixHalfCenter.lean)
+and the two orientations in
+[SixHalfDual](FormalResearch/Quantum/SixHalfDual.lean).
+
+**Recovery.** `lake build` (3,151 jobs),
+`lake env lean FormalResearch/Audit.lean` (1,531 named checks,
+only propext, Classical.choice, Quot.sound), imports, prohibited-token
+scan and `lake env leanchecker --fresh FormalResearch`. Also run:
+
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_six_half.py
+
+With NumPy and SymPy this independently rebuilds the central
+certificate from cyclic words, reading only the 27 multiplier/scale
+polynomials. It also checks 200 fair full-rank noncommuting examples
+in the newly covered halves, outside both previous input classes,
+and explicit center witnesses. Largest recovery error <10⁻¹⁵.
+Classical/classical and pure/pure agree with the midpoint bound to
+roundoff; classical/pure is larger by ~0.01418 nats. Extending just
+the classical formula past 1/2 bit fails on the pure witnesses.
+
+Next target: noncentral pairs straddling (ln 2)/2. The harder
+equality set is the whole seam F(t)F(s)=32. For those pairs both
+classical/classical and reflected/reflected saturate. A natural
+alternative to polarization is to pair direct supports on one
+input with reflected supports on the other.

@@ -116,4 +116,12 @@ import FormalResearch.Discrete.PackedPlaneFrob
 import FormalResearch.Discrete.PackedPlaneList
 import FormalResearch.Discrete.PackedPlaneSafe
 import FormalResearch.Discrete.PackedPlaneRank
+import FormalResearch.Discrete.PackedGradeBase
+import FormalResearch.Discrete.PackedGradeTri
+import FormalResearch.Discrete.PackedGradeSum
+import FormalResearch.Discrete.PackedGradeWarning
+import FormalResearch.Discrete.PackedGradePlane
+import FormalResearch.Discrete.PackedGradeSharp
+import FormalResearch.Discrete.PackedGradeLine
+import FormalResearch.Discrete.PackedGradeFree
 import FormalResearch.Discrete.TightLee

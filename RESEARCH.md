@@ -22,6 +22,99 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## The same threshold for arbitrary degree-five side checks
+
+Continuation of [the linear projection theorem](https://github.com/mingulov/formal-research/commit/332bd2120c3b60962009a845d41a30a27540f2bc).
+Let K have order 3^k and expand X,X²,X⁴,X⁵,X⁷ in any fixed ternary
+basis. Now append **arbitrary functions** f₁(X),…,fₜ(X) taking values
+in the prime field. The checks are safe if no list of nine distinct
+values has zero sum in the complete encoding. Degree at most d means
+that every (d+1)-fold additive difference vanishes. In particular
+this includes every ordinary ternary coordinate polynomial of
+total degree at most d. These checks need not factor through X⁸.
+
+* If all checks have degree at most five and k=2s with s≥2, the
+  minimum t is exactly s. Degree four already attains the minimum.
+* More generally, for degree bounds dᵢ, safety requires
+
+      ∑ᵢ 2⌊max(dᵢ−2,0)/2⌋ ≥ k−1.
+
+  Below this threshold **every prescribed affine line** in K
+  is in a nine-point plane whose entries return.
+* For k=4 the minimum is two even for completely unrestricted
+  functions, with no degree cap. In every k≥4, one arbitrary
+  scalar check misses some plane parallel to any prescribed
+  direction. Without the degree cap this does not guarantee a
+  particular affine line: the indicator of a point hits every
+  plane through it.
+
+See [`CheckSafe`, `grade_lower`, `grade_minimal`](FormalResearch/Discrete/PackedGradeSharp.lean)
+and [`grade_unrestricted_bad`, `grade_four_minimal`](FormalResearch/Discrete/PackedGradeFree.lean).
+These are sharpness results for excluding **every distinct return**
+after the specified entries. They do not rule out better estimates
+that tolerate sparse exceptions, nor are they upper bounds on
+the hypergraph exponent.
+
+### Why arbitrary quintics do not help
+
+Fix a line a+⟨u⟩ with u≠0. Let v range over a complementary
+(k−1)-space. The nine points a+iu+jv (i,j in the prime field)
+automatically pass the five full-field tests, and are distinct
+when v≠0. In each appended coordinate:
+
+1. Summing along u is a translated second difference; it costs
+   two degrees. Summing this expression at v,−v,0 gives an even
+   function of v. An odd degree bound drops to the previous even
+   one by reflection of iterated differences. Thus the plane sum
+   has degree at most 2⌊max(dᵢ−2,0)/2⌋ and vanishes at v=0.
+2. If the displayed total is <k−1, the indicator of all sums
+   vanishing, obtained by multiplying one minus their squares,
+   has degree <2(k−1). Its sum on the complement is zero **in
+   the prime field**, by taking a second difference along each
+   basis direction. Hence v=0 is not the only solution. This is
+   the elementary finite-difference form of Chevalley–Warning.
+3. Conversely, X⁸=X·X·X³·X³ has degree at most four by Frobenius.
+   Reading the earlier quotient therefore attains s on 2s input
+   coordinates.
+
+Proof map: [degree calculus](FormalResearch/Discrete/PackedGradeBase.lean),
+[line and reflection](FormalResearch/Discrete/PackedGradeTri.lean),
+[cube sum](FormalResearch/Discrete/PackedGradeSum.lean),
+[simultaneous zero](FormalResearch/Discrete/PackedGradeWarning.lean),
+[arbitrary prescribed line](FormalResearch/Discrete/PackedGradePlane.lean).
+
+### One unrestricted scalar cannot work above dimension three
+
+Sum that scalar down each line in direction u. On the quotient
+of dimension k−1 this gives a ternary function g. A zero-sum
+nonconstant line for g lifts to a returning plane. Suppose there is
+none. In a 3 by 3 grid (possibly degenerate), the sum of the
+squares of the twelve line sums equals the square of the total:
+each pair occurs once, and four copies of a site equal one modulo
+three. Each parallel class contributes either three ones or three
+zeros. Thus the grid total is zero. Summing over the four lines
+through the origin shows Q(x)=g(x)+g(0)+g(−x) satisfies
+Q(x+y)+Q(x−y)=−Q(x)−Q(y). The preceding two-color argument forces
+a nonzero zero of Q when the quotient has more than nine points,
+a contradiction. See [`grade_energy`, `grade_line`](FormalResearch/Discrete/PackedGradeLine.lean).
+
+### Independent controls and recovery
+
+`python3 -B scripts/check_grade.py` enumerates all 1,170 affine
+planes of the four-dimensional ternary space, the 1,080 lines
+and their incidences, checks the two-output construction and
+34,560 prescribed-line cases for generated quintics. All 19,683
+ternary functions on the two-dimensional space satisfy the
+twelve-line identity; 162 avoid balanced lines, so the quotient
+size restriction in the line lemma is necessary. These checks
+do not enter the proof.
+
+All eight modules passed pinned `lake build` (2,721 jobs),
+`lake env lean FormalResearch/Audit.lean` (574 named checks, one
+with no dependencies and the rest within propext, Classical.choice
+and Quot.sound), the proof-token scan, `python3 -B scripts/check_imports.py`
+and `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
 ## Why the final half-field cannot be compressed further at ℓ=3
 
 Continuation of [the odd-length projection](https://github.com/mingulov/formal-research/commit/5fdef2ec657edca9286b451579aa528f1824d97a).

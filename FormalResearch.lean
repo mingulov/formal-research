@@ -67,3 +67,14 @@ import FormalResearch.Quantum.SeventhExpansion
 import FormalResearch.Quantum.SeventhCovariance
 import FormalResearch.Quantum.SeventhProduct
 import FormalResearch.Quantum.SeventhBEC
+import FormalResearch.Quantum.LowerCS
+import FormalResearch.Quantum.LowerMixed
+import FormalResearch.Quantum.LowerBlock
+import FormalResearch.Quantum.LowerCoordinates
+import FormalResearch.Quantum.LowerCalibration
+import FormalResearch.Quantum.LowerTangent
+import FormalResearch.Quantum.LowerPolygon
+import FormalResearch.Quantum.LowerSector
+import FormalResearch.Quantum.LowerBounds
+import FormalResearch.Quantum.LowerEntropy
+import FormalResearch.Quantum.LowerHGT

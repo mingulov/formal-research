@@ -648,3 +648,112 @@ and 300 complex + 300 erasure cases passed. Minimum non-erasure slack
 absolute remainder discrepancy below 1.87·10⁻¹⁴. Both phase signs
 were checked separately. No statement about noninteger or higher
 orders follows from these checks.
+
+## Order-four BSC/PSC lower bound (private stack on #10)
+
+**Source and scope.** [Hirche, Guan & Tomamichel,
+arXiv:2305.02589v1, Conjecture V.5, (V.15)](https://arxiv.org/pdf/2305.02589v1#page=7).
+This is a different inequality from V.6 above. Use exactly the same
+(IV.1) sandwiched down-arrow conditional entropy, the two states of
+(V.3) and their independent XOR (V.6), as formalized on base #10
+`36446069f02994536e05ccf771ed7612a0af84ad`. No extra library,
+toolchain, faithful-state, equal-dimension or commutation assumptions.
+The upper-bound proof on #10 supplies the block and trace identities,
+not the lower bound. No claim for general α, prior art priority or
+the von Neumann lower bound (Hirche–Reeb VII.1).
+
+**Result.** In namespace `FormalResearch.Quantum.Renyi.Lower`,
+[`hgt_V5_four`](FormalResearch/Quantum/LowerHGT.lean) starts at
+four complex positive semidefinite matrices, each of trace one,
+weighted by 1/2 for the respective bits. Let H,G be their input
+conditional entropies and Z the XOR entropy in nats. Write L = log 2,
+b(r) = −log(r⁴+(1−r)⁴)/3 and r∗s = r(1−s)+(1−r)s. Then
+
+    H+G ≤ L  →  Z ≥ b(b⁻¹(H)∗b⁻¹(G)),
+    H+G ≥ L  →  Z ≥ H+G−L+b(b⁻¹(L−H)∗b⁻¹(L−G)).
+
+Both tests include equality. [`inv_bin` and `bin_inv`](FormalResearch/Quantum/LowerEntropy.lean)
+prove the inverse on [0,1/2] and [0,L], respectively.
+`arbitrary_priors` permits subnormalized PSD blocks of arbitrary
+individual traces summing to one, including zero. `input_range`
+verifies that the entropy arguments are in [0,L].
+
+### Proof map
+
+1. Retain the order-four matrices A,B and u,v,w above. Set
+   p = 8K = 1+4u+2v+w, d = u−v, e = v−w. The ordered words give
+   d,e ≥ 0. What makes this lower bound work is a stronger inequality:
+
+       2u² + u(u−v) ≤ 2 Tr(A⁴) w.
+
+   [`strengthened_moment`](FormalResearch/Quantum/LowerMixed.lean)
+   takes C = |B|, s = Tr A³C, t = Tr AC³, and combines
+   s² ≤ Tr(A⁴)u, u² ≤ st, 2t² ≤ (u+v)w. The last is Cauchy–Schwarz
+   for AB+BA against BC. This step only requires A PSD and B Hermitian.
+2. With Tr(A⁴) = 1 the inequality says 2U²+Ud ≤ 2(U−d−e) for
+   U=(p−1+3d+e)/7. It also holds with
+
+       (p,d,e) ↦ (8/p, 2e/p, 4d/p).
+
+   This is proved, not assumed as a channel duality theorem.
+   For X=√(A+B), Y=√(A−B), use block diagonal (A+B,A−B) and
+   the off-diagonal blocks XY,YX, then expand the four traces.
+   See [LowerBlock](FormalResearch/Quantum/LowerBlock.lean) and
+   [`Feasible`](FormalResearch/Quantum/LowerCoordinates.lean).
+3. Write h(x)=1+6x+x²=p, h(y)=8/p with x,y∈[0,1].
+   Put E(x)=x(1−x), F(x)=(6+x)(7+x), a=4F(x)/(3pF(y)),
+   c the swapped ratio. These are endpoint-safe, ac=2/9 and a
+   decreases as x increases ([LowerCalibration](FormalResearch/Quantum/LowerCalibration.lean)).
+   [LowerTangent](FormalResearch/Quantum/LowerTangent.lean) first gives
+   e+(8+19x)d/(12+4x) ≤ E(x). Put R=2d/3 and
+   C(c)=1+z/2−z²/40, z=9c/2−1. Relaxing the slope and applying the
+   swapped bound produces two lines
+
+       e+C(c)R ≤ E(x),     R+(2/9)C(a)e ≤ a E(x).
+
+4. These regions nest as a increases. For p₁p₂ ≥ 8, enlarge the
+   second region to the swapped ratios of the first. On normalizing
+   X=R/a, Y=e, the lines have coefficients (44+38a−9c)/80 and
+   its swap. [`Poly.product`](FormalResearch/Quantum/LowerPolygon.lean)
+   proves X₁X₂+Y₁Y₂+aX₁Y₂+cY₁X₂ ≤ E(x₁)E(x₂) by polygon support;
+   `RatioPair.corner` handles the two interior corners algebraically.
+   There is no numerical optimization in the proof.
+5. The [exact XOR identity](FormalResearch/Quantum/LowerBounds.lean) is
+
+       7(p₁₂−1) = (p₁−1)(p₂−1) + D,
+       D = 12d₁d₂ + 4(d₁e₂+e₁d₂) + 6e₁e₂.
+
+   Step 4 gives D ≤ 6E(x₁)E(x₂), or p₁₂ ≤ h(x₁x₂). For p₁p₂ ≤ 8
+   apply the first comparison to the swapped triples to obtain
+   p₁₂ ≤ p₁p₂ h(y₁y₂)/8. [LowerSector](FormalResearch/Quantum/LowerSector.lean)
+   contains both arguments. Taking −log(p/8)/3 reverses the order.
+
+### Verification and recovery
+
+At the draft head, using the existing pins, run
+
+```sh
+lake build
+lake env lean FormalResearch/Audit.lean
+lake env leanchecker --fresh FormalResearch
+python3 scripts/check_imports.py
+OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_lower_four.py
+```
+
+Local build: 2,995 jobs and 705 named checks, only propext,
+Classical.choice and Quot.sound. Imports and prohibited-token scan
+passed. Fresh kernel replay passed. The independent NumPy control uses direct spectral
+entropies and monotone inversion, not the proof's closed inverse.
+It tested 320 BSC-branch and 80 PSC-branch random pairs, then 153
+equality pairs in each family (max error below 9·10⁻¹⁶). Substituting
+the *wrong* branch violated the bound by about 0.00316 nats.
+
+Two discarded shortcuts: the weaker u² ≤ w and its dual alone admit
+the spurious point p=√8, d=0.088, e=0.124. This is not a quantum
+counterexample. Also, a numerical eigenvalue cutoff on a strictly
+positive pure-channel tensor marginal lost 0.000876 nats; this
+control now treats the known positive diagonal exactly in the power
+step. Neither numerical tolerances nor a rank cutoff enter Lean.
+The universal inequalities are proved. The initial checkpoint tests
+the equality witnesses numerically; it does not yet formalize their
+attainment or classify all equality cases.

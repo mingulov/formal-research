@@ -2164,3 +2164,98 @@ is a proof input. The prior eighteen scripts passed. Local build:
 2,522 jobs, 1,260 named checks under the three-axiom allowlist,
 imports, prohibited-token scan and fresh replay. Combined with
 e8dddf5: 2,972 jobs and 1,521 named checks.
+
+## Pointwise path budgets XVIII: the quadratic sensitivity scale
+
+Continuation of 77e9fe2d0b1fbd432c3e64c55983241fe6eb679c.
+Fix d≥2, rational 0<p<1, an n×n zero-one matrix of density p,
+and t disjoint copies of a d-leaf star. Write C(R) for its
+optimal price at uniform priors. An elementary switch exchanges
+the two diagonals of a two-by-two submatrix with precisely two
+opposite ones. How far can C move in at most k such switches?
+
+* At or above p_d (XV), the ratio is always 1.
+* Below p_d, for **every sufficiently large feasible n** (pn²
+  integral) and every 1≤k≤n²,
+
+      max log(C(R)/C(S)) = Θ_{d,p}(t k / n²).
+
+  One pair per n,k realizes the lower estimate for all t. Both
+  matrices have positive sums on every row and column, the same
+  indexed margins, and for k=1 a genuine single switch.
+
+See [FanSwitchScale](FormalResearch/Discrete/FanSwitchScale.lean)
+`switch_lower`, `switch_exact` and
+[FanSwitchRatio](FormalResearch/Discrete/FanSwitchRatio.lean)
+`switch_upper`. These bounds do not assert either a sharp leading
+constant or that the lower pair straddles the unit threshold.
+XVII handles that decision separately.
+
+### A Lipschitz bound in any arity
+
+For a finite pattern A, product prior μ and a relation R write H(R)
+for the supremum of feasible retained masses (reciprocals of
+positive caps, with zero adjoined). If R and S have equal density
+p>0, then
+
+    |H(R)−H(S)| ≤ μ(R∖S) Σ_{e∈A} p^(−a_e),
+
+where a_e is the path price of pinning exactly one transversal,
+the vertices of e. Parallel edges count as supplied. Condition a
+feasible law for R on still satisfying S. Every discarded assignment
+of positive weight lost an edge. On each edge the transversal pin
+caps control the total loss, by the exact prior marginal. Take
+suprema and reverse, noting μ(R∖S)=μ(S∖R). See
+[FanSensitivityGeneral](FormalResearch/Discrete/FanSensitivityGeneral.lean)
+`edit_distance` and its imports. No LP duality or optimizer
+existence is needed for this estimate.
+
+For one star all a_e=2 and H≥1/L_d, so log C=−log H changes by
+at most d L_d μ(R∖S)/p². Each switch deletes two cells. Summing
+even along paths with overlapping changes, then tensorizing,
+gives the explicit upper bound 2 d L_d t k/(pn)². See
+[FanSensitivityLog](FormalResearch/Discrete/FanSensitivityLog.lean)
+and [FanSwitchBudget](FormalResearch/Discrete/FanSwitchBudget.lean).
+
+### From a fixed gap to every feasible size
+
+Take the unit-changing pair from XVII, cloned to size N, with
+fixed positive log gap L. Repeat every letter to get any multiple
+m of N. The endpoints have the same prices as before. The disjoint
+switch path between them has length at most m². Even a score F
+differing from log C by at most L/4 throughout the density slice
+has endpoint gap at least L/2. For n≥m partition the path into
+at most 2n²/k chunks of length at most k. Some chunk must drop by
+at least L k/(4n²), without any monotonicity assumption. See
+[FanSwitchChunks](FormalResearch/Discrete/FanSwitchChunks.lean)
+through [FanSwitchRobust](FormalResearch/Discrete/FanSwitchRobust.lean).
+
+Now take m=N⌊n/N⌋. Use the same frame outside the core on all
+matrices, occupying exactly p(n²−m²) cells, including all n−m
+new diagonal cells. This is possible once pn≥1. Couple a uniform
+new letter to a uniform old one by keeping core letters and
+resampling outside ones. The old and framed relations, pulled
+back to this product coupling, disagree with probability at most
+2(n−m)/n. By cloning invariance and the Lipschitz bound, the
+framed log price differs from the original by at most
+2 d L_d (n−m)/(n p²), less than L/4 eventually. Use this score
+F **before** locating a chunk: an additive padding error of
+order 1/n would swamp the desired single-switch gain if applied
+afterward. Padding preserves every elementary move. See
+[FanPadFrame](FormalResearch/Discrete/FanPadFrame.lean),
+[FanPadCoupling](FormalResearch/Discrete/FanPadCoupling.lean),
+[FanPadTransfer](FormalResearch/Discrete/FanPadTransfer.lean)
+and [FanSwitchAllSizes](FormalResearch/Discrete/FanSwitchAllSizes.lean).
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_sensitivity.py`.
+Exact checks covered 37,899 grouped signed walks and 1,235
+padding and coupling cases. Optional `--lp` used SciPy for 234
+ternary-constraint LPs (7,329 equal-density comparisons) plus
+192 star LPs. None of the 94 random switched pairs showed a strict
+difference; both structured controls did. No numerical output
+is a proof input. The prior nineteen scripts passed.
+Local build: 2,546 jobs, 1,321 named checks under the three-axiom
+allowlist, imports, prohibited-token scan and fresh replay.
+Combined with e8dddf5: 2,996 jobs and 1,582 named checks.

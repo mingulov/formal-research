@@ -1151,3 +1151,169 @@ All eight earlier pointwise and path checks passed. Local build:
 2,354 jobs, 748 named checks within the three-axiom allowlist,
 imports, prohibited-token scan and fresh replay passed. Combined
 build with e8dddf5: 2,804 jobs and 1,009 named checks.
+
+## Pointwise path budgets VIII: a sparse complement
+
+This extends e6dfc4d4cd3b08cb1feb13321bcc4ee8a7a67177. Keep
+s ≥ 1 and d ≥ 2. At density 0<p<1 write X=d(1−p). When
+X → ∞, p^s → 1 and s log(2s) = o(log X),
+
+    C_p(s,d) ∼ X / log X.
+
+In particular this holds at every fixed positive width with p → 1
+and d(1−p) → ∞. See [FanTransition](FormalResearch/Discrete/FanTransition.lean)
+`scale_transition` and `fixed_width_transition`. Unlike an
+additive o(1) bound on C_p log d/d, this determines the relative
+scale. The log really is log X, not log d: p=1−2^(−k²) and
+d=2^(k²+k) give a diverging ratio log d / log X = k+1. The
+hypotheses do not cover the critical window with X bounded.
+
+### Proof
+
+Let q be the common-neighborhood volume divided by B=p^s,
+g=min(q,q^d), Z=E g, M=E q≥1. Put a=(1−p)/B. For any tuple
+q−1 ≤ s a g. Moreover, refreshing any one earlier letter can
+decrease the expected value of q by at most a: a common later
+letter is lost only if this fresh pair misses. No degree
+regularity is needed. Thus if q−1>(1+η)a for a tolerance
+0<η≤1, **every** one-letter conditional mean of g exceeds η/s.
+The threshold no longer depends on the tiny missing density.
+The weighted Loomis–Whitney bound gives
+
+    Pr(q−1>(1+η)a) ≤ (s Z/η)^(s/(s−1)) ≤ η Z/s
+
+when Z≤((η/s)^2)^s; the exceptional set is empty when s=1.
+See [FanStep](FormalResearch/Discrete/FanStep.lean) and
+[FanSpike](FormalResearch/Discrete/FanSpike.lean).
+
+Take L=log(η X)>0 and W=L/(d−1+L). The tangent to q^d at u,
+where η X u^(d−1)=1, and W≤1−u give
+
+    q−1+W ≤ (1+2η) a g + s a · 1_{q−1>(1+η)a}.
+
+Averaging yields W M≤(1+3η)a Z. For Z larger than the threshold
+above use M≤1+Z and W≤ηa instead, provided 2W≤a((η/s)^2)^s.
+This holds if 4 log X≤X((η/s)^2)^s, eventually true for each
+fixed η. See [FanPortion](FormalResearch/Discrete/FanPortion.lean),
+[FanSpikeCost](FormalResearch/Discrete/FanSpikeCost.lean)
+and [FanMoving](FormalResearch/Discrete/FanMoving.lean).
+
+The tagged test with v=exp[−(log X−log B)/(sd)] now charges
+the fully ordinary case at 1/X instead of 1/d. This yields
+C_p≥X/(log X−log B+1). The upper bound from the clipping
+sampler gives
+
+    C_p log X / X ≤ (1+3η)(1+log X/X) / (B(1+log η/log X)).
+
+See [FanSpikeFloor](FormalResearch/Discrete/FanSpikeFloor.lean)
+and [FanNormCost](FormalResearch/Discrete/FanNormCost.lean).
+Let X tend to infinity and then η decrease to zero.
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_missing.py`.
+Exact rational controls test 248 laws, 7,440 tuples, 757 exceptional
+tuples and 54 finite scale brackets on the diverging-log-ratio
+family, using an elementary series enclosure for log 2. All nine
+earlier scripts passed. Local build: 2,362 jobs, 771 named checks
+within the three-axiom allowlist, imports, prohibited-token scan
+and fresh replay passed. Combined build with e8dddf5: 2,812 jobs
+and 1,032 named checks. No computation is used as a proof step.
+
+## Pointwise path budgets IX: the critical window as an iid extremum
+
+Let L=sd(1−p) be the total expected number of missing pairs
+before conditioning. For **every** s≥1, d≥2 and 0<p<1,
+
+    |1/C_p(s,d) − Ψ_s(L)| ≤ L(L+2)/d.
+
+Here Ψ_s(L) is the infimum of
+
+    E min(1, exp(L−V₁−⋯−V_s))
+
+over iid nonnegative real variables with a **finite** law and
+E V₁=L/s. Their support size and maximum are unrestricted.
+See [FanIIDValue](FormalResearch/Discrete/FanIIDValue.lean)
+`iidValue` and [FanVariational](FormalResearch/Discrete/FanVariational.lean)
+`critical_window`. This replaces an extremum over relations, two
+target laws and all simultaneous pin inequalities by a scalar
+iid problem with no dependence on d. No infinite law or exchange
+of infima and limits is assumed.
+
+* Uniformly over widths and bounded L, the inverse-price error
+  is O(1/d); the bound even vanishes for L=o(√d).
+* For every s, Ψ_s is nonincreasing, one-Lipschitz and at least
+  1/(1+L). Thus for **fixed** s, d→∞ and sd(1−p)→λ≥0 the price
+  converges to 1/Ψ_s(λ). See [FanValueRegular](FormalResearch/Discrete/FanValueRegular.lean)
+  and [FanCriticalLimit](FormalResearch/Discrete/FanCriticalLimit.lean).
+* If s=1 and λ>0, take t>0 satisfying exp(t)=1+λ+t. Then the
+  limit is **exp(t)/(1+t)**. For every s the scalar payoff lies
+  above the line 1−exp(−t) ΣVᵢ. For s=1 this is attained in
+  expectation by the two-point law on 0 and λ+t with that mean.
+  See [FanOneLimit](FormalResearch/Discrete/FanOneLimit.lean).
+  The variational theorem itself makes no claim that a two-point
+  law always solves the many-center problem.
+
+### Why the lower bound is uniform
+
+Write B=p^s and let r(x) be the acceptance probability of an
+earlier letter x against one later draw. Give x the jump
+V=d(1−r(x)). On a tuple of independent earlier letters write
+S=ΣVᵢ and φ=min(1,exp(L−S)). The common volume u is at least
+1−S/d by the union bound. Bernoulli and exp(t)≥1+t give
+
+    u^d exp(S) ≥ 1−S²/d,     B^d exp(L) ≤ 1.
+
+Since S φ≤L+1, the actual clipped load g=min(u/B,(u/B)^d)
+satisfies g≥φ−(L+1)S/d. This uses only the first moment of S,
+so rare large jumps cost no extra term. Therefore
+
+    Z=E g ≥ Ψ_s(L)−L(L+1)/d.
+
+The established rectangle sampler costs M/Z with M=E(u/B).
+As 1≤M≤1/B and 1−B≤L/d, this proves the required floor on
+the inverse price. See [FanExpTransfer](FormalResearch/Discrete/FanExpTransfer.lean),
+[FanVacancy](FormalResearch/Discrete/FanVacancy.lean)
+and [FanIIDFloor](FormalResearch/Discrete/FanIIDFloor.lean).
+
+### Why an arbitrary iid test can be realized
+
+Start with any admissible finite law. Accept a type with probability
+q=c·max(0,1−V/d), choosing c≤1 to restore mean p. In particular
+this handles V>d without changing the density constraint.
+Attach an independent uniform identifier from 2m possibilities to
+each earlier letter. A later letter is a product table of independent
+permissions keyed by (identifier,type). Then q^d≤exp(−V).
+If the identifiers are distinct the common volume u is the product
+of the individual q's, so u^d≤exp(−S).
+
+For any admissible distortion C, charge each earlier tuple either
+at its full earlier pin or at the union of its satisfying full pins,
+whichever costs less. This is a covering bound, not an independence
+assumption on the sampler. It gives
+
+    B B^d ≤ C E min(B^d,u^d).
+
+Multiply by exp(L). Off identifier collisions the integrand is now
+at most φ and on collisions at most 1. The collision probability is
+at most s²/(2m). Let m increase at fixed s,d,p, retaining only an
+inequality for numbers. Hence B B^d exp(L)/C_p≤Ψ_s(L).
+Finally 1−B^d exp(L)≤L(1−p), also by Bernoulli.
+See [FanMixedTest](FormalResearch/Discrete/FanMixedTest.lean),
+[FanMaskLaw](FormalResearch/Discrete/FanMaskLaw.lean),
+[FanMaskVolume](FormalResearch/Discrete/FanMaskVolume.lean),
+[FanMaskExp](FormalResearch/Discrete/FanMaskExp.lean) and
+[FanMaskTest](FormalResearch/Discrete/FanMaskTest.lean).
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_critical.py`.
+This separate exact calculation encloses exponentials by rational
+Taylor bounds. It checks all 7,440 tuples of 248 unstructured
+targets and explicitly enumerates permission tables for 36 test
+cases, 12 requiring the rescaling for jumps larger than d. There
+are 2,052 test tuples, 1,176 with distinct keys. All ten earlier
+scripts passed. Local build: 2,375 jobs, 820 named checks within
+the three-axiom allowlist, imports, prohibited-token scan and fresh
+replay passed. Combined build with e8dddf5: 2,825 jobs and 1,081
+named checks. No numerical estimate enters the Lean argument.

@@ -106,9 +106,14 @@ import FormalResearch.Discrete.PackedAllowance
 import FormalResearch.Discrete.PackedPower
 import FormalResearch.Discrete.PackedCredit
 import FormalResearch.Discrete.PackedShort
-import FormalResearch.Discrete.TightLee
 import FormalResearch.Discrete.PackedOddSlope
 import FormalResearch.Discrete.PackedOddKernel
 import FormalResearch.Discrete.PackedOddCount
 import FormalResearch.Discrete.PackedOddField
 import FormalResearch.Discrete.PackedOddExcess
+import FormalResearch.Discrete.PackedPlaneColors
+import FormalResearch.Discrete.PackedPlaneFrob
+import FormalResearch.Discrete.PackedPlaneList
+import FormalResearch.Discrete.PackedPlaneSafe
+import FormalResearch.Discrete.PackedPlaneRank
+import FormalResearch.Discrete.TightLee

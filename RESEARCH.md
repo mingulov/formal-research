@@ -22,6 +22,68 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## Why the final half-field cannot be compressed further at ℓ=3
+
+Continuation of [the odd-length projection](https://github.com/mingulov/formal-research/commit/5fdef2ec657edca9286b451579aa528f1824d97a).
+Keep the first five field entries X,X²,X⁴,X⁵,X⁷ over
+K=F_{3^(2s)}, s≥2, and append an arbitrary F₃-linear projection
+of X⁸ to t ternary symbols. Call the test safe if **no list of
+nine distinct values returns**. Then
+
+* safety is equivalent to the kernel containing no nonzero square;
+* the minimum possible output size t is exactly s, even if the
+  projection is allowed to depend on the basis used for the first
+  five entries.
+
+This sharpness is for the given test and exclusion criterion, not
+for arbitrary nonlinear encodings, laws with a few distinct returns,
+or the hypergraph exponent itself.
+See [`PlaneSafe`, `plane_safe_iff`](FormalResearch/Discrete/PackedPlaneSafe.lean)
+and [`plane_minimal`](FormalResearch/Discrete/PackedPlaneRank.lean).
+
+### All square slopes occur
+
+1. The image of y↦y³−y has codimension one over F₃: the kernel
+   is precisely the prime field. For any w in K the class of w x⁴
+   modulo that image is a ternary quadratic form Q(x). It vanishes
+   at some nonzero x since |K|>9.
+2. The short isotropy argument needs only the parallelogram identity
+   Q(a+b)+Q(a−b)=−Q(a)−Q(b). If only zero vanished, two points of
+   the same nonzero color c, distinct up to sign, would color their
+   sum and difference −c. Three such points x,y,z are impossible:
+   y+x and z+x have color −c and their difference y−z also has
+   color −c. These sums are distinct up to sign (otherwise y=z or
+   y+z=x), a contradiction. Thus each nonzero color has at most
+   four points. See [`plane_isotropic`](FormalResearch/Discrete/PackedPlaneColors.lean).
+3. Write w x⁴=y³−y and put u=1/x, v=y/x. This gives
+   u v³−u³ v=w. On the nine-point list
+   0, ±u, ±v, ±(u+v), ±(u−v), the moments through degree seven
+   vanish and the eighth moment is w². If w≠0 the slope identity
+   proves injectivity. See [`plane_determinant`](FormalResearch/Discrete/PackedPlaneFrob.lean),
+   [`plane_moments`, `plane_eighth`](FormalResearch/Discrete/PackedPlaneList.lean)
+   and [`plane_bad`](FormalResearch/Discrete/PackedPlaneSafe.lean).
+4. Conversely every injective return under the first five tests
+   has nonzero square slope, by the signed product. If the kernel
+   misses all nonzero squares, fix any nonsquare v: the two readings
+   σ(x),σ(vx) determine x. Indeed for any nonzero difference one
+   of that difference or its v-multiple is a square. Consequently
+   |K|≤3^(2t), giving t≥s. The preceding subfield quotient attains s.
+
+### Checks and recovery
+
+`python3 -B scripts/check_plane.py` enumerated all 6,240 ordered
+independent pairs over F₈₁, attaining 80 nonzero determinants and
+40 square slopes. Of the 40, 130 and 40 subspaces in dimensions
+one, two and three, the safe kernels numbered 20, five and zero
+respectively. The five middle kernels here are exactly the tested
+nonsquare twists; no general uniqueness assertion follows.
+
+The five new modules passed the pinned `lake build` (2,713 cached
+and built jobs), `lake env lean FormalResearch/Audit.lean`
+(536 named checks, only propext, Classical.choice and Quot.sound),
+proof-token scan, `python3 -B scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.
+
 ## A half-field test for every odd number of rounds
 
 Continuation of [the ternary vector construction](https://github.com/mingulov/formal-research/commit/e8dddf5809e0775fccf55fc848720877fec34b41).

@@ -635,3 +635,115 @@ Local pinned build: 2,294 jobs; 487 named checks using only propext,
 Classical.choice and Quot.sound; fresh replay, imports and prohibited
 token scan passed. With the latest cycle base c814579: build, 532 named
 checks, imports and scan passed; PR CI independently checks the merge.
+
+## Pointwise path budgets III: one-sided classification and bicliques
+
+This sharpens [the bounded-degree result](https://github.com/mingulov/formal-research/blob/45ae804da266d17e9eafa2c6902dbecd014fdbbc/FormalResearch/Discrete/FanRate.lean).
+The definition of `Atomic` and the path prices have not changed. All
+declarations below are in `FormalResearch.Discrete.Paths.Fan`. As
+before this compares two notions of sampler control, not a purported
+pointwise claim in Lee's paper.
+
+### Only the later degree must be bounded
+
+**Theorem.** Suppose a family of bipartite patterns has at most k
+distinct earlier neighbors per later slot. No bound is assumed on
+earlier degrees. A single finite pointwise factor works throughout the
+family iff the number of later rows touching a branching earlier vertex
+is bounded. Equivalently, the **total number of incidences at branching
+earlier vertices** must be bounded. Here branching means at least two
+distinct later neighbors, not two occurrences of the same edge.
+
+* `bounded_iff_core`, `bounded_iff_incidences` in `FanOneSide.lean`
+  quantify over families with arbitrary finite slot types, arbitrary
+  edge index types, every pair of finite part laws and every relation
+  of positive density. One law must work for all pins on each instance.
+* `region_upper` gives the explicit sufficient factor
+  [128 (b+1)(k+1)²]^b for at most b exceptional later rows. All other
+  rows are reattached at **unit** cost as before.
+* `uniform_left` in `FanUniformLeft.lean` proves that *any* such
+  uniform guarantee already implies bounded earlier degree. Together
+  with the earlier packing bound this gives bounded branching incidences.
+  Two independent obstructions are essential to this proof.
+
+**Spread.** For an earlier hub with D children, let L count their
+distinct earlier parents, including the hub. On the equality relation
+for two bits with true probabilities 3/4 and (1/4)^k / 2, the entire
+neighborhood must agree. Either all D children are true, or all L
+parents are false. This gives
+1 ≤ 2 C (1 + 4^(−k))^(−min(D,L)) (`hub_control`).
+Thus if D is large, L must be bounded. The D rows can then have at
+most 2^L different parent sets.
+
+**Multiplicity.** A row of size s ≥ 1 repeated d ≥ 2 times forces
+
+    L_d ≤ 2^(s+1) s² C,    L_d = 1/(1 − u + u^d),    u = d^(−1/(d−1)).
+
+`repeated_rate` in `FanRectRate.lean` requires exactly those earlier
+neighbors on the selected rows, but allows **all other rows** and
+arbitrary incidences there. The bound also holds with s on the right
+replaced by any larger integer k. Since L_d diverges, bounded L and C
+now force bounded D (`copy_count`, `spread_count`, `count_children`).
+
+### The complete bipartite problem
+
+For the complete bipartite K_{s,d}, with s ≥ 1 earlier vertices and
+d ≥ 2 later vertices, **C = L_d suffices for every s**. In the other
+direction every universal C satisfies the multiplicity bound. This is
+`rectangle_rate`. Moreover `growth` in `FanAsymptotic.lean` proves
+L_d log(d)/d → 1, using the explicit bounds
+
+    (d−1)/(1+log d) ≤ L_d ≤ 1 + (d−1)/log d.
+
+Thus for each fixed s the loss is of order d/log d. No sharp lower
+constant for s > 1 is asserted. For d = 2 a single 4/3 works even as
+s tends to infinity (`two_rows`, `unbounded_forks`). This disproves
+the unrestricted version of the earlier **fork-count** characterization:
+unboundedly many branching earlier vertices need not cost more when
+the later degree bound is dropped. It does not by itself refute or
+establish an unrestricted exceptional-row criterion.
+
+**Upper proof.** Write P for edge probability, q(x) for the common
+neighborhood mass of the full earlier tuple, and M = E q / P^s ≥ 1.
+Tilt by g = min(q/P^s, (q/P^s)^d). Unlike the star case, the mean
+of the argument need not be one: the normalizer is at least
+M−1+1/L_d ≥ M/L_d (`load_level`). When any later slot is observed,
+the clip pays every conditional redraw. For earlier-only pins, drop
+the pinned constraints inside q; the event on the remaining coordinates
+is independent of the pins. The moment ratio M_s ≥ P^j M_(s−j) pays
+for the j pinned earlier slots. The extra M from this step cancels
+against the stronger normalizer. See `leftLaw_cap`, `right_cost` and
+`rect_upper`.
+
+**Lower proof.** With s ≥ 2, give each earlier slot a uniform letter
+from 2m letters, m ≥ s. A later slot independently forbids a uniformly
+chosen m-subset, so P = 1/2. Repeated earlier letters have probability
+at most s²/(2m). Off that exceptional set, the probability of avoiding
+all s letters is
+
+    binom(2m−s,m)/binom(2m,m) ≤ (1−1/(2m)) 2^(−s).
+
+Split the satisfying event into exceptional earlier tuples, and all
+other tuples meeting all d rows. In the second term both sides of the
+rectangle are pinned. The price of the later pins cancels the 2^(−sd)
+factor, leaving the **strict** deficit to the dth power:
+
+    2^(−s) ≤ C [s²/(2m) + (1−1/(2m))^d].
+
+`event_compare` and `repeated_price` justify these event comparisons
+from individual cylinder bounds. `balanced_mass`, `ratio_gap` and
+`collision_mass` prove the finite estimates. For s = 1 the OR
+construction gives the same inequality directly (`repeated_single`).
+Choose m = floor(1/(2(1−u))). If m < s the claimed comparison follows
+from C ≥ 1; otherwise 1−u ≤ 1/(2m) ≤ 2(1−u) (`mesh`).
+
+### Checks and recovery
+
+Rerun the pinned root commands and `python3 scripts/check_rectangles.py`.
+The standard-library rational diagnostic enumerates 26,256 nonzero pins
+on 252 positive binary rectangles, 12 balanced incidence targets and
+hub inequalities at k = 1,…,9. The four previous controls pass unchanged.
+The root build (2,309 jobs), 570 named checks (only propext,
+Classical.choice and Quot.sound), fresh kernel replay, import and token
+checks passed locally. With cycle base c814579: build (2,319 jobs),
+615 named checks, imports and token scan passed; PR CI checks the merge.

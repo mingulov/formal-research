@@ -13,6 +13,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
 | Binary information combining | #18, ERASURE.md | Theorem checked: upper bound, equality iff, optimal one-extra-reading and two-noise slack certificates |
+| Sandwiched Rényi XOR at order four | HGT arXiv:2305.02589, V.6 | Theorem checked at order four with exact remainder |
 | Qubit capacity horizon | #18, QUANTUM_HORIZON.md | Not started |
 | Fisher information and secret key | #18, FISHER_KEY.md | Not started |
 | Secret key at rank ≤4 | #18, RANK_FOUR.md | Not started |
@@ -358,3 +359,104 @@ violate the old coefficient ordering, e.g. (0.9999, 0.99999).
 The older rational controls were also rerun. Local build: 2,956 jobs,
 359 named checks, only propext, Classical.choice and Quot.sound.
 Direct imports and prohibited-token scan passed. Fresh kernel replay passed.
+
+## Sandwiched Rényi information combining at order four
+
+Independent extension stacked on [#7, 19d2d3d](https://github.com/mingulov/formal-research/commit/19d2d3df57bd0317186a7a553dae7836feca870b).
+This is a different entropy, not part of the private von Neumann
+notebook. Namespace `FormalResearch.Quantum.Renyi`. **Status: theorem
+checked** for the BEC upper bound at order four. No claim about other
+orders, the companion BSC/PSC lower bound or priority.
+
+### Exact correspondence
+
+[Hirche, Guan and Tomamichel, arXiv:2305.02589v1](https://arxiv.org/abs/2305.02589),
+[pp. 4–5, (IV.1), (V.3), (V.6)](https://arxiv.org/pdf/2305.02589#page=4)
+and [p. 7, Conjecture V.6, (V.16)](https://arxiv.org/pdf/2305.02589#page=7).
+This is the **sandwiched down-arrow** entropy, with the actual marginal
+and no optimization over conditioning states. Use nats. The paper's
+(V.16) lacks enclosing parentheses after log; the final δ is taken
+**inside** the logarithm, as required by the explicit (V.13) and
+erasure equality. Leaving it outside would not even give equality
+when one input is fully erased.
+
+* [`hgt_V6_four`](FormalResearch/Quantum/QuarticBEC.lean) starts
+  with four arbitrary finite-dimensional normalized complex PSD
+  matrices. Each bit is equiprobable as in (V.3), and the inputs
+  are independent. If H₁,H₂ are their conditional entropies,
+  a = exp(−3H₁), b = exp(−3H₂), then
+
+      H₄(X₁⊕X₂ | B₁B₂) ≤ −(1/3) log((1/8−a)(1/8−b)/(1−1/8)+1/8).
+
+  `binary_xor_four` proves this also with any priors, and proves
+  positivity and normalization of the parity state. In the general
+  statement P,Q ≥ 0 are the subnormalized branches with Tr(P+Q) = 1.
+  The same applies to R,S. The parity blocks are P⊗R+Q⊗S and
+  P⊗S+Q⊗R. No commutation or full-rank hypothesis occurs.
+* [`k` and `entropy`](FormalResearch/Quantum/RenyiCQ.lean) are the
+  literal block-state formulas. For T = diag(P,Q), M = P+Q,
+  Z = M^(−3/8) on its support, W = diag(Z,Z), use
+  K = Tr((WTW)⁴) and H = −log(K)/3. Traces in Lean take their real
+  part. `k_blocks` computes the two diagonal contributions,
+  `k_four_leading` proves K ≥ 1/8 and `scalar_eq` gives exp(−3H) = K.
+  The constants are 2^(1−α) = 1/8 and 1−δ = 7/8.
+* [`value_tensor`, `sandwich_scale`](FormalResearch/Quantum/RenyiPower.lean)
+  use finite spectral calculus; negative powers are zero at zero.
+  The former proves exact tensor factorization for every real power,
+  the latter (ZMZ)^m = M for integer m ≥ 1 with the appropriate
+  power (1−m)/(2m). In particular zero eigenvalues are handled
+  directly, not by inserting a positive spectral cutoff in the proof.
+
+### Proof map and exact remainder
+
+Put A = ZMZ and B = Z(P−Q)Z. Thus Tr(A⁴) = 1 and A±B ≥ 0.
+The two matrices for the parity state are A₁⊗A₂ and B₁⊗B₂, by
+`coordinates_xor`. Three real moments suffice:
+
+    u = Tr(A²B²),   v = Tr(ABAB),   w = Tr(B⁴),
+    8K − 1 = 4u + 2v + w,      u ≥ v ≥ w ≥ 0.
+
+[`fourth_expand` and `fourth_k`](FormalResearch/Quantum/QuarticMoments.lean)
+retain both cyclic classes with two B's. Replacing v by u would be
+wrong for noncommuting states. `first_gap` computes 2(u−v) as the
+squared Frobenius norm of AB−BA. For `second_gap`, write A+B = U*U and
+A−B = V*V (* denotes adjoint). Then v−w is the squared Frobenius norm
+of UBV*. All three trace moments multiply individually. Consequently
+[`quartic_gap`](FormalResearch/Quantum/QuarticProduct.lean) gives
+
+    56 · (K₁₂ − [(1/8−K₁)(1/8−K₂)/(1−1/8)+1/8])
+      = 8(u₁−v₁)(u₂−v₂) + 4(u₁−w₁)(u₂−w₂) + 2(v₁−w₁)(v₂−w₂).
+
+The middle summand already proves strictness unless u = w in at
+least one input (`Sorted.gap_zero`). The order reverses when dividing
+the logarithm by −3.
+
+**Compatibility and prior work.** This uses #7’s CQ block and XOR
+definitions and pinned Mathlib 4.33.0, unchanged. The earlier Physlib
+review above concerns the von Neumann case. [QuAIR/Lean-QIT](https://github.com/QuAIR/Lean-QIT)
+advertises Rényi quantities but targets Lean 4.34.0 on main. The
+[trureturing order-three result](https://www.trureturing.org/research/hirche-guan-tomamichel-2023-renyi-order-three-equality/)
+is about the special equality case at α = 3. No external
+formalization or computational assumption is imported.
+
+**Reproduction.** Reuse the pinned cache recipe for #7 above.
+
+```sh
+lake build
+lake env lean FormalResearch/Audit.lean
+lake env leanchecker --fresh FormalResearch
+python3 scripts/check_imports.py
+OPENBLAS_NUM_THREADS=1 python3 scripts/check_renyi_four.py
+```
+
+Local build: 2,961 jobs. All 400 named checks used only propext,
+Classical.choice and Quot.sound; direct imports and prohibited-token
+scan passed. Fresh kernel replay passed.
+
+The optional NumPy control independently diagonalizes the directly
+constructed parity block. For 300 complex pairs including biased and
+singular inputs the smallest K slack was 5.44·10⁻⁷; for 300 erasure
+pairs the largest absolute slack was 6.67·10⁻¹⁵ or less. The largest
+absolute remainder discrepancy was under 1.14·10⁻¹⁴. Replacing the
+mixed cyclic word by its commuting surrogate failed by about 0.00268.
+The control’s numerical eigenvalue threshold is not a Lean premise.

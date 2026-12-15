@@ -39,3 +39,8 @@ import FormalResearch.Quantum.OneNoiseKernel
 import FormalResearch.Quantum.OneNoiseSharp
 import FormalResearch.Quantum.OneNoise
 import FormalResearch.Quantum.OneNoiseCoins
+import FormalResearch.Quantum.RenyiPower
+import FormalResearch.Quantum.RenyiCQ
+import FormalResearch.Quantum.QuarticMoments
+import FormalResearch.Quantum.QuarticProduct
+import FormalResearch.Quantum.QuarticBEC

@@ -3660,3 +3660,98 @@ run the build and audit were repeated. The import census found
 four additional work-in-progress files, so the census was repeated
 on just this checkpoint and the imported bundle freshly replayed.
 No priority claim.
+
+## Pointwise path budgets XXXI: the transition in the excess
+
+Continuation of `dbfbca234e664c6fbf4c2102a8eed4a1b9d08648`. XXX controls the ratio uniformly;
+here the observable is its **excess over one**. Keep the same B(n;d,k)
+and let e=⌈d/(k−d)⌉. A single extra leaf is feasible first at
+D=e when e≥2. All statements below use uniform independent priors
+on n≥2 letters unless explicitly stated, with 0<P<1. The sequences
+of integer budgets may vary arbitrarily with n.
+
+### A sharp threshold despite unbounded degree choices
+
+Put Q=n(n−1)/(n(n−1)+1) and A=(n−1)Q^e. Whenever e≥2 and
+
+    Q^e < 1/2,    1+3n Q^e < e/n²,    2 Q^(e−1)(1+A) < 1,
+
+the exact maximum is (1+A)/(1+A Q). The **only** maximizing
+degree pair is e→e+1. All maximizing tables have exactly one full
+row and one missing cell in every other row, independently of
+where those missing cells lie. See
+[`slice_grid`](FormalResearch/Discrete/FanSliceGrid.lean),
+[`sliceRoom`](FormalResearch/Discrete/FanSliceNarrow.lean) and
+[`slice_peak`](FormalResearch/Discrete/FanSlicePeak.lean).
+These are sufficient finite conditions, not a claimed iff.
+For a j-leaf increase one needs D≥e+(j−1)(e−1). The extra
+geometric decay then outweighs the entire j-fold opportunity.
+This uses XXIV’s all-pairs rigidity, not just the tail supremum.
+
+As n→∞ the following two limits hold:
+
+* If e/n²−log n→x∈ℝ, then **n²(B−1)→1/(1+exp x)**.
+  The preceding rigidity holds eventually.
+  [`slice_critical`](FormalResearch/Discrete/FanSliceCritical.lean)
+* If e/(n² log n)→x with 0<x<1, then **n²(B−1)→1/x**.
+  No divisibility or convergence of d,k separately is needed.
+  [`slice_wide`](FormalResearch/Discrete/FanSliceWide.lean)
+
+In both limit statements the Lean inputs include the explicit
+integer inequalities (k−d)(e−1)<d≤(k−d)e and eventually e≥2;
+`slice_grid` gives these grid inequalities for `sliceStart d k`.
+
+### How the second limit avoids integer rounding
+
+The power bound gives e(B−1)≤B log n, hence
+n²(B−1)≤1/[e/(n² log n)−1/n²] when the denominator is positive.
+For the reverse estimate, fix x<β<1 and let b=⌊β n⌋. Take every
+cell of b complete columns and add a single cell in a new column.
+For 1≤b≤n−2 the *exact* inverse price for all j≥2 is
+
+    H_j = min(1, n/(nb+1) + (nb/(nb+1))^j).
+
+This is [`slice_table`](FormalResearch/Discrete/FanSliceTable.lean).
+The base n/(nb+1) is the high center’s bill; all other centers use
+the same low support. More generally with independent arbitrary
+priors and all row masses in {b,c}, b<P<c, let a be the earlier
+mass of high rows. Then
+
+    min(1,a/P+min(1,(1−a)/P)(b/P)^j) ≤ H_j
+      ≤ min(1,a/P+((1−a)/P)(b/P)^j).
+
+The lower formula is exact if all low rows have the same support
+or if 1−a≤P. In the first condition it suffices that one low row
+contains all low neighborhoods. This is a two-row-*mass* result,
+not a restriction on alphabet size. Pair all above- and below-mean
+rows in the required proportions, apply the same two-row budget to
+each balanced pair, and sum the resulting laws. For aligned lows use
+a high-center test and one common leaf event as a matching cover.
+See [`slice_prepaid`](FormalResearch/Discrete/FanSliceOffer.lean),
+[`slice_cover`](FormalResearch/Discrete/FanSliceCover.lean) and
+[`slice_bounds`, `slice_exact`](FormalResearch/Discrete/FanSliceExact.lean).
+
+For the rectangular example, q=nb/(nb+1) satisfies
+−e log q/log n→x/β∈(0,1). Thus q^e→0 but n q^e→∞, and already
+e→e+1 gives scaled excess tending to 1/β. Let β decrease to x.
+No varying choice of β inside a pointwise limit is needed. See
+[`slice_log_load`](FormalResearch/Discrete/FanSliceScale.lean),
+[`slice_power_load`](FormalResearch/Discrete/FanSliceLoad.lean),
+[`slice_gain_limit`](FormalResearch/Discrete/FanSliceGain.lean)
+and [`slice_test_limit`](FormalResearch/Discrete/FanSliceWitness.lean).
+
+### Checks and recovery
+
+`python3 -B scripts/check_slice.py --lp` checked 63 narrow
+budgets and 1,701 exact comparisons; 570 labelled LPs with
+183,402 pins checked 414 required equalities, nine rectangular
+instances, and 14 strict improvements over the aligned lower
+bound. Its 28 limit diagnostics use 500-digit arithmetic:
+the first binary-floating version lost the sub-roundoff differences,
+so these controls were rerun at higher precision. Tests are separate
+from the formal proofs. The 13 new modules from FanSliceOffer to
+FanSliceWide passed the pinned `lake build` (3,101 cached and
+built jobs), `lake env lean FormalResearch/Audit.lean` (2,103 named
+checks, only propext, Classical.choice and Quot.sound), proof-token
+scan, `python3 scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

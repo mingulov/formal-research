@@ -558,3 +558,16 @@ import FormalResearch.Discrete.FanConeFinite
 import FormalResearch.Discrete.FanConeSplit
 import FormalResearch.Discrete.FanConeProfile
 import FormalResearch.Discrete.FanConeTable
+import FormalResearch.Discrete.FanSliceOffer
+import FormalResearch.Discrete.FanSliceCover
+import FormalResearch.Discrete.FanSliceExact
+import FormalResearch.Discrete.FanSliceTable
+import FormalResearch.Discrete.FanSliceGrid
+import FormalResearch.Discrete.FanSliceNarrow
+import FormalResearch.Discrete.FanSlicePeak
+import FormalResearch.Discrete.FanSliceCritical
+import FormalResearch.Discrete.FanSliceScale
+import FormalResearch.Discrete.FanSliceLoad
+import FormalResearch.Discrete.FanSliceGain
+import FormalResearch.Discrete.FanSliceWitness
+import FormalResearch.Discrete.FanSliceWide

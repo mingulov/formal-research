@@ -173,7 +173,7 @@ assumption that a prior is unbiased or that all inputs commute.
 
 **Further result, not a premise of the notebook proof.** The entropy
 penalty can be certified without access to the spectral laws. Pick
-0 < t < u with 2u² ≤ 1 and write F(x) = log 2 − H after flipping
+arbitrary 0 < t < u < 1 and write F(x) = log 2 − H after flipping
 the input bit with probability (1−x)/2. For h as in (2), put
 
     a = [h(u)t² − h(t)u²]/2,
@@ -183,8 +183,9 @@ the input bit with probability (1−x)/2. For h as in (2), put
 * `ProbePair.lower_optimal` and `ProbePair.upper_optimal` show that
   a,b are the best scalar lower/upper constants bounding
   h(u)h(tx) − h(t)h(ux) by multiples of x²(1−x²). The shifted
-  curvature has strictly decreasing secant slopes as a function of
-  x². Both constants are strictly positive.
+  curvature has a single-crossing property for nonnegative shifts
+  (see the unrestricted checkpoint below). Both constants are strictly
+  positive.
 * `FullLift.bracket` proves (a/b) Δ ≤ W ≤ Δ, with Δ the normalized
   moment gap rescaled to the original mass after exact support filling.
   `ProbePair.erasure_test` proves W ≥ 0 and W = 0 iff the original
@@ -317,3 +318,43 @@ discrepancy below 10⁻¹⁴. These are diagnostics, not premises.
 Local build: 2,956 jobs, 355 named checks using only propext,
 Classical.choice and Quot.sound. Direct-import check, prohibited-token
 scan and the older rational interval controls passed. Fresh kernel replay exited 0.
+
+### All interior two-noise pairs
+
+Extends [the previous one-noise checkpoint](https://github.com/mingulov/formal-research/commit/400dbe92ad373f95d7e9ea3608eaf1a601546753)
+in the same namespace. The original two-noise proof required
+2u² ≤ 1. The updated `ProbePair` has **only** 0 < t < u < 1. Both
+optimal calibration constants and the operational erasure and slack
+theorems now apply to that entire open triangle. The strict endpoint
+is important: h′(1) is not finite. The one-extra-reading theorem
+above uses a different product and does not take this derivative.
+
+An independent review suggested extending the bounds via positive
+series coefficients. Here is a different proof that only uses rational
+curvature identities and mean values:
+
+1. For the response minus c x²(1−x²), fix one endpoint of a secant
+   of its second derivative as a function of x². Its slope at the
+   other endpoint is A/(1−t²x²) − B/(1−u²x²) + 12c, with A,B > 0.
+2. Global decrease of the slope was more than needed. For c ≥ 0, as
+   soon as this expression is nonpositive the second fraction must be
+   at least the first. Its increase then strictly exceeds that of the
+   first fraction. Hence the slope is strictly negative subsequently
+   (`ProbePair.frac_falls`, `ProbePair.secant_sign`). The earlier,
+   stronger `coeff_order` and `secants` lemmas retain their smallness
+   assumption explicitly and are no longer used for the calibration.
+3. At c = a the zero-end curvature vanishes. Two mean-value crossings
+   would contradict the slope sign rule. For c ≥ max(b,0) the final
+   velocity is nonnegative, so any upper violation forces three
+   alternating curvature signs, again impossible (`upper_for`).
+   If b ≤ a, applying both at c = a gives a contradiction. Thus
+   0 < a < b (`lower_lt_upper`). The same endpoint arguments prove
+   optimality on the full domain.
+
+Reproduction: the pinned commands above, then
+`python3 scripts/check_wide_probes.py`. At 130 decimal digits this
+separate test passed 3,780 strict brackets; 15 of its 36 probe pairs
+violate the old coefficient ordering, e.g. (0.9999, 0.99999).
+The older rational controls were also rerun. Local build: 2,956 jobs,
+359 named checks, only propext, Classical.choice and Quot.sound.
+Direct imports and prohibited-token scan passed. Fresh kernel replay passed.

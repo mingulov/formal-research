@@ -355,3 +355,7 @@ import FormalResearch
 #print axioms FormalResearch.Quantum.Erasure.coin_reading
 #print axioms FormalResearch.Quantum.Erasure.coin_slack
 #print axioms FormalResearch.Quantum.Erasure.one_noise_optimal
+#print axioms FormalResearch.Quantum.Erasure.ProbePair.frac_falls
+#print axioms FormalResearch.Quantum.Erasure.ProbePair.secant_sign
+#print axioms FormalResearch.Quantum.Erasure.ProbePair.upper_for
+#print axioms FormalResearch.Quantum.Erasure.ProbePair.lower_lt_upper

@@ -3,9 +3,9 @@ import FormalResearch.Quantum.ScalarRemainder
 /-!
 # Comparing entropy at two strictly interior attenuations
 
-All constants are explicit. The probe interval stops at 1/√2 to
-ensure that h(z)/z⁴ decreases throughout the available range. No
-feasibility or regularity hypotheses on the quantum source enter.
+Both attenuations are arbitrary and strictly interior. A stronger
+shape lemma for h(z)/z⁴ on the original smaller interval remains
+available separately; the calibration proof does not need it.
 -/
 
 noncomputable section
@@ -17,7 +17,7 @@ structure ProbePair where
   hi : ℝ
   pos : 0 < lo
   lt : lo < hi
-  small : 2*hi^2 ≤ 1
+  inside : hi < 1
 
 def quarterHalf : ProbePair := ⟨1/4,1/2,by norm_num,by norm_num,by norm_num⟩
 
@@ -31,7 +31,7 @@ def ProbePair.response (q : ProbePair) (x : ℝ) :=
   h q.hi * h (q.lo*x) - h q.lo * h (q.hi*x)
 
 theorem ProbePair.hi_in (q : ProbePair) : q.hi ∈ Ioo (0:ℝ) 1 :=
-  ⟨q.pos.trans q.lt,by nlinarith [q.small]⟩
+  ⟨q.pos.trans q.lt,q.inside⟩
 
 theorem ProbePair.lo_in (q : ProbePair) : q.lo ∈ Ioo (0:ℝ) 1 :=
   ⟨q.pos,q.lt.trans q.hi_in.2⟩
@@ -140,9 +140,9 @@ theorem ProbePair.lower_pos (q : ProbePair) : 0 < q.lower := by
   unfold lower
   linarith only [(lt_div_iff₀ (pow_pos q.hi_in.1 2)).mp v]
 
-theorem ProbePair.coeff_order (q : ProbePair) :
+theorem ProbePair.coeff_order (q : ProbePair) (small : 2*q.hi^2 ≤ 1) :
     h q.hi * q.lo^4 < h q.lo * q.hi^4 := by
-  have v := h_probe_quartic q.hi_in q.small q.ratio
+  have v := h_probe_quartic q.hi_in small q.ratio
   rw [mul_div_cancel₀ _ q.hi_in.1.ne',div_pow,← mul_div_assoc] at v
   exact (div_lt_iff₀ (pow_pos q.hi_in.1 4)).mp v
 

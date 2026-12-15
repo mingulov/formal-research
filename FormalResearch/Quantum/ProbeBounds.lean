@@ -14,7 +14,7 @@ namespace FormalResearch.Quantum.Erasure
 open Set Real
 
 private theorem curvature_turn (f g k : ℝ → ℝ)
-    (fc : Continuous f) (f0 : f 0 = 0) (f1 : f 1 = 0) (g0 : g 0 = 0) (g1 : g 1 = 0)
+    (fc : Continuous f) (f0 : f 0 = 0) (f1 : f 1 = 0) (g0 : g 0 = 0) (g1 : 0 ≤ g 1)
     (fg : ∀ t ∈ Icc (0:ℝ) 1, HasDerivAt f (g t) t)
     (gk : ∀ t ∈ Icc (0:ℝ) 1, HasDerivAt g (k t) t)
     {x : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) (fx : 0 ≤ f x) :
@@ -46,8 +46,8 @@ private theorem curvature_turn (f g k : ℝ → ℝ)
     exact div_nonneg ga ha.1.le
   · rw [es]
     exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (gb.trans ga)) (sub_nonneg.mpr hab.le)
-  · rw [et,g1]
-    exact div_nonneg (sub_nonneg.mpr gb) (sub_nonneg.mpr hb.2.le)
+  · rw [et]
+    exact div_nonneg (sub_nonneg.mpr (gb.trans g1)) (sub_nonneg.mpr hb.2.le)
 
 theorem ProbePair.accel_zero (q : ProbePair) (c : ℝ) :
     q.accel c 0 = 2*(q.lower-c) := by
@@ -68,25 +68,25 @@ theorem ProbePair.lower_strict (q : ProbePair) {x : ℝ} (hx : x ∈ Ioo (0:ℝ)
     (fun _ hz => (q.derivs _ (Ico_subset_Icc_self hz)).2) hx (sub_nonpos.mpr h)
   have r' : r ∈ Icc (0:ℝ) 1 := ⟨hr.le,(hrs.trans hs).le⟩
   have s' : s ∈ Icc (0:ℝ) 1 := ⟨(hr.trans hrs).le,hs.le⟩
-  obtain ⟨G,anti,e⟩ := q.secants q.lower (show (0:ℝ) ∈ Icc (0:ℝ) 1 from ⟨le_rfl,zero_le_one⟩)
+  obtain ⟨G,anti,e⟩ := q.secant_sign q.lower_pos.le (show (0:ℝ) ∈ Icc (0:ℝ) 1 from ⟨le_rfl,zero_le_one⟩)
   simp [accel_zero] at e
   rw [e r r'.1 r'.2] at kr
   rw [e s s'.1 s'.2] at ks
-  exact (anti r' s' hrs).not_ge ((nonpos_of_mul_nonpos_right kr (pow_pos hr 2)).trans
-    (nonneg_of_mul_nonneg_right ks (pow_pos (hr.trans hrs) 2)))
+  exact (anti r r' s s' hrs (nonpos_of_mul_nonpos_right kr (pow_pos hr 2))).not_ge
+    (nonneg_of_mul_nonneg_right ks (pow_pos (hr.trans hrs) 2))
 
-theorem ProbePair.upper_strict (q : ProbePair) {x : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) :
-    q.response x < q.upper * defect x := by
+theorem ProbePair.upper_for (q : ProbePair) {d : ℝ} (hd : 0 ≤ d) (hu : q.upper ≤ d) {x : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) :
+    q.response x < d * defect x := by
   by_contra! h
-  obtain ⟨f0,f1,g0⟩ := q.ends q.upper
-  have g1 : q.velocity q.upper 1 = 0 := by rw [velocity_one,sub_self,mul_zero]
-  obtain ⟨r,s,t,hr,hrs,hst,ht,kr,ks,kt⟩ := curvature_turn _ _ _ (q.shift_cont q.upper)
+  obtain ⟨f0,f1,g0⟩ := q.ends d
+  have g1 : 0 ≤ q.velocity d 1 := by rw [velocity_one]; linarith
+  obtain ⟨r,s,t,hr,hrs,hst,ht,kr,ks,kt⟩ := curvature_turn _ _ _ (q.shift_cont d)
     f0 f1 g0 g1 (fun _ hz => (q.derivs _ hz).1) (fun _ hz => (q.derivs _ hz).2)
     hx (sub_nonneg.mpr h)
   have r' : r ∈ Icc (0:ℝ) 1 := ⟨hr.le,(hrs.trans (hst.trans ht)).le⟩
   have s' : s ∈ Icc (0:ℝ) 1 := ⟨(hr.trans hrs).le,(hst.trans ht).le⟩
   have t' : t ∈ Icc (0:ℝ) 1 := ⟨((hr.trans hrs).trans hst).le,ht.le⟩
-  obtain ⟨G,anti,e⟩ := q.secants q.upper s'
+  obtain ⟨G,anti,e⟩ := q.secant_sign hd s'
   have a := sub_nonneg.mpr (ks.trans kr)
   have b := sub_nonneg.mpr (ks.trans kt)
   rw [e r r'] at a
@@ -94,13 +94,19 @@ theorem ProbePair.upper_strict (q : ProbePair) {x : ℝ} (hx : x ∈ Ioo (0:ℝ)
   have c := nonpos_of_mul_nonneg_right a
     (sub_neg.mpr ((sq_lt_sq₀ r'.1 s'.1).mpr hrs))
   have d := nonneg_of_mul_nonneg_right b (probe_sq_cross (hr.trans hrs) hst)
-  exact (anti r' t' (hrs.trans hst)).not_ge (c.trans d)
+  exact (anti r r' t t' (hrs.trans hst) c).not_ge d
 
-theorem ProbePair.upper_pos (q : ProbePair) : 0 < q.upper := by
+theorem ProbePair.lower_lt_upper (q : ProbePair) : q.lower < q.upper := by
+  by_contra! h
   have x : (1/2:ℝ) ∈ Ioo (0:ℝ) 1 := by constructor <;> norm_num
-  have d : 0 < defect (1/2) := by norm_num [defect]
-  exact q.lower_pos.trans (lt_of_mul_lt_mul_right
-    ((q.lower_strict x).trans (q.upper_strict x)) d.le)
+  exact (q.lower_strict x).not_ge (q.upper_for q.lower_pos.le h x).le
+
+theorem ProbePair.upper_pos (q : ProbePair) : 0 < q.upper :=
+  q.lower_pos.trans q.lower_lt_upper
+
+theorem ProbePair.upper_strict (q : ProbePair) {x : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) :
+    q.response x < q.upper * defect x :=
+  q.upper_for q.upper_pos.le le_rfl hx
 
 theorem ProbePair.bounds (q : ProbePair) {x : ℝ} (hx : x ∈ Icc (-1:ℝ) 1) :
     q.lower * defect x ≤ q.response x ∧ q.response x ≤ q.upper * defect x := by

@@ -267,3 +267,11 @@ import FormalResearch.Quantum.SixBasis
 import FormalResearch.Quantum.SixCertified
 import FormalResearch.Quantum.SixFull
 import FormalResearch.Quantum.PetzSixFull
+import FormalResearch.Quantum.SixCrossSharp
+import FormalResearch.Quantum.SixCritical
+import FormalResearch.Quantum.SixFaces
+import FormalResearch.Quantum.SixFullSharp
+import FormalResearch.Quantum.SixRigidity
+import FormalResearch.Quantum.PetzSixTests
+import FormalResearch.Quantum.PetzSixRigidity
+import FormalResearch.Quantum.PetzSixMaximum

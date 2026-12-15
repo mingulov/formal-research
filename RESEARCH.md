@@ -2071,3 +2071,69 @@ At eight noncentral seam points both predicted shapes attain the
 same bound, but mixing the two types costs at least 0.00220 nats
 on these controls. These finite checks are not part of the proof.
 Next target: all attaining shapes in the straddling domain.
+
+## Order-six rigidity on the entire square
+
+The crossing cases are now included. In the notation above,
+[SixRigidity](FormalResearch/Quantum/SixRigidity.lean)
+`full_rigidity` says the lower envelope is attained **iff**
+
+1. H or G is 0 or L; or
+2. H+G ≤ L and both inputs have the direct shape; or
+3. H+G ≥ L and both inputs have the reflected shape.
+
+In the interior on H+G=L this is a union of two **pair** tests,
+not an independent choice of shape per input. The theorems
+`direct_sharp` and `reverse_sharp` give the individual branches.
+All of these statements allow arbitrary finite dimensions and priors.
+
+Here are concrete tests. Write Bal(A,B,t) for AB=BA and B²=t A².
+For the direct test take A=P+Q, B=P−Q and t=pick(p), with
+p=32 exp(−5H) and pick the inverse of 1+15t+15t²+t³ on [0,1].
+Equivalently one can use the sandwiched total and bias A,B of the
+sixth-order calculation. For the reflected test use those sandwiched
+A,B; put X=A+B, Y=A−B. Test
+
+    Bal(diag(X,Y), [[0,√X√Y],[√Y√X,0]], pick(32/p)).
+
+The common positive normalization in the doubled matrices is immaterial.
+
+**Why no additional minimizers?**
+[SixCrossSharp](FormalResearch/Quantum/SixCrossSharp.lean)
+uses the strict residual in the rotated part of the proof.
+With both prices interior and t ≥ k > midpoint, zero deficit
+forces the first commutator coordinate to vanish, or the second
+reflected offset to vanish. In the latter case its original
+commutator coordinate is positive; unless t=k, the wedge term
+would force the first commutator to vanish anyway. This gives
+one commuting input in the appropriate picture.
+[SixCritical](FormalResearch/Quantum/SixCritical.lean)
+uses the one-input rigidity theorem twice, with the exact seam
+price exchange p ↔ 32/p. The same-half result closes the rest
+of the interior. [SixFaces](FormalResearch/Quantum/SixFaces.lean)
+uses the opposite erasure bound to settle the degenerate faces.
+
+**Petz, reciprocal order 1/6.**
+[PetzSixRigidity](FormalResearch/Quantum/PetzSixRigidity.lean)
+`hgt_V_17_six_iff` gives the same alternatives directly on the
+given Petz states, not via a quantified change of channel. Use the
+normalized sixth roots U,V (`first`, `second`) and
+c=Tr[(P^(1/6)+Q^(1/6))⁶]. The direct test is
+Bal(U+V,U−V,pick(32/c)); the reflected test uses X=2U, Y=2V
+and pick(c) in the displayed block formula.
+[PetzSixMaximum](FormalResearch/Quantum/PetzSixMaximum.lean)
+`hgt_V_17_six_maximum` proves that at every H,G∈[0,L]
+fair **qubits** jointly attain the maximum against all competitors.
+
+Reproduce with the Lean commands above (3,192 jobs, 1,754 named
+checks). Also run
+
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_petz_sharp.py
+
+The independent reciprocal-order matrix iff control now includes
+six. The 3,025 pairs include erasures, fair qubits of both types,
+biased one-dimensional inputs and rotated complex pure pairs.
+980 predicted equalities (max absolute error <1.3·10⁻¹⁵),
+2,045 strict cases (min slack >0.000143 nats). The previous
+rank-threshold negative control remains active. No numerical
+conclusion is used in Lean. No claim for all real orders.

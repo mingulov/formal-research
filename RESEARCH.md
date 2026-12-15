@@ -648,3 +648,495 @@ and 300 complex + 300 erasure cases passed. Minimum non-erasure slack
 absolute remainder discrepancy below 1.87·10⁻¹⁴. Both phase signs
 were checked separately. No statement about noninteger or higher
 orders follows from these checks.
+
+## Order-four BSC/PSC lower bound (private stack on #10)
+
+**Source and scope.** [Hirche, Guan & Tomamichel,
+arXiv:2305.02589v1, Conjecture V.5, (V.15)](https://arxiv.org/pdf/2305.02589v1#page=7).
+This is a different inequality from V.6 above. Use exactly the same
+(IV.1) sandwiched down-arrow conditional entropy, the two states of
+(V.3) and their independent XOR (V.6), as formalized on base #10
+`36446069f02994536e05ccf771ed7612a0af84ad`. No extra library,
+toolchain, faithful-state, equal-dimension or commutation assumptions.
+The upper-bound proof on #10 supplies the block and trace identities,
+not the lower bound. No claim for general α, prior art priority or
+the von Neumann lower bound (Hirche–Reeb VII.1).
+
+**Result.** In namespace `FormalResearch.Quantum.Renyi.Lower`,
+[`hgt_V5_four`](FormalResearch/Quantum/LowerHGT.lean) starts at
+four complex positive semidefinite matrices, each of trace one,
+weighted by 1/2 for the respective bits. Let H,G be their input
+conditional entropies and Z the XOR entropy in nats. Write L = log 2,
+b(r) = −log(r⁴+(1−r)⁴)/3 and r∗s = r(1−s)+(1−r)s. Then
+
+    H+G ≤ L  →  Z ≥ b(b⁻¹(H)∗b⁻¹(G)),
+    H+G ≥ L  →  Z ≥ H+G−L+b(b⁻¹(L−H)∗b⁻¹(L−G)).
+
+Both tests include equality. [`inv_bin` and `bin_inv`](FormalResearch/Quantum/LowerEntropy.lean)
+prove the inverse on [0,1/2] and [0,L], respectively.
+`arbitrary_priors` permits subnormalized PSD blocks of arbitrary
+individual traces summing to one, including zero. `input_range`
+verifies that the entropy arguments are in [0,L].
+
+### Proof map
+
+1. Retain the order-four matrices A,B and u,v,w above. Set
+   p = 8K = 1+4u+2v+w, d = u−v, e = v−w. The ordered words give
+   d,e ≥ 0. What makes this lower bound work is a stronger inequality:
+
+       2u² + u(u−v) ≤ 2 Tr(A⁴) w.
+
+   [`strengthened_moment`](FormalResearch/Quantum/LowerMixed.lean)
+   takes C = |B|, s = Tr A³C, t = Tr AC³, and combines
+   s² ≤ Tr(A⁴)u, u² ≤ st, 2t² ≤ (u+v)w. The last is Cauchy–Schwarz
+   for AB+BA against BC. This step only requires A PSD and B Hermitian.
+2. With Tr(A⁴) = 1 the inequality says 2U²+Ud ≤ 2(U−d−e) for
+   U=(p−1+3d+e)/7. It also holds with
+
+       (p,d,e) ↦ (8/p, 2e/p, 4d/p).
+
+   This is proved, not assumed as a channel duality theorem.
+   For X=√(A+B), Y=√(A−B), use block diagonal (A+B,A−B) and
+   the off-diagonal blocks XY,YX, then expand the four traces.
+   See [LowerBlock](FormalResearch/Quantum/LowerBlock.lean) and
+   [`Feasible`](FormalResearch/Quantum/LowerCoordinates.lean).
+3. Write h(x)=1+6x+x²=p, h(y)=8/p with x,y∈[0,1].
+   Put E(x)=x(1−x), F(x)=(6+x)(7+x), a=4F(x)/(3pF(y)),
+   c the swapped ratio. These are endpoint-safe, ac=2/9 and a
+   decreases as x increases ([LowerCalibration](FormalResearch/Quantum/LowerCalibration.lean)).
+   [LowerTangent](FormalResearch/Quantum/LowerTangent.lean) first gives
+   e+(8+19x)d/(12+4x) ≤ E(x). Put R=2d/3 and
+   C(c)=1+z/2−z²/40, z=9c/2−1. Relaxing the slope and applying the
+   swapped bound produces two lines
+
+       e+C(c)R ≤ E(x),     R+(2/9)C(a)e ≤ a E(x).
+
+4. These regions nest as a increases. For p₁p₂ ≥ 8, enlarge the
+   second region to the swapped ratios of the first. On normalizing
+   X=R/a, Y=e, the lines have coefficients (44+38a−9c)/80 and
+   its swap. [`Poly.product`](FormalResearch/Quantum/LowerPolygon.lean)
+   proves X₁X₂+Y₁Y₂+aX₁Y₂+cY₁X₂ ≤ E(x₁)E(x₂) by polygon support;
+   `RatioPair.corner` handles the two interior corners algebraically.
+   There is no numerical optimization in the proof.
+5. The [exact XOR identity](FormalResearch/Quantum/LowerBounds.lean) is
+
+       7(p₁₂−1) = (p₁−1)(p₂−1) + D,
+       D = 12d₁d₂ + 4(d₁e₂+e₁d₂) + 6e₁e₂.
+
+   Step 4 gives D ≤ 6E(x₁)E(x₂), or p₁₂ ≤ h(x₁x₂). For p₁p₂ ≤ 8
+   apply the first comparison to the swapped triples to obtain
+   p₁₂ ≤ p₁p₂ h(y₁y₂)/8. [LowerSector](FormalResearch/Quantum/LowerSector.lean)
+   contains both arguments. Taking −log(p/8)/3 reverses the order.
+
+### Verification and recovery
+
+At the draft head, using the existing pins, run
+
+```sh
+lake build
+lake env lean FormalResearch/Audit.lean
+lake env leanchecker --fresh FormalResearch
+python3 scripts/check_imports.py
+OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_lower_four.py
+```
+
+Local build: 2,995 jobs and 705 named checks, only propext,
+Classical.choice and Quot.sound. Imports and prohibited-token scan
+passed. Fresh kernel replay passed. The independent NumPy control uses direct spectral
+entropies and monotone inversion, not the proof's closed inverse.
+It tested 320 BSC-branch and 80 PSC-branch random pairs, then 153
+equality pairs in each family (max error below 9·10⁻¹⁶). Substituting
+the *wrong* branch violated the bound by about 0.00316 nats.
+
+Two discarded shortcuts: the weaker u² ≤ w and its dual alone admit
+the spurious point p=√8, d=0.088, e=0.124. This is not a quantum
+counterexample. Also, a numerical eigenvalue cutoff on a strictly
+positive pure-channel tensor marginal lost 0.000876 nats; this
+control now treats the known positive diagonal exactly in the power
+step. Neither numerical tolerances nor a rank cutoff enter Lean.
+The initial numerical equality checks have since been replaced by the universal
+Lean results below.
+
+### Sharp minimum and all equality cases at order four
+
+[`hgt_V5_four_minimum`](FormalResearch/Quantum/LowerSharp.lean)
+quantifies over **every** pair H,G∈[0,log 2]. It constructs fair
+normalized complex branches on two-dimensional side registers
+with the two specified input entropies and exact equality in (V.15),
+then proves that no finite competitors, even with arbitrary priors,
+give smaller XOR entropy. No limiting construction is needed.
+`sharp_low` and `sharp_high` include the seam in both families.
+
+* For H+G ≤ L, use [two diagonal binary symmetric channels](FormalResearch/Quantum/LowerBSC.lean).
+  The normalized branches are diag(1−r,r), diag(r,1−r) with r=b⁻¹(H)
+  or b⁻¹(G).
+* For H+G ≥ L, [use two pure-state channels](FormalResearch/Quantum/LowerPSC.lean).
+  For the first take r=b⁻¹(L−H), a=c(1−r), b₀=cr,
+  c=((1−r)⁴+r⁴)^(−1/4), and the projectors onto (a²,±b₀²).
+  For the second replace H by G. The use of the complementary
+  entropy here is essential. [`psc_coordinates`](FormalResearch/Quantum/LowerPureState.lean)
+  checks the spectral scaling, including zero eigenvalues. The
+  total A=diag(a,b₀), contrast B with off-diagonal entries t,
+  t²=ab₀, give p=(a+b₀)⁴, d=ab₀(a−b₀)², e=0.
+
+**Rigidity.** [`matrix_rigidity`](FormalResearch/Quantum/LowerTests.lean)
+is an iff for the general arbitrary-prior statement. Write
+`Balanced(C,T,x)` for [C,T]=0 and T²=x C². For each input use its
+subnormalized PSD blocks P,Q, A and B as in the quartic upper
+bound, h(x)=p and h(y)=8/p on [0,1]. Define
+
+    ClassicalShape = Balanced(P+Q, P−Q, x)
+    DualShape      = Balanced(diag(A+B,A−B), off(UV,VU), y)
+    U=√(A+B), V=√(A−B).
+
+Equality holds exactly in the union of:
+
+1. One input entropy is 0 or log 2, the other arbitrary.
+2. H+G ≤ log 2 and **both** inputs satisfy ClassicalShape.
+3. H+G ≥ log 2 and **both** inputs satisfy DualShape.
+
+At the seam the union matters. Mixing the two families across
+inputs is not in general tight. The shape tests allow, for example,
+direct sums of rotated copies, not just the exhibited qubits. No
+claim of a unique representation by channels or of a canonical
+decomposition into pure sectors is needed.
+
+[Strict support](FormalResearch/Quantum/LowerAxes.lean) rules out
+a positive-width maximizer off both axes. With both widths positive,
+[axis saturation](FormalResearch/Quantum/LowerProfiles.lean)
+eliminates mixed axes and forces a product threshold for the
+opposite family. The direct profiles are d=0, e=E(x) and e=0,
+4d=pE(y), respectively. [`exact_iff`](FormalResearch/Quantum/LowerExact.lean)
+works in the actual entropy variables. The [matrix conversion](FormalResearch/Quantum/LowerBalanced.lean)
+uses the two Gram squares for the commutator and for T²−x C²;
+support recovery transports the first test back to P,Q. The second
+test follows by the same algebra on the block dual.
+
+**Recovery.** Same checks as above plus
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_lower_shapes.py`.
+Cumulative local build: 3,006 jobs, 774 named standard-only axiom
+checks. Imports and prohibited-token scan passed. Fresh kernel replay passed. The
+additional independent test used 1,024 ordered pairs of ordinary,
+rotated, direct-sum, unequal-prior, endpoint and perturbed sources.
+It predicted 189 equality cases (maximum absolute error 2.10·10⁻¹¹)
+and 835 strict ones (minimum slack 4.04·10⁻⁶). Three separate
+mixed-family seam controls had minimum slack 0.001759 nats.
+
+### Order five: a circle gives both branches
+
+The same [V.5 (V.15)](https://arxiv.org/pdf/2305.02589v1#page=7)
+applies with b(r)=−log(r⁵+(1−r)⁵)/4 and **all three**
+conditional entropies now at order five. In namespace
+`FormalResearch.Quantum.Renyi.Lower.Five`, see
+[`hgt_V5_five` and `arbitrary_priors`](FormalResearch/Quantum/LowerFiveHGT.lean)
+for fair and arbitrary priors. Their assumptions on the matrices
+are exactly as above. [`inv_bin` and `bin_inv`](FormalResearch/Quantum/LowerFiveEntropy.lean)
+again verify the inverse in both directions. No inference to
+intermediate real orders or larger integers is intended.
+
+**Proof.** Set p=16K=1+5(U+V+W), with order-five weighted coordinates
+U,V,W the real traces of AAABB, AABAB, ABBBB respectively. Put
+d=U−V, e=V−W. The upper-bound argument gives U≥V≥W≥0.
+This time the plain Gram estimate U²≤W and its dual suffice.
+[`endpoint_cs`](FormalResearch/Quantum/LowerFiveDual.lean)
+uses the inner product weighted by A. The same block construction
+now exchanges the two gaps with equal scale factors:
+
+    (p,d,e) ↦ (16/p, 4e/p, 4d/p).
+
+This follows by [trace expansion](FormalResearch/Quantum/LowerFiveExpand.lean)
+before [normalization](FormalResearch/Quantum/LowerFiveCoordinates.lean).
+The variables U=(p−1+10d+5e)/15 and W=U−d−e fix the two scalar
+quadratic constraints in the direct and swapped pictures.
+
+Write h(x)=1+10x+5x²=p, h(y)=16/p, c(x)=1/(1+x).
+The [duality curve](FormalResearch/Quantum/LowerFiveCircle.lean)
+is now a circle:
+
+    c(x)²+c(y)² = 5/4,      1/2 ≤ c(x),c(y) ≤ 1.
+
+Define F(u)=(1+u)(1+2u), a=F(c(x))/(2F(c(y))), b the swapped ratio.
+Then ab=1/4, p E(y)=8a E(x), and a decreases in x. Set R=d/2.
+The quadratic bound gives e+(2−3c(x)/2)d ≤ E(x). Replace the
+coefficient to obtain
+
+    e+(1/2+2b)R ≤ E(x),      R+(1/2+2a)e/4 ≤ a E(x).
+
+The [slack in the slope comparison](FormalResearch/Quantum/LowerFiveTangent.lean)
+is a positive multiple of 2c(x)c(y)−1, strictly positive away
+from the endpoints. Just as at order four, enlarge the second
+sector to the dual ratios when p₁p₂ ≥ 16. In normalized coordinates
+X=R/a, Y=e, the lines have slopes (1+a)/2 and (1+b)/2. Their
+[product estimate](FormalResearch/Quantum/LowerFivePoly.lean)
+requires only multiplying four linear inequalities by nonnegative
+coordinates and adding a nonnegative product of unused margins.
+
+For the total XOR price the [exact identity](FormalResearch/Quantum/LowerFiveBounds.lean) is
+
+    15(p₁₂−1)=(p₁−1)(p₂−1)+25D,
+    D=2d₁d₂+d₁e₂+e₁d₂+2e₁e₂.
+
+The product bound D ≤ 2E(x₁)E(x₂) gives p₁₂ ≤ h(x₁x₂).
+For p₁p₂ ≤ 16, the [swapped bound](FormalResearch/Quantum/LowerFiveSector.lean)
+is p₁₂ ≤ p₁p₂ h(y₁y₂)/16. As before, −log(p/16)/4 reverses both
+inequalities. [`exact_iff`](FormalResearch/Quantum/LowerFiveExact.lean)
+proves that equality is equivalent to one endpoint input, both
+d=0 and e=E(x) on the low branch, or both e=0 and 4d=p E(y) on
+the high branch. The two conditions at the seam are alternatives,
+not a requirement that each input meet both tests.
+
+**Recovery.** Same build, audit, replay, imports and previous
+controls, plus `OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_lower_five.py`.
+Cumulative local build: 3,020 jobs and 872 named standard-only
+axiom checks. Imports and prohibited-token scan passed. Fresh kernel replay passed.
+The independent spectral control checked 400 random pairs across
+both branches and 161 tight examples per family, with maximum
+absolute equality error below 1.01·10⁻¹⁵. Substituting the wrong
+branch failed by about 0.00644 nats.
+
+### Attainment and matrix tests at order five
+
+[`Five.hgt_V5_five_minimum`](FormalResearch/Quantum/LowerFiveSharp.lean)
+now constructs an actual minimum at every prescribed pair of fifth-order
+entropies in [0,L]. It is attained with fair qubit branches and still
+optimal against arbitrary priors and arbitrary finite quantum dimensions.
+[`Five.matrix_rigidity`](FormalResearch/Quantum/LowerFiveTests.lean) gives
+exactly the same union of endpoint, classical and dual matrix tests as
+at order four, using A=M^(1/5), B=M^(−2/5)(P−Q)M^(−2/5), x=h⁻¹(p),
+y=h⁻¹(16/p) and h(x)=1+10x+5x². The classical test still uses P±Q
+directly.
+
+* [`Five.balanced_iff`](FormalResearch/Quantum/LowerFiveBalanced.lean)
+  extracts the two matrix equations from the weighted Gram squares.
+  Vanishing of the second square initially gives only A T=0 for
+  T=B²−x A². Since A±B are PSD, B T=0 as well. Hence T²=0 and T=0
+  by Hermiticity. No inverse at zero is used. `dual_signs` exhibits
+  each signed block dual as a Gram matrix.
+* [The classical witnesses](FormalResearch/Quantum/LowerFiveBSC.lean)
+  are the same diagonal probabilities, now chosen using the order-five
+  inverse. [The pure witnesses](FormalResearch/Quantum/LowerFivePSC.lean)
+  use r=b⁻¹(L−H), a=c(1−r), d=cr,
+  c=((1−r)⁵+r⁵)^(−1/5), and projectors on (√(a⁵),±√(d⁵)).
+  [`Five.psc_coordinates`](FormalResearch/Quantum/LowerFivePureState.lean)
+  checks the spectral scaling, giving price (a+d)⁵ and first trace gap
+  ad(a+d)(a−d)², with second gap zero.
+
+**Recovery.** Run the same full checks plus
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_lower_five_shapes.py --high-precision`
+(NumPy; mpmath only for this optional high-precision diagnostic).
+Cumulative local build: 3,026 jobs, 904 named standard-only axiom
+checks. Imports and prohibited-token scan passed. Fresh kernel replay passed.
+
+**Numerical conditioning.** The 1,024 ordered shape controls gave
+211 equality cases (maximum absolute error 1.16·10⁻¹¹) and 813 strict
+ones (minimum slack 6.91·10⁻⁵). The direct floating-point eigensolve
+on a rotated pure-state direct sum at r=0.11 returned an apparent
+−1.52·10⁻⁹ nat violation on the joint 16-dimensional marginal.
+The marginal's tensor eigenvalues become very small. Applying the
+two spectral normalizers separately and then calculating the full
+joint output reduced the discrepancy to −1.15·10⁻¹¹. Rebuilding the
+intended exact family and reorthogonalizing its rotations at 55 digits
+before a direct joint eigensolve gave a discrepancy below 10⁻⁴⁸.
+This is a conditioning control, not a proof or a counterexample.
+
+## Order six: exact mixed-input minimum over the whole entropy square
+
+**Scope change.** The proof below needs one commuting pair of
+branches, on either side. The other input may be arbitrary and
+noncommuting. This does **not** solve (V.15) at order six for two
+arbitrary quantum inputs. Both preceding orders need no such assumption.
+
+* [`Six.hgt_V5_six_mixed`](FormalResearch/Quantum/LowerSixHGT.lean)
+  gives both inclusive branches of (V.15) under this hypothesis.
+  The stronger `direct_entropy` gives the BSC expression even when
+  H+G > log 2, and allows arbitrary priors.
+* [`Six.hgt_V5_six_mixed_minimum`](FormalResearch/Quantum/LowerSixSharp.lean)
+  realizes that exact stronger minimum with two fair diagonal qubit
+  inputs at every H,G in [0,log 2]. The comparison class includes
+  **all** finite-dimensional competitors with at least one commuting
+  pair, not just qubits or diagonal pairs.
+* [`Six.matrix_rigidity`](FormalResearch/Quantum/LowerSixExact.lean)
+  characterizes equality in the stronger expression: at least one
+  input has endpoint entropy, or both are symmetric. Symmetry means
+  M=P+Q and D=P−Q commute and D²=t M², with t the squared bias of
+  the order-six binary channel of the same entropy.
+
+**Prior-art boundary.** For the direct inequality alone there is
+also a paper route: [Heinävaara, Theorem 1.4 and Lemma 1.6](https://arxiv.org/pdf/2310.03227#page=2)
+represent the positive pencil A±sB by a scalar pair a≥|b|
+with the same sixth powers under integration. Weight by 42a⁶
+and use the law of b/a, discarding a=0. When the partner commutes,
+joint traces reduce by diagonalization to that same pencil, so
+[Hirche, Theorem IV.8 and Lemma IV.10](https://arxiv.org/pdf/2004.14408#page=7)
+give the BSC inequality. The Lean proof does not assume these
+external results. This observation alone does not classify equality,
+compare the two candidate branches, or treat two noncommuting inputs.
+
+### Proof map
+
+Use the seven sixth-order words u,v,w,x,y,z,q in
+[SixthWords](FormalResearch/Quantum/SixthWords.lean). Write
+
+    m=(2u+2v+w)/5, n=(2x+2y+z)/5, p=32K=1+15m+15n+q,
+    h(t)=1+15t+15t²+t³=p, 0≤t≤1.
+
+[LowerSixCurve](FormalResearch/Quantum/LowerSixCurve.lean) and
+[LowerSixEntropy](FormalResearch/Quantum/LowerSixEntropy.lean)
+prove existence, uniqueness and the inverse identities for the
+ordinary binary entropy b(r)=−log(r⁶+(1−r)⁶)/5 on [0,1/2].
+The normalization gives tr A⁶=1. The [first step](FormalResearch/Quantum/LowerSixGram.lean)
+uses symmetrized cubics rather than an assumed ordering of the seven
+words. For C=8u−2v−6w and D=8x−2y−6z, both nonnegative,
+
+    45(n−2tm+t²) = 5‖ABB+BAB+BBA−3t AAA‖² + 3t C + D,
+    45(q−2tn+t²m) = 5‖t(AAB+ABA+BAA)−3 BBB‖² + 3t D + t² C.
+
+The [price envelope](FormalResearch/Quantum/LowerSixEnvelope.lean)
+then yields m ≤ t and q ≥ t³, including for noncommuting states.
+Consequently 1+15m a+15n a²+q a³ ≤ h(ta) for 0≤a≤1. Its slack is
+exactly a(1−a)[15(t−m)+a(q−t³)].
+
+Suppose now the **first** input commutes. Its three two-B words
+coincide, as do the three four-B words, and m≥n≥q. With primes for
+the second input, the [exact tensor price](FormalResearch/Quantum/LowerSixProjected.lean)
+is 1+15mm′+15nn′+qq′. Replacing (m′,n′,q′) by (s,s²,s³), h(s)=p′,
+increases this price by
+
+    15(m−n)(s−m′) + (n−q)(q′−s³) ≥ 0.
+
+Applying the envelope at a=s now gives p₁₂ ≤ h(ts). A trace-level
+swap and normalized commutation [give the price bound](FormalResearch/Quantum/LowerSixBounds.lean)
+handle the reversed input order. For interior parameters, equality
+forces [both moment triples](FormalResearch/Quantum/LowerSixTight.lean)
+to be symmetric. The [commutator and vanishing cubic](FormalResearch/Quantum/LowerSixBalanced.lean)
+recover both matrix identities on the original blocks. The zero
+eigenspace is retained throughout. Endpoint sufficiency follows
+by matching the erasure upper and direct lower bounds.
+
+To compare the two candidate branches, let h(t)h(v)=32 and W(t)=t(1−t).
+The [secant lemma](FormalResearch/Quantum/LowerSixSecant.lean) gives
+(1+7t)(1+7v) ≤ 8 and controls F(t)=(t²+15t+15)(t²+16t+31) via
+the slope (1+7t)/(4+7t). This proves the required monotonicity on
+the implicit cubic curve without differentiating an inverse. Since
+
+    31(h(ts)−1)−(h(t)−1)(h(s)−1) = 15W(t)W(s)(16+t+s+2ts),
+
+[LowerSixBranches](FormalResearch/Quantum/LowerSixBranches.lean)
+compares the BSC and PSC prices, including the seam.
+
+**Recovery.** Same build, import/prohibited-token checks, axiom audit,
+fresh replay and preceding controls. Cumulative local build: 3,039 jobs
+and 983 named standard-only axiom checks. All imports, the prohibited-token
+scan and fresh kernel replay passed. Run also
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_lower_six_mixed.py`.
+Direct spectral controls: 600 strict mixed pairs (480 low / 120 high,
+minimum direct slack 2.68·10⁻⁶ nats), 491 predicted equalities (maximum
+error 1.56·10⁻¹⁵). For two noncommuting pure inputs with complementary
+parameters .15 and .19 the stronger direct inequality fails by about
+.008896 nats, while the conjectured high branch agrees to 2.3·10⁻¹⁶.
+This negative control is **not** a counterexample to (V.15).
+
+**Remaining obstruction.** If neither pair commutes, the aggregate
+product above loses two covariance terms among the two- and four-B
+necklaces. The signs in the Gram tests control each input separately;
+using those tests alone to discard the covariance is not justified.
+
+## Order six: pure-state partners and sharpness on a union
+
+This extends the previous mixed theorem in a genuinely different
+direction. Either input may be a fair pure-state channel (two arbitrary
+unit vectors, not necessarily distinct or orthogonal). Its partner may
+have arbitrary finite dimension, spectrum, commutation and prior. In
+particular, **neither original pair needs to commute**. The all-square
+sharp expression in this class is the *complementary* PSC branch
+
+    H + G − log 2 + b(b⁻¹(log 2−H) ∗ b⁻¹(log 2−G)).
+
+Use [hgt_V5_six_pure](FormalResearch/Quantum/LowerSixReflected.lean)
+for the paper-facing two implications. The underlying [dual bound and
+matrix rigidity](FormalResearch/Quantum/LowerSixDualExact.lean)
+need only that one normalized pair commutes after doubling (defined
+below). An endpoint on either side suffices for equality. In the
+interior, equality holds iff *both* doubled pairs commute and each
+doubled bias squared equals its own squared-bias parameter times its
+doubled total squared.
+
+[LowerSixPureSharp](FormalResearch/Quantum/LowerSixPureSharp.lean)
+proves that **every** pair of fair pure channels gives exactly this
+formula. `hgt_V5_six_pure_minimum` constructs fair qubit witnesses at
+each prescribed (H,G) in [0,log 2]² and compares them with all
+dual-commuting-on-one-side competitors. Finally
+`hgt_V5_six_union_minimum` takes the union of the direct and doubled
+classes: a direct commuting pair on either side **or** a commuting
+doubled pair on either side. The original two-branch conjectured
+expression is the exact minimum throughout this union. Both qubit
+constructions attain the seam. This is **not** unrestricted order six.
+
+### Rectangular Gram argument
+
+Let A,B be the normalized total and bias. Set X=A+B, Y=A−B and
+U=√X, V=√Y. Use the doubled matrices
+
+    C = diag(X,Y),      D = [  0  UV ]
+                            [ VU   0 ].
+
+For Ψₘ(A,B)=tr((A+B)ᵐ+(A−B)ᵐ)/2, the following identities are
+formalized for **every positive integer m** in
+[LowerSixRect](FormalResearch/Quantum/LowerSixRect.lean) and
+[LowerSixBlock](FormalResearch/Quantum/LowerSixBlock.lean):
+
+    Ψₘ(C,D) = 2ᵐ tr Aᵐ,
+    Ψₘ(C⊗C′,D⊗D′) = 2ᵐ⁺¹ Ψₘ(A⊗A′,B⊗B′).
+
+Indeed C+D is the outer Gram product of the column (U,V)ᵀ. Its
+inner Gram product is 2A. For the tensor identity, use columns with
+nonzero blocks (U⊗U′,V⊗V′) and (U⊗V′,V⊗U′) respectively on the even
+and odd pairs of positions. Their ranges are orthogonal; their inner
+Gram products are 2(A⊗A′ ± B⊗B′). Changing the sign of one V handles
+the other sign. No inverse, full support or diagonalization of a tensor
+product is required.
+
+[Normalize](FormalResearch/Quantum/LowerSixDual.lean) C,D by
+(2p)⁻¹ᐟ⁶ where p=Ψ₆(A,B)=32K. The three prices then transform as
+
+    (p,q,r) ↦ (32/p, 32/q, 32r/(pq)).
+
+Apply the already proved direct bound to the new matrices; it needs
+only positivity, trace normalization and one commuting pair, not
+that the coordinates be reconstructed as a particular CQ channel.
+Applying the direct iff argument at the same time proves rigidity,
+including the endpoints by the erasure inequality.
+
+For a fair pair of rank-one projectors P,Q, write M=(P+Q)/2 and
+T=P−Q. Since MT+TM=T and tr T=0, in an eigenbasis of M only the
+1/2-eigenspace can contribute to the diagonal of T; its sum is
+zero. Thus tr f(M)²P = tr f(M)²Q for **every** real spectral weight
+([LowerSixPure](FormalResearch/Quantum/LowerSixPure.lean)). In
+particular X,Y are equal-trace rank-at-most-one matrices. They satisfy
+X²=cX and Y²=cY with the same c, which gives [CD=DC](FormalResearch/Quantum/LowerSixReflects.lean).
+Rank-one compression further forces [the precise squared-bias
+identity](FormalResearch/Quantum/LowerSixPureShape.lean).
+
+To achieve any H, put t=b⁻¹(log 2−H), a=(1−t)/(t⁶+(1−t)⁶)¹ᐟ⁶,
+b₀=t/(t⁶+(1−t)⁶)¹ᐟ⁶ and use vectors (a³,±b₀³).
+Their [price](FormalResearch/Quantum/LowerSixPurePrice.lean) is
+(tr A)⁶=(a+b₀)⁶, including both endpoints. See
+[LowerSixPSC](FormalResearch/Quantum/LowerSixPSC.lean).
+
+**Recovery.** Same build, audit, import, prohibited-token checks,
+fresh replay and preceding controls. Cumulative local build: 3,052
+jobs and 1,062 named standard-only axiom checks. Run also
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_lower_six_pure.py`.
+There are 600 pure-vs-quantum comparisons (480 low / 120 high, 591
+with PSC slack above 10⁻⁹ nats), 741 predicted equalities (maximum
+error 3.36·10⁻¹⁴), and 100 block identity controls at nine integer
+orders. The all-square PSC inequality fails by .008896 nats on the
+two BSCs with crossovers .15 and .19, where the direct bound is
+tight. A separate numerical negative control reproduces a spurious
+.01109-nat gap from treating a positive eigenvalue below 2·10⁻¹²
+as zero. For exactly diagonal marginals the check preserves every
+positive eigenvalue, including witness products below 10⁻¹⁹.
+
+The outstanding case is when both original pairs and both doubled
+pairs fail to commute. The block identities exchange the two branches
+but do not by themselves bound the remaining necklace covariances.

@@ -594,3 +594,15 @@ import FormalResearch.Discrete.FanSweepProfile
 import FormalResearch.Discrete.FanSweepUniform
 import FormalResearch.Discrete.FanSweepDrift
 import FormalResearch.Discrete.FanSweepCubic
+import FormalResearch.Discrete.FanBandWeight
+import FormalResearch.Discrete.FanBandPrice
+import FormalResearch.Discrete.FanBandSheet
+import FormalResearch.Discrete.FanBandUpper
+import FormalResearch.Discrete.FanBandPackets
+import FormalResearch.Discrete.FanBandCover
+import FormalResearch.Discrete.FanBandTest
+import FormalResearch.Discrete.FanBandClass
+import FormalResearch.Discrete.FanBandComb
+import FormalResearch.Discrete.FanBandPotential
+import FormalResearch.Discrete.FanBandColour
+import FormalResearch.Discrete.FanBandPair

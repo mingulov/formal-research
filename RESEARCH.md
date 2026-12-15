@@ -3908,3 +3908,122 @@ ratios. The 14 new FanSweep modules passed the pinned `lake build`
 (2,162 named checks, only propext, Classical.choice and Quot.sound),
 proof-token scan, `python3 -B scripts/check_imports.py` and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+## Pointwise path budgets XXXIV: width bands, not the number of exceptional rows
+
+This answers the unrestricted necessity question left open in
+[Section III](#pointwise-path-budgets-iii-one-sided-classification-and-bicliques).
+It extends [the same draft](https://github.com/mingulov/formal-research/commit/9a13605a56053f395c00aefd1741472d8b51b9d5).
+The law and path prices are unchanged. A single sampler must pay
+for every pin, and **all components use the same edge density** P.
+
+### The classification
+
+Suppose any two nonempty parent sets are equal or disjoint. Thus
+the active pattern is a disjoint union of complete bipartite graphs
+K_{s,d}, with s earlier vertices and d later rows. This description
+ignores edge repetitions and allows arbitrary isolates. Assume d≤D
+for one finite D, with **no** upper bound on s.
+
+For the components with d≥2, let B be the maximum number of widths s
+in any interval [W,2W), W≥1. Equal widths count with multiplicity;
+each component counts once. Set B=0 when there are no such components.
+
+* [`band_iff`](FormalResearch/Discrete/FanBandClass.lean): a family
+  has a uniform finite C **iff** B is uniformly bounded. In fact
+
+      (2048/2047)^B ≤ C_opt ≤ exp(8DB).
+
+  The upper endpoint is feasible; every feasible factor satisfies
+  the lower bound. Thus log C_opt has order B at fixed D.
+* For D=2 the better [upper endpoint](FormalResearch/Discrete/FanBandPair.lean)
+  is **4^B**. In particular, take one K_{s,2} at each of the widths
+  2,4,…,2^n. The number of exceptional rows is exactly 2n and every
+  earlier degree equals two, yet **C=4 works for all n**. See
+  [the explicit pattern](FormalResearch/Discrete/FanBandComb.lean)
+  and `unbounded_core`. This is not a claim that 4 is best.
+  In contrast, n copies at any single width force exponential loss,
+  even when the common width itself tends to infinity.
+
+The hypothesis on earlier degrees is for sufficiency. The stated
+lower bound only requires the indicated disjoint rectangles to
+have their actual later degrees s. Nothing is inferred about
+sufficiency of this width statistic for overlapping components.
+
+### One price simultaneously over many scales
+
+For 0<P<1, put x=s(1−P). On K_{s,d}, 2≤d≤D, a simultaneous
+cylinder factor exp(2D min(x,1/x)) suffices. For P≥1/2, clipping
+gives P^(−s(d−1)), and −log P≤2(1−P). For smaller P, x≥1/2
+and the unconditional star bound L_d≤d suffices in place of
+this dense estimate. For x≥1 we have s≥2 and the two-weight
+sampler from Section V has cap 1/(1−δ). Its excess is at most
+(d−1)/x, since x≤−(d−1)log δ and −δ log δ≤1−δ.
+This uses the actual sampler, not attainment of an infimum;
+see [`band_rectangle`](FormalResearch/Discrete/FanBandPrice.lean).
+
+Cut independent copies along the disjoint components. The cylinder
+charges multiply even on pins crossing components, and d=1 costs
+nothing. See [the decomposition](FormalResearch/Discrete/FanBandSheet.lean)
+and [`sheet_product`](FormalResearch/Discrete/FanBandUpper.lean).
+On the x≤1 side, remove all entries greater than half the maximum
+and repeat. At most B are removed each time, giving a sum ≤2B.
+Apply the same argument to the reciprocal on the other side.
+This proves [`band_weight`](FormalResearch/Discrete/FanBandWeight.lean)
+and the first bound. Density one itself costs one.
+
+For D=2, colour the widths using B colours so that consecutive
+widths of one colour at least double. In increasing order,
+widths strictly greater than half the current width are the only
+possible conflicts. For y=P^s put
+
+    F(y) = 1+2y                 if 0 ≤ y ≤ 1/4,
+           4(1+2y²)/3           if 1/4 < y ≤ 1/2,
+           4y                   if 1/2 < y ≤ 1.
+
+This is increasing from 1 to 4. For s≥2 the smaller of 1/y,
+4/3 and 1/(1−y) suffices and is at most F(y)/F(y²). At s=1
+replace the numerator by 4 and use only the first two bounds.
+Products now telescope along each colour. See
+[the potential](FormalResearch/Discrete/FanBandPotential.lean)
+and [the colouring and product](FormalResearch/Discrete/FanBandColour.lean).
+
+### A lower obstruction even without disjointness
+
+In **any** ordered pattern take m complete subrectangles (Lᵢ,Hᵢ).
+For positive integers W,K require:
+
+1. Every later row in these rectangles has at most 2W actual parents.
+2. For each subcollection of t rectangles their earlier union has
+   size ≥Wt/K and their later union has size ≥2t.
+
+Then every feasible C for all targets satisfies
+
+    C ≥ (1−1/(2048K²))^(−m).
+
+Use Boolean OR at P=1−1/(8W), later true probability β=1/(64K),
+earlier true probability α=(P−β)/(1−β). Each rectangle forces
+all its earlier values true or all its later values true.
+Charging the **unions** of the chosen pins works even when the
+rectangles overlap. The per-choice costs are at most 1−4β² and
+2β² respectively: (α/P)^W ≤ 1−β/16 ≤ (1−4β²)^K by Bernoulli,
+and P^(2W)≥3/4. Summing the cover gives the claim with no
+independence assumption on the tested law. Take K=1 for any
+one band of disjoint components. See
+[`BandPackets`](FormalResearch/Discrete/FanBandPackets.lean),
+[`band_cover`](FormalResearch/Discrete/FanBandCover.lean)
+and [`band_lower`](FormalResearch/Discrete/FanBandTest.lean).
+
+### Checks and recovery
+
+`python3 -B scripts/check_band.py` checks 682 ordered patterns
+through 3 by 3 (234 parallel), 8,008 multisets of widths, 2,142
+exact pair bounds and 1,840 packet inequalities. A separate
+nonparallel case has four distinct rows, overlapping earlier
+packets and 233 satisfying assignments covered by four pins.
+
+Twelve modules passed the pinned `lake build` (3,136 jobs),
+`lake env lean FormalResearch/Audit.lean` (2,214 named checks;
+only propext, Classical.choice and Quot.sound), proof-token scan,
+`python3 -B scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

@@ -41,9 +41,11 @@ theorem common_low_charge (hp : 0 < P) (qn : 0 < q) (ql : q ≤ 1) (b : β.mass 
   exact ⟨t,t.trans (mul_le_mul_of_nonneg_right
     (mul_le_of_le_one_right hp.le (pow_le_one₀ qn.le ql)) (leaf_nonneg _ _ _))⟩
 
-theorem pooled_escape {σ ρ χ : Law (I → V)} {G : V → Prop}
-    (hd : 2 ≤ J.card) (hp : 0 < P) (r : Room J.card P q a)
-    (tn : 0 < τ) (h : MarginSpare J.card P q a τ) (b : β.mass F = P*q)
+theorem pooled_escape_at {σ ρ χ : Law (I → V)} {G : V → Prop}
+    (hd : 2 ≤ J.card) (hp : 0 < P) (qn : 0 < q) (ql : q ≤ 1) (an : 0 < a)
+    (tn : 0 < τ) (k : a+2*τ ≤ P)
+    (l : S.card < J.card → a*(1-(S.card:ℝ)/J.card)+P*q^(J.card-S.card)+2*τ ≤ P)
+    (b : β.mass F = P*q)
     (v : BaseCredit β J F P σ) (y : EscapePlan β J H F P q u ρ)
     (z : EscapePlan β J G F P q u χ) (hs : S ⊆ J) (x : I → V) :
     a * leafCost P σ S x + P*q^J.card * leafCost P (iid I (restrictLaw β F)) S x +
@@ -52,12 +54,11 @@ theorem pooled_escape {σ ρ χ : Law (I → V)} {G : V → Prop}
   have j := leaf_nonneg β S x
   have y' := mul_le_mul_of_nonneg_left (y.2.1 S hs x) tn.le
   have z' := mul_le_mul_of_nonneg_left (z.2.1 S hs x) tn.le
-  obtain ⟨k,l⟩ := margin_spare hd hp r tn h
   by_cases f : acceptsPin F S x
   · have m := v S hs x
     rw [permits,if_pos f,mul_one] at m
-    have m' := mul_le_mul_of_nonneg_left m r.2.2.1.le
-    obtain ⟨o,w⟩ := common_low_charge hp r.1 r.2.1.le b hs x
+    have m' := mul_le_mul_of_nonneg_left m an.le
+    obtain ⟨o,w⟩ := common_low_charge hp qn ql b hs x
     rcases (card_le_card hs).eq_or_lt with e|e
     · have p : (0:ℝ) < J.card := by positivity
       have g := eq_of_subset_of_card_le hs e.ge
@@ -67,12 +68,23 @@ theorem pooled_escape {σ ρ χ : Law (I → V)} {G : V → Prop}
       rw [e,div_self p.ne'] at m'
       rw [yy,zz]
       linarith only [m',w]
-    linarith only [m',o,y',z',mul_le_mul_of_nonneg_right (l _ e) j]
-  have n : 0 < β.mass F := b.symm ▸ mul_pos hp r.1
+    linarith only [m',o,y',z',mul_le_mul_of_nonneg_right (l e) j]
+  have n : 0 < β.mass F := b.symm ▸ mul_pos hp qn
   have w : (iid I (restrictLaw β F)).mass (onSet S x) = 0 :=
     by_contra (fun t => f (low_matched n x t))
   have o : leafCost P (iid I (restrictLaw β F)) S x = 0 := by rw [leafCost,w,mul_zero]
   rw [o]
-  linarith only [mul_le_mul_of_nonneg_left (credit_cap v hs x) r.2.2.1.le,y',z',
+  linarith only [mul_le_mul_of_nonneg_left (credit_cap v hs x) an.le,y',z',
     mul_le_mul_of_nonneg_right k j]
+
+theorem pooled_escape {σ ρ χ : Law (I → V)} {G : V → Prop}
+    (hd : 2 ≤ J.card) (hp : 0 < P) (r : Room J.card P q a)
+    (tn : 0 < τ) (h : MarginSpare J.card P q a τ) (b : β.mass F = P*q)
+    (v : BaseCredit β J F P σ) (y : EscapePlan β J H F P q u ρ)
+    (z : EscapePlan β J G F P q u χ) (hs : S ⊆ J) (x : I → V) :
+    a * leafCost P σ S x + P*q^J.card * leafCost P (iid I (restrictLaw β F)) S x +
+      τ*escapeWeight J.card P q u * leafCost P ρ S x +
+      τ*escapeWeight J.card P q u * leafCost P χ S x ≤ P * leafPrior β S x := by
+  obtain ⟨k,l⟩ := margin_spare hd hp r tn h
+  exact pooled_escape_at hd hp r.1 r.2.1.le r.2.2.1 tn k (l _) b v y z hs x
 end FormalResearch.Discrete.Paths.Fan

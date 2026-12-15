@@ -2059,3 +2059,108 @@ bounds. All prior seventeen scripts passed. Local build: 2,500
 jobs, 1,210 named three-axiom checks, imports, prohibited-token
 scan and fresh replay. Combined with e8dddf5: 2,950 jobs and
 1,471 named checks.
+
+## Pointwise path budgets XVII: one switch can flip the unit decision
+
+Continuation of 094d9b63b121061db8ecf4f1a72813655b06a063.
+Fix a disjoint star forest with largest degree d≥2 and rational
+0<p<1. The threshold p_d from XV is sharp even for this question:
+
+> Can switching the two diagonals of just **one** two-by-two
+> submatrix turn a unit-cost instance into a nonunit instance?
+
+At or above p_d, no. Below p_d, yes, for every multiple of some
+base size N=N(d,p). These are uniform square zero-one matrices at
+exactly p. Every row and column has a positive sum and only four
+entries change; all indexed margins agree. See
+[FanFlipUniform](FormalResearch/Discrete/FanFlipUniform.lean)
+`pivotal_forest`, `switch_stable_iff`, and
+[FanFlipAmplification](FormalResearch/Discrete/FanFlipAmplification.lean)
+`unit_switch_threshold`, `pivotal_amplification`. In particular
+on t disjoint d-stars the same two matrices at a given size
+have exact prices 1 and B^t for every t, with B>1 possibly
+depending on that size. The price is a pointwise sampler cap,
+not a homomorphism density.
+
+### Tuning the empty pin exactly
+
+[FanFlipWindow](FormalResearch/Discrete/FanFlipWindow.lean)
+chooses rational 0<q<1 so that
+
+    p < q^(d−1),       q^(d−1)(1−pq) < 1−p.
+
+Indeed, at the obstruction of XV the second inequality holds
+and p(1−pq)<1−p. If necessary increase q until q^(d−1)=p;
+the second inequality still holds there. Now perturb to the right.
+With b=pq and a*=p(1−q^d), these inequalities say
+
+    a*+pb < p < a*+(1−a*)b.
+
+Use the same low rows 1,2,3,4 and later prior as in XVI.
+Row 5 now accepts only letter 1 (mass u). Choose u and then τ
+small, both strictly positive, and set
+
+    a = a*−2τ(q^d−((b−u)/p)^d),
+    w = (a+(1−a)b−p)/(b−u),
+    earlier masses: a, p, τ, τ, 1−a−p−2τ−w, w.
+
+Both filler masses are positive by the two strict inequalities
+above. This makes the density exactly p and the spread retention
+certificate exactly 1. The block upper certificate is still
+strictly smaller, since row 5 is covered by the same common word.
+See [FanFlipRows](FormalResearch/Discrete/FanFlipRows.lean) and
+[FanFlipCover](FormalResearch/Discrete/FanFlipCover.lean).
+
+The previous partial-pin slack estimate vanishes at the endpoint.
+Instead, for 0<k<d the strict power chord gives
+
+    a*(1−k/d)+p q^(d−k) < p
+
+even with a replaced by a*. Reserve 2τ within all these finitely
+many slacks. The tests at the two ends are separate: k=0 costs
+exactly p in this scaling, while at k=d every common pin receives
+only the ordinary row. See
+[FanFlipChord](FormalResearch/Discrete/FanFlipChord.lean),
+[FanFlipParameters](FormalResearch/Discrete/FanFlipParameters.lean)
+and [FanFlipUnit](FormalResearch/Discrete/FanFlipUnit.lean).
+The six-letter weighted unit change works at **all real**
+0<p<p_d under strictly positive priors:
+[FanFlipWeighted](FormalResearch/Discrete/FanFlipWeighted.lean).
+
+### Why a four-cell change survives cloning
+
+Cloning preserves the unit decision at both endpoints, but
+usually changes many cells. Pair the equally numerous clones
+of rows 2,3 and of columns 4,2. Perform a separate elementary
+switch for every pair of pairs. These blocks are disjoint.
+At least one step changes the unit decision; no monotonicity of
+intermediate prices is assumed. To realize every multiple, repeat
+the uniform alphabet **before** locating that step, not afterwards.
+See [FanFlipFibers](FormalResearch/Discrete/FanFlipFibers.lean)
+through [FanFlipPivot](FormalResearch/Discrete/FanFlipPivot.lean),
+[FanFlipLift](FormalResearch/Discrete/FanFlipLift.lean) and
+[FanFlipSize](FormalResearch/Discrete/FanFlipSize.lean).
+
+On any fixed relation and priors, deleting leaves preserves every
+feasible cap. Map the active coordinates injectively and refill
+all isolates independently. Hence unit cost on a forest is
+equivalent to unit cost on just one largest star. This also handles
+different ambient index types and repeated edges. See
+[FanStarMonotone](FormalResearch/Discrete/FanStarMonotone.lean),
+[FanStarCopies](FormalResearch/Discrete/FanStarCopies.lean) and
+[FanStarUnit](FormalResearch/Discrete/FanStarUnit.lean)
+`forest_unit_at`.
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_flip.py`.
+Exact fraction checks covered 78,204 pins of twelve unit pairs,
+including the fork at p=61803/100000. Optional `--lp` used SciPy
+to solve 24 numerical LPs along five paths from XVI's small
+uniform examples and their clones. In the 12-letter d=3 example,
+the first two switches took retention from about 0.95508 to
+0.99957 and then to 1 (tolerance 1e−7). No numerical output
+is a proof input. The prior eighteen scripts passed. Local build:
+2,522 jobs, 1,260 named checks under the three-axiom allowlist,
+imports, prohibited-token scan and fresh replay. Combined with
+e8dddf5: 2,972 jobs and 1,521 named checks.

@@ -10,3 +10,15 @@ import FormalResearch.Quantum.Averaging
 import FormalResearch.Quantum.UniformCalculus
 import FormalResearch.Quantum.SpectralCoordinates
 import FormalResearch.Quantum.MixedPencil
+import FormalResearch.Quantum.MatrixCalculus
+import FormalResearch.Quantum.AveragedLaw
+import FormalResearch.Quantum.EntropyRepresentation
+import FormalResearch.Quantum.EntropyTail
+import FormalResearch.Quantum.ConvexTail
+import FormalResearch.Quantum.ShiftedDerivatives
+import FormalResearch.Quantum.ClassicalComparison
+import FormalResearch.Quantum.ErasureDeficit
+import FormalResearch.Quantum.BinaryXor
+import FormalResearch.Quantum.BlockEntropy
+import FormalResearch.Quantum.ScalarRemainder
+import FormalResearch.Quantum.QuantitativeErasure

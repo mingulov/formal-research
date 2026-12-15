@@ -12,7 +12,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Streaming MPHF construction | [#16](https://github.com/mingulov/impwaf/pull/16) | Not started |
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
-| Binary information combining | #18, ERASURE.md | Lemma checked: quantum pointwise variational comparison |
+| Binary information combining | #18, ERASURE.md | Theorem checked: full finite-dimensional XOR upper bound; quantitative slack on support |
 | Qubit capacity horizon | #18, QUANTUM_HORIZON.md | Not started |
 | Fisher information and secret key | #18, FISHER_KEY.md | Not started |
 | Secret key at rank ≤4 | #18, RANK_FOUR.md | Not started |
@@ -69,13 +69,10 @@ identity error 1.82·10⁻¹⁴; smallest full-minus-restricted value
 had minimum numerical gap 0.00183 nats. These computations are not
 premises.
 
-### Scope and recovery
+### Baseline on draft #6
 
-This checkpoint proves the pointwise form of (1) and (3), the key
-noncommutative comparison. It is not yet a proof of (2), (4), the full
-binary entropy inequality, or the characterization of equality. Next:
-justify averaging over u without measurable eigenvector choices, derive
-the trace-entropy Hessian, and handle endpoints. No novelty claim.
+That checkpoint proves the pointwise form of (1) and (3), the key
+noncommutative comparison. The follow-up below goes beyond it. No novelty claim.
 
 Lean 4.33.0 / pinned Mathlib. `lake build` completed successfully (2716 jobs). The audit listed 53 named erasure theorems; `pointwise_classicalization` uses `[propext, Classical.choice, Quot.sound]`. Fresh kernel replay and import checking exited 0. The starter proof’s umbrella import is narrowed without changing its statement.
 
@@ -89,46 +86,86 @@ python3 scripts/check_imports.py
 
 ### Independent entropy continuation (15 Dec 2026)
 
-This branch starts at #6, `6745972bf46fc2cd9010d7a466e761bf5925d710`.
-The original pointwise result and its recorded checks above are unchanged.
-No unsaved earlier entropy continuation is relied upon.
+Based on [draft #6](https://github.com/mingulov/formal-research/pull/6)
+at `6745972bf46fc2cd9010d7a466e761bf5925d710`. The pointwise proof is
+unchanged. No lost or uncommitted continuation is used. Source: the
+pinned ERASURE.md above, §§1–3, and [Hirche–Reeb VII.2, (73)](https://arxiv.org/pdf/1706.09752#page=15).
+This is the **upper bound**, not the lower conjecture VII.1. All names
+below are in `FormalResearch.Quantum.Erasure`.
 
-* `ScalarErasure.lean` → `finite_erasure`: candidate direct proof of §3
-  (without the quantitative remainder) and classical §4 for finite side
-  systems. Outcome i has mass pᵢ and conditional bias xᵢ; independent
-  observations multiply masses and biases. `bitDeficit` is the weighted
-  sum of h; with normalized masses this is ln 2 − H(X|R) in nats.
-  `IsErasure` permits zero-mass outcomes to have arbitrary legal bias.
-  The argument uses a decreasing curvature ratio rather than a series.
-  E.g. y = 0 or |y| = 1 gives equality for every x, so strictness cannot
-  extend to the boundary. Without independence, perfectly correlated
-  conditional biases need not multiply.
-* Checks for new modules: pending, not verified. Re-run the commands above
-  after `lake exe cache get`. Next: trace-entropy curvature in arbitrary
-  dimensions and integrating the one-sided comparison. No quantum
-  entropy or equality claim at this checkpoint.
+**Main theorem.** `binary_xor_von_neumann` in `BlockEntropy.lean`
+takes arbitrary finite-dimensional complex PSD matrices P,Q and R,S
+with Tr(P+Q) = Tr(R+S) = 1. In nats, for H(T) = S(T) − S(marginal T)
+and S(T) = −Re Tr(T log T), with 0 log 0 = 0, it proves
 
-### Curvature infrastructure (development)
+    H(T) ≤ log 2 − (log 2 − H(P ⊕ Q)) (log 2 − H(R ⊕ S)) / log 2
+    T = (P ⊗ R + Q ⊗ S) ⊕ (P ⊗ S + Q ⊗ R).
 
-* `Averaging` and `UniformCalculus`: candidate positive extension of
-  uniform averaging on bounded functions. Positivity is not assumed on
-  unbounded tests. All uses of continuity or differentiation through
-  the extension require uniform bounds on a compact window.
-* `SpectralCoordinates` and `MixedPencil`: candidate trace tangent and
-  exact gradient divided difference. They use independent left/right
-  eigenbases, including repeated eigenvalues. See `entropy_tangent`
-  and `UniformAvg.gradient_delta`.
-* Development state: unverified. First scalar-only CI exposed an
-  indentation and rational simplification issue; these have been
-  revised. Next checkpoint requires the full CI replay.
+It also proves that T is PSD and has trace one. These are subnormalized
+bit branches; direct sums give the CQ states and adding diagonal blocks
+traces out the bit. `entropy_blocks` and `conditional_eq` justify that
+bridge via the characteristic polynomial, not a postulated entropy rule.
+`binary_xor_entropy` is the equivalent branch formula. The product form
+is where independence enters. There is no fair-prior, commutation,
+full-rank, or finite-certificate assumption. For example, taking two
+copies of the *same* fair bit without side information would violate
+maximal parity entropy; one must not drop independence.
 
-### Proof assembly (unverified)
-`MixedPencil`, `MatrixCalculus`, `AveragedLaw`,
-`EntropyRepresentation`, `EntropyTail` and `ConvexTail` target
-the trace Hessian, averaging, equation (2), and upper/lower bounds at
-infinity under a positive additive shift. The previous run elaborated
-the scalar result but did not complete the entire build. Diagnostics on
-the averaging submodule and two spectral rewrite steps were addressed.
-This is not yet a claim that the full theorem or replay passes.
+**Proof map.**
 
-To keep private CI development runs consolidated, declarations from MixedPencil onward are temporarily grouped in MixedPencil.lean. Split by the corresponding section headers for the review version.
+* `uniform_exists` extends ordinary uniform integration on continuous
+  functions positively on bounded tests using Riesz extension. Arbitrary
+  choices of spectral frames at different u need not be measurable.
+  Only bounded comparisons, finite linearity, agreement on continuous
+  tests and uniform estimates are used, not countable additivity of
+  this extension. `UniformAvg.law` fixes the first family's law before
+  choosing the second system, shift, or sign.
+* `entropy_tangent`, `UniformAvg.gradient_delta`,
+  `UniformAvg.entropyTrace_deriv` and `UniformAvg.gradient_deriv`
+  prove the noncommuting trace Hessian. Independent left/right spectral
+  coordinates give an exact log divided difference even at repeated
+  eigenvalues. `UniformAvg.representation` proves (2) including both
+  endpoints by continuity, without a power-series assumption.
+* `UniformAvg.shift_comparison` integrates (3).
+  `UniformAvg.shifted_comparison`, `UniformAvg.shift_bound`,
+  `convex_tail` and `UniformAvg.classicalization` give (4). In
+  particular the shifted functions' tail bounds and differentiation
+  through the averages are proved, not hypotheses.
+* `h_remainder` reproves §3 by a curvature argument for h(x) − x²/2.
+  `UniformAvg.quantitative_erasure` proves, on positive-definite
+  marginals as in the source after support restriction, that
+  (log 2) F₁₂ ≥ F₁ F₂ + (log 2 − 1/2) Δ₁ Δ₂ / 2, where
+  `UniformAvg.gap_formula` identifies Δ = E[x²] − E[x⁴].
+  `UniformAvg.equality_gap` forces one gap to vanish at equality.
+  `erasure_deficit` gives the main bound even on singular marginals
+  by smoothing with vanishing white noise.
+* `finite_erasure` separately proves both directions of equality in
+  the finite classical case, ignoring zero-mass observations. Strictness
+  fails at x = 0 or |x| = 1. A preliminary scalar scan (996,004 pairs
+  of nonzero interior values on a 0.002 mesh) found no counterexample;
+  it is not a premise.
+
+**Checks and recovery.** Lean 4.33.0, Mathlib
+`db584cd6d46c92f209a44c0f1c829460d327499d`. Reproduce from the
+repository root (the cache line limits downloads; unrestricted
+`lake exe cache get` works with more disk):
+
+```sh
+lake exe cache get Mathlib.Analysis.Matrix.Order Mathlib.LinearAlgebra.Matrix.Vec Mathlib.LinearAlgebra.Matrix.Kronecker Mathlib.Tactic.Linarith Mathlib.Tactic.Ring Mathlib.Tactic.Abel Mathlib.Tactic.FieldSimp Mathlib.Tactic.Convert Mathlib.Analysis.SpecialFunctions.Log.NegMulLog Mathlib.Analysis.Calculus.Deriv.MeanValue Mathlib.Analysis.Convex.Cone.Extension Mathlib.LinearAlgebra.Basis.VectorSpace Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity Mathlib.Topology.Instances.Matrix Mathlib.Topology.UniformSpace.HeineCantor
+lake build
+lake env lean FormalResearch/Audit.lean
+lake env leanchecker --fresh FormalResearch
+python3 scripts/check_imports.py
+```
+
+Local checks: build completed (2,939 jobs); all 205 named checks,
+including the prior results, used only propext, Classical.choice and
+Quot.sound. The direct-import check and prohibited-token scan passed.
+Fresh kernel replay exited 0.
+
+Remaining at this checkpoint: the **quantum equality classification**
+in §4, not the upper inequality. Recover from the gap implication above:
+express the moment gap by positive pencil energies and pass to u = 0
+using continuous inverses. The analytic proof does not establish priority
+or resolve the lower conjecture. Earlier private development snapshots
+had elaboration failures and are superseded by this checkpoint.

@@ -82,7 +82,7 @@ private def contTests : Submodule ℝ boundedTests where
   carrier := {f | ContinuousOn (f : ℝ → ℝ) (Icc (0:ℝ) 1)}
   zero_mem' := continuousOn_const
   add_mem' := fun hf hg => ContinuousOn.add hf hg
-  smul_mem' := fun r _ hf => continuousOn_const.mul hf
+  smul_mem' := fun _ _ hf => continuousOn_const.mul hf
 
 private def testCone : PointedCone ℝ boundedTests where
   carrier := {f | ∀ x ∈ Icc (0:ℝ) 1, 0 ≤ (f : ℝ → ℝ) x}

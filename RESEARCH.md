@@ -4027,3 +4027,111 @@ Twelve modules passed the pinned `lake build` (3,136 jobs),
 only propext, Classical.choice and Quot.sound), proof-token scan,
 `python3 -B scripts/check_imports.py` and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+## Pointwise path budgets XXXV: the exact cost of adding one incidence
+
+The [preceding result](https://github.com/mingulov/formal-research/commit/feefece6775c47232ce551511c625e4211b03dab)
+shows that a bounded number of exceptional rows is not necessary
+when later degrees are unrestricted. It is **not sufficient either**.
+In fact adding one incidence can incur the entire star loss, with only
+two later rows, one fork and maximum earlier degree two.
+
+### Exact theorem
+
+Let s≥2, with active earlier vertices X and s−1 others. The later
+vertex A sees only X. The later vertex B sees all s earlier vertices.
+Repeated edge labels and arbitrary isolated slots are allowed. Put
+
+    u = s^(−1/(s−1)),    R_s = 1−u+u^s,    L_s = 1/R_s.
+
+* [`brush_exact`](FormalResearch/Discrete/FanBridgeExact.lean):
+  the universal simultaneous cylinder factor C is feasible **iff**
+  C≥L_s. This quantifies over every positive-density relation with any
+  pair of finite priors. No product or conditional independence
+  assumption is imposed on the witnessing law.
+* `one_incidence`, `incidence_asymptotic` in the same module:
+  removing only X→B drops the least factor to 1. With the incidence,
+  the optimum is asymptotic to **s/log s**. The two patterns are given
+  on the same slot set with an explicit edge deletion in
+  [`FanBridgeShape`](FormalResearch/Discrete/FanBridgeShape.lean).
+* [`bridge_lower`](FormalResearch/Discrete/FanBridgeLower.lean)
+  applies more generally: if a singleton later row belongs to a
+  connected component containing at least s earlier sites, the
+  universal factor is at least L_s. No restriction on the rest of
+  the pattern is needed.
+
+### Sharp obstruction and the two samplers
+
+Use equality on two letters, with earlier true probability Pu and
+later false probability P(1−u)/(1−2Pu), for sufficiently small P>0.
+The edge density is exactly P. Any fit either sets the singleton
+false or sets all s connected earlier vertices true. The two pins
+force 1≤C[(1−u)/(1−2Pu)+u^s]. Send P to zero. This also explains
+why the component size, rather than just the number of forks, matters.
+
+For the upper bound let r(x) be the mass of columns accepting x and
+D(y) the mass of earlier letters accepted by y. P is their common
+mean. Use the independent prior restricted to all incidences, with the
+following multiplier evaluated at the central edge X=x, B=y:
+
+    P^(s−1) ≥ R_s:   1
+    P^(s−1) ≤ R_s:   1 / [P max(P^s,r(x)) max(P,D(y))^(s−1)].
+
+Normalize once, not separately per pin. Isolates retain their priors.
+At P=1 the prior already works.
+
+* In the [dense regime](FormalResearch/Discrete/FanBridgeDense.lean)
+  the [tree moment](FormalResearch/Discrete/FanBridgeTree.lean)
+  dominates P^(s+1). On a positive-mass central edge use
+  (r/P)(D/P)^(s−1) ≥ s+1−P/r−(s−1)P/D by the logarithm and exponential
+  tangents, then sum. A single pin of unit price leaves an untouched
+  edge; two or more units are paid outright since P²R_s≤P^(s+1).
+* In the other regime set κ=min(1,r/P^s), ψ=min(1,(D/P)^(s−1)),
+  m=E(D/P−1)₊ and K=E κ. The total unnormalized mass is
+  W=E[1_edge κψ]/P. Put Δ=E[(1−κ)r]/P. Then
+
+      W+Δ ≥ m+(1−m)^s ≥ R_s,
+      Δ ≤ R_s(1−K),    Δ ≤ E_s := P^(s−1)/(4 Σ_{i=0}^{s−1} P^i).
+
+  Indeed κψ+1−κ≥ψ. The column average of Dψ/P is
+  m+E[min(1,D/P)^s]. The row estimates follow from
+  (1−κ)r≤P^s(1−κ) and 4(1−P^s)(1−κ)r≤P^s(1−r).
+  The [scalar buffer](FormalResearch/Discrete/FanBridgeBuffer.lean)
+  gives E_s≤R_s min(1−P,P−P^s) and
+  R_s(1−Pm)+E_s≤m+(1−m)^s. For s≥3 the latter uses a second
+  tangent at (1−u)/2; s=2 has a separate square estimate.
+  Thus [the same W/R_s](FormalResearch/Discrete/FanBridgeReserve.lean)
+  pays all of W, P, 1−P+P^s, 1−Pm and K.
+* [`brush_build`](FormalResearch/Discrete/FanBridgeOffer.lean)
+  reduces all pins, including mixed ones, to four central projections
+  with t∈{0,1} singleton pins and k≤s−1 other earlier pins. After
+  the leaf prices and a factor P, the remaining integrand is bounded
+  by 1_edge times
+
+      [P^t r^(1−t) / max(P^s,r)] [P^k D^(s−1−k) / max(P,D)^(s−1)].
+
+  The second bracket g is at most one. For k>0, gD≤P and
+  g≤1−P(D/P−1)₊; for k=0, g≤min(1,D/P). With B pinned, the
+  first bracket times P^(s−1) is at most one, and for t=1 at most
+  1−r+P^s. With B free and t=1, integrating the edge at fixed X
+  instead gives a bound Pκ. See the
+  [central](FormalResearch/Discrete/FanBridgeCentral.lean) and
+  [remaining](FormalResearch/Discrete/FanBridgeSparse.lean) bounds.
+  Zero-mass atoms never require a conditional division by zero.
+
+### Checks and recovery
+
+`python3 -B scripts/check_bridge.py` enumerates s=2,3,4, every
+nonempty two-by-two table and 49 prior pairs per table, skipping
+density zero. Exact comparison after clearing the radical checks
+869 dense and 1,072 tilted instances, 205,679 positive sampler
+cylinders. On the designated negative controls, pure conditioning
+misses the claimed constant seven times; removing the row clipping
+threshold misses it sixteen times. These are sampler failures, not
+impossibility claims about the corresponding instances.
+
+Twenty modules passed the pinned `lake build` (3,156 jobs),
+`lake env lean FormalResearch/Audit.lean` (2,308 named checks;
+only propext, Classical.choice and Quot.sound), proof-token scan,
+`python3 -B scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

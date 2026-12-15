@@ -22,6 +22,116 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## New lower bound: the excess grows at least linearly in r
+
+This strengthens the [single-clock result](https://github.com/mingulov/formal-research/commit/52f203ec64dd97a20a77a6d52a49e4c5b320c4f3)
+on this branch. For the supremum s in [Lee, Def. 1.2](https://arxiv.org/pdf/2509.08680#page=2),
+which **includes** the edge count, write
+
+    c = −ln(1−exp(−2π/√3)) / ln 9 ≈ 0.012260725,
+    d = floor((r−1)/2).
+
+For every r ≥ 3 and ℓ ≥ 2, the kernel checks
+
+    d c ≤ s(C_{rℓ}^(r)) − rℓ ≤ (r+3) 2^(r−2) − 2r.
+
+The upper bound is unchanged. The new lower bound rules out **any**
+additive bound independent of r. At each fixed r it remains an
+order result in ℓ; the optimal growth in r and best constants are
+not determined. This is separate from the previous applications to
+[Lee §6, Conjectures 6.1 and 6.2](https://arxiv.org/pdf/2509.08680#page=19).
+No claim of priority.
+
+Declarations in `FormalResearch.Discrete.Tight.Star`:
+
+* [StarLee](FormalResearch/Discrete/StarLee.lean) `excess_at_length`
+  states both inequalities with literal ℓ. `finite_witness` produces
+  an actual finite positive-density simple host for every smaller
+  nonnegative correction. `no_uniform_correction` chooses a threshold
+  R depending only on the proposed correction; for **all** r ≥ R and
+  **all** ℓ ≥ 2 there is such a counterexample. The host may depend
+  on r and ℓ. `excess_diverges` allows any sequence of lengths as
+  r → ∞; there length is parameterized by ℓ−2.
+* [StarLower](FormalResearch/Discrete/StarLower.lean) `sidorenko_lower`
+  removes the two finite sampling costs in order: first the ID-collision
+  term at fixed q, then the role penalty by repetition q → ∞.
+  No infinite model or compactness assumption enters the definition of s.
+
+### Why the clocks do not pay for extra coordinates
+
+Choose one hub role, d pairs of leaf roles and e=(r−1) mod 2 spare
+roles. A vertex carries a role, an ID and **one** pair of ternary
+phases per copy, regardless of d. An edge must be rainbow. For each
+leaf pair use the two leaves as roles 0,1 of a triangle and the
+common hub as role 2. Independently sample a trigger table B indexed
+by those three IDs and uniform pair tables U01,U02,U12. To prescribe
+the total phase pair, add contributions from all triangles:
+
+    X = Σᵢ (U02ᵢ + U12ᵢ + Bᵢ) + Σⱼ Aⱼ,
+    Y = Σᵢ (U01ᵢ + U12ᵢ − Bᵢ) + Σⱼ A′ⱼ.
+
+Spare terms are uniform masks indexed by the spare and hub IDs.
+All tables are independent except for the explicit shared appearances.
+Crucially these are **two equations, not 2d**. Every fixed table
+choice has edge density at least 1/(rʳ·9ᵠ), as before.
+
+Fix a successful role order and IDs distinct within each role.
+
+1. For any cut, sum the ℓ equations at that offset. Both phase sums
+   are independent of the cut. Advancing across a leaf changes just
+   one triangle, so the two leaf differences of each triangle vanish
+   separately. [StarLocal](FormalResearch/Discrete/StarLocal.lean)
+   `leaf_forces` shows these two tests already fix its three mask
+   differences and require the sum of its 3ℓ triggers to vanish.
+   The hub does **not** need to isolate an individual triangle.
+   [StarWiring](FormalResearch/Discrete/StarWiring.lean) and
+   [StarForcing](FormalResearch/Discrete/StarForcing.lean) `forced`
+   combine these conditions for every interleaving and orientation.
+2. [StarUniform](FormalResearch/Discrete/StarUniform.lean)
+   `mask_uniform` proves joint uniformity on 3d+2e ternary slots.
+   [StarProbability](FormalResearch/Discrete/StarProbability.lean)
+   `returns_bound` uses independent trigger tables even when hub
+   indices coincide. For n=rℓ the per-copy chance is at most
+
+       9^(r−1−n) · 3^(−3d−2e) · Pr[return]^d
+         = 9^(−n) · (3 Pr[return])^d
+         ≤ 9^(−n) · (1−exp(−2π/√3))^d.
+
+   The identity uses r−1=2d+e. The 9^(r−1) phase cap is
+   applied **once**. We use only necessity of the local tests.
+3. [StarCopies](FormalResearch/Discrete/StarCopies.lean) and
+   [StarAverage](FormalResearch/Discrete/StarAverage.lean)
+   repeat after fixing roles/IDs, then average over all vertex maps.
+   The small `Readout` interface in [ClockPhases](FormalResearch/Discrete/ClockPhases.lean)
+   makes the original phase, edge and assignment arguments work
+   for a general fixed response to the IDs, preserving the original
+   single-clock theorems as well.
+
+### Recovery
+
+Reuse the pinned dependencies and cache imports in the single-clock
+section below. From the project root:
+
+    lake build
+    lake env lean FormalResearch/Audit.lean
+    python3 scripts/check_imports.py
+    lake env leanchecker --fresh FormalResearch
+    python3 -B scripts/check_star.py
+    python3 -B scripts/check_clock.py
+    python3 -B scripts/check_tight_cycles.py
+
+Local verification: 2,263 jobs and 288 named checks (propext,
+Classical.choice, Quot.sound only), import and prohibited-token
+checks and full fresh replay passed. [check_star.py](scripts/check_star.py)
+independently eliminates the raw phase and mask columns over Z/3.
+In all 2,730 layouts the rank was 2n−d and the residual row space
+was exactly the span of the d separate trigger-sum rows. Includes
+every order for r=3…6 at ℓ=2,3,5 and 120 seeded larger layouts through
+r=52. Removing a shared mask from any one of three triangles in the
+8-role control creates a fourth constraint. The earlier 2,650
+single-clock and 2,016 uniform plus 2,016 product-law upper checks
+also passed. No script output is a proof premise.
+
 ## Tight-cycle upper bound (15 Dec 2026)
 
 Source: private [BRIDGE](https://github.com/mingulov/impwaf/blob/edb0e6a841f589fc3eaed3db2efa7aa3c03258d4/research/2026-12-14-trust-saffron/BRIDGE.md)

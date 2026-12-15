@@ -16,15 +16,26 @@ open scoped Classical
 
 abbrev Phases (l r : ℕ) := Fin l → Fin r → Duo
 
+/-- A response can read all IDs, but must be a fixed function of them.
+The single-clock and multi-clock experiments instantiate this same interface. -/
+class Readout (T : Type) (k : outParam ℕ) (J : outParam Type) where
+  read : T → (Role k → J) → Duo
+
+instance {k : ℕ} {J : Type} : Readout (Tables k J) k J :=
+  ⟨fun T => response T.1 T.2⟩
+
+instance {k : ℕ} {J : Type} : Readout ((Role k → J) → Duo) k J :=
+  ⟨id⟩
+
 variable {k r l : ℕ} [NeZero l] {J : Type} {loc : Role k ≃ Fin r}
-variable {u : Fin l → Role k → J} {T : Tables k J}
+variable {u : Fin l → Role k → J} {W : Type} [Readout W k J] {T : W}
 
 def Consistent (loc : Role k ≃ Fin r) (u : Fin l → Role k → J)
-    (T : Tables k J) (Y : Phases l r) : Prop :=
-  ∀ i, ∀ h ≤ r, ∑ j, mixedWord (Y i) (Y (i+1)) h j = response T.1 T.2 (seen loc u h i)
+    (T : W) (Y : Phases l r) : Prop :=
+  ∀ i, ∀ h ≤ r, ∑ j, mixedWord (Y i) (Y (i+1)) h j = Readout.read T (seen loc u h i)
 
 theorem Consistent.total {Y : Phases l r} (h : Consistent loc u T Y) (d : ℕ) (hd : d ≤ r) :
-    (∑ i, response T.1 T.2 (seen loc u d i)) = ∑ j, ∑ i, Y i j := by
+    (∑ i, Readout.read T (seen loc u d i)) = ∑ j, ∑ i, Y i j := by
   simp_rw [← h _ d hd]
   rw [sum_comm]
   apply sum_congr rfl
@@ -34,11 +45,13 @@ theorem Consistent.total {Y : Phases l r} (h : Consistent loc u T Y) (d : ℕ) (
     exact Equiv.sum_comp (Equiv.addRight 1) (fun i => Y i j)
   simp only [mixedWord,if_neg e]
 
-theorem Consistent.no_changes {Y : Phases l r} (h : Consistent loc u T Y) :
+theorem Consistent.no_changes {T : Tables k J} {Y : Phases l r} (h : Consistent loc u T Y) :
     ∀ a, changes loc u T.1 T.2 a = 0 := by
   intro a
   have e := (h.total ((loc a).val+1) (loc a).isLt).trans
     (h.total (loc a).val (loc a).isLt.le).symm
+  change (∑ i, response T.1 T.2 (seen loc u ((loc a).val+1) i)) =
+    ∑ i, response T.1 T.2 (seen loc u (loc a).val i) at e
   simp only [changes,stepDiff,← Prod.fst_sum,← Prod.snd_sum,e,sub_self,Prod.mk_zero_zero]
 
 theorem one_missing {A : Type} [AddCommGroup A] {x y : Fin r → A}
@@ -89,7 +102,7 @@ theorem phase_det {m : ℕ} {u : Fin (m+2) → Role k → J} {Y Z : Phases (m+2)
     rwa [v,ih] at same
 
 theorem phase_cap {m : ℕ} (loc : Role k ≃ Fin r) (u : Fin (m+2) → Role k → J)
-    (T : Tables k J) :
+    (T : W) :
     (uniform (Phases (m+2) r)).mass (Consistent loc u T) ≤
       (9:ℝ)^(r-1) / 9^(r*(m+2)) := by
   let j := loc (core 0)

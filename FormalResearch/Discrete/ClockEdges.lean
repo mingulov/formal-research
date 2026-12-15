@@ -15,7 +15,7 @@ namespace FormalResearch.Discrete.Tight
 open Real Finset
 open scoped Classical
 
-variable {k r m q : ℕ} {J : Type} [Fintype J] {T : Repeats q k J}
+variable {k r m q : ℕ} {J : Type} [Fintype J] {W : Type} [Readout W k J] {T : Fin q → W}
 
 def completePhase (j : Fin r) (g : Outside j → Duo) (target : Duo) (i : Fin r) :=
   if h : i = j then target - ∑ a, g a else g ⟨i,mem_erase.mpr ⟨h,mem_univ _⟩⟩
@@ -32,13 +32,13 @@ theorem complete_sum (j : Fin r) (g : Outside j → Duo) (target : Duo) :
   rw [completePhase,dif_pos rfl]
   abel
 
-def makeEdge (loc : Role k ≃ Fin r) (T : Repeats q k J)
+def makeEdge (loc : Role k ≃ Fin r) (T : Fin q → W)
     (a : (Fin r → J) × (Fin q → Outside (loc (core 0)) → Duo))
     (i : Fin r) : Vertex k q J :=
   (loc.symm i,a.1 i,fun t => completePhase (loc (core 0)) (a.2 t)
-    (response (T t).1 (T t).2 (fun x => a.1 (loc x))) i)
+    (Readout.read (T t) (fun x => a.1 (loc x))) i)
 
-theorem made_edge (loc : Role k ≃ Fin r) (T : Repeats q k J) (a) :
+theorem made_edge (loc : Role k ≃ Fin r) (T : Fin q → W) (a) :
     makeEdge loc T a ∈ ordered r (graph T) := by
   rw [ordered_view,graph_iff]
   let x := makeEdge loc T a
@@ -52,7 +52,7 @@ theorem made_edge (loc : Role k ≃ Fin r) (T : Repeats q k J) (a) :
   exact complete_sum _ _ _
 
 omit [Fintype J] in
-theorem makeEdge_injective (loc : Role k ≃ Fin r) (T : Repeats q k J) :
+theorem makeEdge_injective (loc : Role k ≃ Fin r) (T : Fin q → W) :
     Function.Injective (makeEdge loc T) := by
   intro a b h
   refine Prod.ext (funext fun i => congrArg (fun x => x.2.1) (congrFun h i)) ?_
@@ -60,7 +60,7 @@ theorem makeEdge_injective (loc : Role k ≃ Fin r) (T : Repeats q k J) :
   have v := congrArg (fun x => x.2.2 t) (congrFun h i.val)
   simpa only [makeEdge,complete_off] using v
 
-theorem edge_count (loc : Role k ≃ Fin r) (T : Repeats q k J) :
+theorem edge_count (loc : Role k ≃ Fin r) (T : Fin q → W) :
     Fintype.card J ^ r * (9^(r-1))^q ≤ (ordered r (graph T)).card := by
   let f : (Fin r → J) × (Fin q → Outside (loc (core 0)) → Duo) → ↥(ordered r (graph T)) :=
     fun a => ⟨_,made_edge loc T a⟩
@@ -78,7 +78,7 @@ theorem vertex_size (loc : Role k ≃ Fin r) (q : ℕ) :
   rw [Fintype.card_prod,Fintype.card_congr loc,Fintype.card_prod,Fintype.card_fun,
     Fintype.card_fin,Fintype.card_fin,d]
 
-theorem edge_density [Nonempty J] (loc : Role k ≃ Fin r) (T : Repeats q k J) :
+theorem edge_density [Nonempty J] (loc : Role k ≃ Fin r) (T : Fin q → W) :
     1 / ((r:ℝ)^r * 9^q) ≤
       ((ordered r (graph T)).card:ℝ) / (Fintype.card (Vertex k q J):ℝ)^r := by
   have hr : 1 ≤ r := by rw [role_size loc]; omega

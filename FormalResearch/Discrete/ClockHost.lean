@@ -17,19 +17,19 @@ open scoped Classical
 
 abbrev Vertex (k q : ℕ) (J : Type) := Role k × J × (Fin q → Duo)
 
-variable {k r m q : ℕ} {J : Type} [Fintype J] {T : Repeats q k J}
+variable {k r m q : ℕ} {J : Type} [Fintype J] {W : Type} [Readout W k J] {T : Fin q → W}
 
-def EdgeRule (T : Repeats q k J) (S : Finset (Vertex k q J)) : Prop :=
+def EdgeRule (T : Fin q → W) (S : Finset (Vertex k q J)) : Prop :=
   ∃ x : Role k → Vertex k q J,
     univ.image x = S ∧ (∀ a, (x a).1 = a) ∧
-    ∀ t, ∑ a, (x a).2.2 t = response (T t).1 (T t).2 (fun a => (x a).2.1)
+    ∀ t, ∑ a, (x a).2.2 t = Readout.read (T t) (fun a => (x a).2.1)
 
-def graph (T : Repeats q k J) := univ.filter (EdgeRule T)
+def graph (T : Fin q → W) := univ.filter (EdgeRule T)
 
 theorem graph_iff {S : Finset (Vertex k q J)} : S ∈ graph T ↔ EdgeRule T S :=
   by simp [graph]
 
-theorem graph_uniform (T : Repeats q k J) (S : Finset (Vertex k q J)) (h : S ∈ graph T) :
+theorem graph_uniform (T : Fin q → W) (S : Finset (Vertex k q J)) (h : S ∈ graph T) :
     S.card = k+3 := by
   obtain ⟨x,rfl,hx,_⟩ := graph_iff.mp h
   have inj : Function.Injective x := fun a b e =>
@@ -61,7 +61,7 @@ theorem roles_bijective (hr : r = k+3) {x : Fin r → Vertex k q J}
 
 theorem edge_response (loc : Role k ≃ Fin r) {x : Fin r → Vertex k q J}
     (h : x ∈ ordered r (graph T)) (roles : ∀ a, (x (loc a)).1 = a) (t : Fin q) :
-    ∑ j, (x j).2.2 t = response (T t).1 (T t).2 (fun a => (x (loc a)).2.1) := by
+    ∑ j, (x j).2.2 t = Readout.read (T t) (fun a => (x (loc a)).2.1) := by
   obtain ⟨f,e,hf,hy⟩ := graph_iff.mp (ordered_view.mp h)
   have eq (a : Role k) : x (loc a) = f a := by
     obtain ⟨b,_,hb⟩ := mem_image.mp (show x (loc a) ∈ univ.image f by

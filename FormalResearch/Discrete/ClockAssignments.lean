@@ -16,7 +16,7 @@ open scoped Classical
 
 abbrev Layout (l r : ℕ) (X : Type) := Fin l → Fin r → X
 
-variable {k r m q l : ℕ} {J : Type} [Fintype J] {T : Repeats q k J}
+variable {k r m q l : ℕ} {J : Type} [Fintype J] {W : Type} [Readout W k J] {T : Fin q → W}
 
 def assemble (z : Layout l r (Role k)) (x : Layout l r J) (Y : Codes q l r) :
     Layout l r (Vertex k q J) := fun i j => (z i j,x i j,fun t => Y t i j)
@@ -28,7 +28,7 @@ def rearrange (l r k q : ℕ) (J : Type) :
   left_inv _ := rfl
   right_inv _ := rfl
 
-def Pass (T : Repeats q k J) (z : Layout (m+2) r (Role k)) (x : Layout (m+2) r J)
+def Pass (T : Fin q → W) (z : Layout (m+2) r (Role k)) (x : Layout (m+2) r J)
     (Y : Codes q (m+2) r) := Windows (ordered r (graph T)) m (assemble z x Y)
 
 def byRole (loc : Role k ≃ Fin r) (x : Layout l r J) (i : Fin l) (a : Role k) :=
@@ -63,7 +63,7 @@ theorem Pass.consistent {loc : Role k ≃ Fin r} (hz : Positioned loc z) (h : Pa
 
 def NoCollision (x : Layout l r J) := ∀ j, Function.Injective (fun i => x i j)
 
-def passRate (T : Repeats q k J) (z : Layout (m+2) r (Role k)) (x : Layout (m+2) r J) :=
+def passRate (T : Fin q → W) (z : Layout (m+2) r (Role k)) (x : Layout (m+2) r J) :=
   (uniform (Codes q (m+2) r)).mass (Pass T z x)
 
 theorem clean_rate (hr : r = k+3) (z : Layout (m+2) r (Role k))
@@ -81,7 +81,7 @@ theorem clean_rate (hr : r = k+3) (z : Layout (m+2) r (Role k))
   have := clockFactor_pos
   positivity
 
-theorem labeled_rate [Nonempty J] (hr : r = k+3) (T : Repeats q k J) (m : ℕ) :
+theorem labeled_rate [Nonempty J] (hr : r = k+3) (T : Fin q → W) (m : ℕ) :
     (cycleHoms r m (graph T):ℝ) / (Fintype.card (Vertex k q J):ℝ)^((m+2)*r) =
     (uniform (Layout (m+2) r (Role k))).av (fun z =>
       (uniform (Layout (m+2) r J)).av (passRate T z)) := by

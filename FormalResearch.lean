@@ -35,4 +35,14 @@ import FormalResearch.Discrete.ClockCollisions
 import FormalResearch.Discrete.ClockAverage
 import FormalResearch.Discrete.TightExponent
 import FormalResearch.Discrete.ClockLower
+import FormalResearch.Discrete.StarRoles
+import FormalResearch.Discrete.StarLocal
+import FormalResearch.Discrete.StarWiring
+import FormalResearch.Discrete.StarForcing
+import FormalResearch.Discrete.StarUniform
+import FormalResearch.Discrete.StarProbability
+import FormalResearch.Discrete.StarCopies
+import FormalResearch.Discrete.StarAverage
+import FormalResearch.Discrete.StarLower
+import FormalResearch.Discrete.StarLee
 import FormalResearch.Discrete.TightLee

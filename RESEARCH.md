@@ -2137,3 +2137,227 @@ biased one-dimensional inputs and rotated complex pure pairs.
 2,045 strict cases (min slack >0.000143 nats). The previous
 rank-threshold negative control remains active. No numerical
 conclusion is used in Lean. No claim for all real orders.
+
+## HGT (V.15), order seven: exact attainable regions and equality
+
+Stacked on [the order-six proof](https://github.com/mingulov/formal-research/commit/11b320c8d5534a70052c61120533d13a4702d7ff).
+Source: [Hirche, Guan and Tomamichel v1, Conjecture V.5, (V.15)](https://arxiv.org/pdf/2305.02589v1#page=7).
+Use the same pinned dependencies and the sandwiched down-arrow definition
+(IV.1). All entropies are in nats. Independent normalized binary CQ inputs,
+finite complex matrices, all ranks and priors; in particular this includes
+the paper's equiprobable bit convention.
+
+**Unconditional theorem.** In namespace FormalResearch.Quantum.Renyi.Lower.Seven,
+[SevenFull](FormalResearch/Quantum/SevenFull.lean)
+`hgt_V5_seven` proves both inclusive inequalities for the fair case;
+`full_bound` also covers arbitrary priors. For H,G the input entropies,
+Z the XOR entropy and L=ln 2, the conclusions are
+
+    H+G ≤ L ⇒ Z ≥ B(H,G),
+    H+G ≥ L ⇒ Z ≥ H+G−L+B(L−H,L−G),
+
+where B(H,G) is bin(inv(H) ∗ inv(G)), bin(r)=−ln(r⁷+(1−r)⁷)/6,
+inv is its checked inverse on [0,1/2], and r∗s=r+s−2rs.
+[SevenMinimum](FormalResearch/Quantum/SevenMinimum.lean)
+`hgt_V5_seven_minimum` proves that **fair qubits attain the minimum**
+at every H,G in [0,L], compared with all finite competitors. The two
+expressions agree on H+G=L.
+
+[PetzSevenFull](FormalResearch/Quantum/PetzSevenFull.lean)
+`hgt_V_17_full_seven` gives the corresponding upper bound for
+reciprocal-order 1/7 Petz CNOT. In the notation of (V.17), J=H+G−Z.
+This is a consequence of the proved chain rule and the order-seven
+inequality, not a separately printed scalar conjecture.
+[PetzSevenMaximum](FormalResearch/Quantum/PetzSevenMaximum.lean)
+`hgt_V_17_seven_maximum` proves fair qubit attainment for J.
+The swapping involutions on those witnesses justify transporting
+fairness between the two pictures.
+
+`sandwiched_full_seven_region` and `petz_full_seven_region` give
+exact iff descriptions: the two bounds above, input ranges and
+the opposite erasure endpoint suffice. The accompanying
+`sandwiched_full_seven_compression` and `petz_full_seven_compression`
+prove every attainable entropy triple has fair witnesses with
+side dimensions three and two. This does not assert equivalence
+of the original channels.
+
+### What the kernel has established
+
+Use the normalized sandwiched total and bias A,B, so Tr(A⁷)=1
+and A±B are PSD. Set p=64 exp(−6H)=Tr((A+B)⁷+(A−B)⁷)/2.
+The real profile in [SevenSpectrum](FormalResearch/Quantum/SevenSpectrum.lean)
+is (1,a,b,c,d,e,f,g,q,i), the last nine entries from the trace words
+
+    AAAAABB, AAAABAB, AAABAAB, AAABBBB, AABABBB, AABBABB, ABABABB, ABBBBBB, AABABBB.
+
+Take real parts except for i, which is an **imaginary** part. Two profiles
+pair by weights (1,7,7,7,7,14,7,7,7,−14) to give the actual XOR price.
+Dropping the phase would discard a potentially adverse term.
+[SevenWalsh](FormalResearch/Quantum/SevenWalsh.lean) proves that the
+normalized block dual acts by an integer matrix D divided by p. In particular
+the new phase is 8i/p. The kernel checks D²=64I and its pairing identity.
+Prices (p,p′,r) transform to (64/p,64/p′,64r/(pp′)). This exchanges
+branches; no operational duality theorem is assumed.
+
+For h(t)=1+21t+35t²+7t³, choose p=h(t), 0≤t≤1. At that price the seven offsets are
+
+    X=(t−(a+b+c)/3, q−t³, a+b−2c, a−3b+2c, d−2e+g, d−f, f−g).
+
+[SevenWindow](FormalResearch/Quantum/SevenWindow.lean) `Side.window`
+proves the thirteen linear inequalities H(t)X≥0 in `Tangent` and
+2|i|≤X.f+X.g, and the same tests at the complementary parameter v
+with h(t)h(v)=64. The rows use seven coordinate signs, two fixed
+Gram inequalities and four parameter-dependent ones. In particular,
+[SevenPhaseCost](FormalResearch/Quantum/SevenPhaseCost.lean)
+uses a complex weighted Gram test for each sign. `Triangle` asks:
+when 3/13≤t<1, k≤t, h(t)h(v)=h(k)h(s)=64 with all parameters in
+[0,1], must the pairing of **any** two window profiles (t,v),(s,k)
+be ≤ h(ts)? The reduction above handles t=1 separately.
+
+### The signed crossing reduction
+
+[The rational checker](scripts/check_seven_triangle.py) and
+[integer data](scripts/seven_triangle.json) supply a reproducible
+route. The following reduction is now kernel checked. Set W(t)=t(1−t),
+f(t)=(3+5t+t²)(3+t)² and rₜ=64f(t)/(h(t)f(v)). For each side let
+
+    Aₜ=(rₜ(6+v)−8t−24)/9,    Bₜ=(rₜ(3+8v)+8t−24)/9,
+    Cₜ=(Aₜ,Bₜ,16,16t,4(1−t),0,4(1−t)).
+
+Write R=SPIN in the checker. The reflected offset multiplied
+by p is X̄=RX+W(t)Cₜ. Write Tₜ(Y)=21Y.a+7tY.b. The correction
+λ=(Tₜ(Cₖ)−Tₖ(Cₜ))/(4rₜ) is nonnegative for k≤t and positive for k<t. In
+[SevenSecant](FormalResearch/Quantum/SevenSecant.lean) the complementary
+parameters satisfy (1+8t)(1+8v)≤9. The matched secant slopes
+(32t²+12t+1)/(32t²+16t+6) at t and v therefore sum to at most one,
+which yields rₜ≤rₖ for k≤t. [SevenWedge](FormalResearch/Quantum/SevenWedge.lean)
+uses this to certify the sign of λ.
+Pin the margins of V to V(Cₜ,Y)=Tₜ(Y) and
+V(X,Cₖ)=Tₖ(X)−λ(RX).c/4, using the c row and column. The partner is
+
+    U(X,Y)=−(score(X,RY)+λ X.c (RY).c+V(RX,RY))/64.
+
+The target deficit then decomposes as
+U(X,Ȳ)+V(X̄,Y)+λ X.c Y.c+14ij. Both forms dominate
+7(X.f+X.g)(Y.f+Y.g)/32 on the relevant tangent cones: each
+pays 7|ij| because one phase transforms by a factor of eight.
+[SevenCross](FormalResearch/Quantum/SevenCross.lean) checks the identity
+and payment argument; [SevenPin](FormalResearch/Quantum/SevenPin.lean)
+checks the margin construction and `triangle_of_crosses`.
+
+### Kernel-checked certificate
+
+The proof subtracts that payment and a nonnegative combination
+of products of tangent rows. This leaves 49 entries for U and
+only the 13 changed entries for V.
+
+The lifts (1,t,v,Aₜ,Bₜ,tv,vAₜ,1/rₜ,t/rₜ), truncated to the first
+seven on the right, make each residual bilinear. Parameterize by
+z=4t/(1+3t), w=4k/(1+3k). [SevenChart](FormalResearch/Quantum/SevenChart.lean)
+and [SevenCard](FormalResearch/Quantum/SevenCard.lean) bound each
+component error of the shared degree-12 rational model by
+z(1−z)/(5·10⁸), likewise at w, using a tighter degree-10
+bracket for the implicit root. The packed sign algorithm from
+the order-six proof runs with base 2^832, radix 128 and sixteen
+degrees of elevation for the lift-error tests.
+
+[SevenMultipliers](FormalResearch/Quantum/SevenMultipliers.lean)
+lists 122 tangent-row products with quadratic Bernstein controls in
+(1−z,z−w,w). Four more products on each side handle the phase payment.
+[SevenEngineReal](FormalResearch/Quantum/SevenEngineReal.lean)
+proves that the two encoded integer expressions are the intended
+residuals up to explicit strictly positive scales.
+
+Here are the reserves for approximation errors. Charge each entry of U
+by (2z+w−1)/10000 and V by (2−z−w)/10000. Both are positive since
+z≥6/11 and z<1. The error budget for a single coordinate is
+min(2−z−w,3(2z+w−1))/(5·10⁸), covering each of the two error bounds.
+The proof propagates size and absolute error through all operations,
+including the margin correction, **without** assuming independent
+errors. [SevenSign](FormalResearch/Quantum/SevenSign.lean) checks
+the degree-27 polynomial sign after the charge and the strict gap
+test; the packed base is 2^320, radix 28.
+[SevenTests](FormalResearch/Quantum/SevenTests.lean) reduces every
+test by kernel integer arithmetic. [SevenCertified](FormalResearch/Quantum/SevenCertified.lean)
+`triangle_certificate : Triangle` concludes from the 62 signs,
+including strict positivity of U above the phase cost on nonzero
+pairs of tangent offsets. This discharges the only extra premise of
+[SevenTriangle](FormalResearch/Quantum/SevenTriangle.lean). Neither
+the external checker, the JSON data nor numerical approximations
+are trusted.
+
+### Exactly which inputs attain the bound?
+
+[SevenRigidity](FormalResearch/Quantum/SevenRigidity.lean)
+`full_rigidity` is an iff for the actual inputs, not merely a supply of
+examples. It needs no rank, prior or commutativity premise. Define
+
+    balanced(A,B,t) : AB = BA and B² = t A².
+
+A direct input at price p means balanced(P+Q,P−Q,pick(p)), with P,Q
+its two original subnormalized branches. A reflected input means
+balanced(A′,B′,pick(64/p)) on the normalized doubled Gram coordinates
+from [SevenDual](FormalResearch/Quantum/SevenDual.lean). Then either
+input entropy at 0 or L suffices. Otherwise the minimum is attained iff
+
+* H+G ≤ L and **both** inputs are direct, or
+* H+G ≥ L and **both** inputs are reflected.
+
+On the seam these alternatives form a union, not permission to mix
+types. `direct_sharp` and `reverse_sharp` give the inclusive branch
+versions separately. [PetzSevenRigidity](FormalResearch/Quantum/PetzSevenRigidity.lean)
+`hgt_V_17_seven_iff` gives the equivalent maximizing criterion directly
+on the seventh roots of the original Petz branches via `Shape` and
+`DoubleShape`, without having to obtain a down-arrow state first.
+
+Proof checkpoints: [SevenPinned](FormalResearch/Quantum/SevenPinned.lean)
+makes the low-side correction strict when the relevant third offset
+is positive and the other vector is nonzero. The high-side correction
+is strict on any two nonzero offsets. In the interior, zero direct
+offset forces positive third reflected offset and conversely.
+[SevenCritical](FormalResearch/Quantum/SevenCritical.lean)
+`Lens.equality` combines these facts with both phase charges and strict
+positivity of the wedge away from the seam. The alternatives are two
+vanishing direct offsets or, only on the seam, two vanishing reflected
+offsets. [SevenFaces](FormalResearch/Quantum/SevenFaces.lean) supplies
+both converses and the degenerate faces. [SevenBalanced](FormalResearch/Quantum/SevenBalanced.lean)
+uses a weighted square with test A(B²−t A²) and removes the weight by
+positivity of A±B. This step covers singular matrices.
+
+### Recovery
+
+    lake build
+    lake env lean FormalResearch/Audit.lean
+    python3 scripts/check_imports.py
+    lake env leanchecker --fresh FormalResearch
+    python3 -B scripts/check_seven_triangle.py
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_seven_full.py
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_petz_sharp.py
+
+Local Lean: 3,253 jobs, 2,072 named checks (propext, Classical.choice,
+Quot.sound only), import and prohibited-token checks and fresh kernel
+replay passed.
+
+The independent SymPy control verifies the univariate enclosures at
+both precisions (25 tests each), and 23,436 homogeneous degree-26
+coefficient signs including 7 zeros. Its alternative error argument
+uses a maximum residual coefficient 1-norm <24. Negative control
+deleting the tangent products failed at residual 1, as intended.
+[The direct NumPy control](scripts/check_seven_full.py) uses 200 XOR
+and 200 independent CNOT qubit cases with both entropies on opposite
+sides of L/2; each picture includes fair and biased inputs and both
+branches. At 8 noncentral seam points, mixing minimizing types costs
+at least 0.00295 nats. Another 240 qutrit pairs give 120 phase products
+of either sign, related by complex conjugating only one experiment.
+Dropping the phase changes the predicted price by up to 4.26·10⁻⁸;
+the signed expression agrees with a separate full-matrix calculation.
+Small-witness entropy error was below 10⁻¹⁵ in all 640 controls.
+These are finite diagnostics, not the proof.
+
+[Independent Petz checks](scripts/check_petz_sharp.py) compare the
+matrix tests against direct calculations of the CNOT objective. At
+m=7 the 55×55 grid includes biased scalars and rotated complex
+noncommuting qubits. All 980 predicted equalities matched (largest
+absolute gap <10⁻¹⁵); all 2,045 predicted strict cases were separated
+by >0.00043 nats. The script retains lower-order controls.
+No all-order or priority claim.

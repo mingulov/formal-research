@@ -69,7 +69,7 @@ theorem active_row (r : Rectangle D {i} J) (hp : 0 < P) (wp : 0 < W)
       ∀ T : Scope 2 I, T 1 ⊆ {i} → T 0 ⊆ J → ∀ a,
         P^Paths.price (paths D) T * ν.mass (pin T a) ≤ W⁻¹ * (Paths.prior p).mass (pin T a) := by
   obtain ⟨m,n,f,w,b⟩ := h
-  rw [Law.total,mul_one] at w
+  rw [← sum_mul,Law.total,one_mul] at w
   have t := wp.trans_le w
   let μ := rawJoint n t rfl
   let ν := μ.map spreadRow

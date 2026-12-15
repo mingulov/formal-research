@@ -46,12 +46,18 @@ theorem cross_sum (u v h l : V → ℝ) (e : ∑ i, u i = ∑ i, v i) :
   conv_lhs => rhs; rw [sum_comm]
   simp only [← sum_smul,← smul_sum,rowFee_sum,e,smul_add]
 
-theorem prepaid_cross (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
-    (budget : StarBudget J.card P W) (h l : V → ℝ)
+variable {φ : V → ℝ}
+
+def Across (β : Law V) (G : V → V → Prop) (J : Finset I) (P : ℝ) (φ : V → ℝ) :=
+  ∀ i j : V, P < β.mass (G i) → β.mass (G j) < P → ∀ {a b : ℝ},
+    0 < a → 0 < b → a*(β.mass (G i)-P) = b*(P-β.mass (G j)) →
+      PaidBy β G J P φ (rowFee i a + rowFee j b)
+
+theorem paidBy_cross (pair : Across β G J P φ) (h l : V → ℝ)
     (hs : ∀ i, h i = 0 ∨ (0 < h i ∧ P < β.mass (G i)))
     (ls : ∀ i, l i = 0 ∨ (0 < l i ∧ β.mass (G i) < P))
     (e : ∑ i, h i*(β.mass (G i)-P) = ∑ i, l i*(P-β.mass (G i))) :
-    Prepaid β G J P W (h+l) := by
+    PaidBy β G J P φ (h+l) := by
   let u i := h i*(β.mass (G i)-P)
   let v i := l i*(P-β.mass (G i))
   have g : ∑ i, u i = ∑ i, v i := e
@@ -64,17 +70,17 @@ theorem prepaid_cross (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
     · simp [v,z]
     · exact (mul_pos a (sub_pos.mpr b)).le
   rcases lt_or_ge 0 (∑ i, u i) with t|t
-  · have j (i j) : Prepaid β G J P W (rowFee i (v j*h i) + rowFee j (u i*l j)) := by
+  · have j (i j) : PaidBy β G J P φ (rowFee i (v j*h i) + rowFee j (u i*l j)) := by
       rcases hs i with z|⟨an,hi⟩
-      · simpa [u,z,rowFee_zero] using prepaid_zero β G J P W
+      · simpa [u,z,rowFee_zero] using paidBy_zero β G J P φ
       rcases ls j with z|⟨bn,hj⟩
-      · simpa [v,z,rowFee_zero] using prepaid_zero β G J P W
-      exact prepaid_pair hd hp pl budget i j hi hj
+      · simpa [v,z,rowFee_zero] using paidBy_zero β G J P φ
+      exact pair i j hi hj
         (mul_pos (mul_pos bn (sub_pos.mpr hj)) an)
         (mul_pos (mul_pos an (sub_pos.mpr hi)) bn) (by unfold u v; ring)
-    have y := prepaid_sum _ (fun i => prepaid_sum _ (j i))
+    have y := paidBy_sum _ (fun i => paidBy_sum _ (j i))
     rw [cross_sum u v h l g] at y
-    simpa [smul_smul,t.ne'] using prepaid_smul (inv_nonneg.mpr t.le) y
+    simpa [smul_smul,t.ne'] using paidBy_smul (inv_nonneg.mpr t.le) y
   have z : h+l = 0 := by
     ext i
     have a : h i = 0 := by
@@ -89,5 +95,15 @@ theorem prepaid_cross (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
       exact (not_lt.mpr q (mul_pos ln (sub_pos.mpr li))).elim
     simp [a,b]
   rw [z]
-  exact prepaid_zero _ _ _ _ _
+  exact paidBy_zero _ _ _ _ _
+
+theorem prepaid_cross (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
+    (budget : StarBudget J.card P W) (h l : V → ℝ)
+    (hs : ∀ i, h i = 0 ∨ (0 < h i ∧ P < β.mass (G i)))
+    (ls : ∀ i, l i = 0 ∨ (0 < l i ∧ β.mass (G i) < P))
+    (e : ∑ i, h i*(β.mass (G i)-P) = ∑ i, l i*(P-β.mass (G i))) :
+    Prepaid β G J P W (h+l) := by
+  exact paidBy_cross (φ:=fun _ => W)
+    (fun i j hi hj {_ _} an bn t => prepaid_pair hd hp pl budget i j hi hj an bn t) h l hs ls e
+
 end FormalResearch.Discrete.Paths.Fan

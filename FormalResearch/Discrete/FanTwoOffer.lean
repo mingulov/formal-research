@@ -30,14 +30,14 @@ variable {W A B q c u : ℝ}
 variable {β γ ν : Law V} {H F : V → Prop} {S : Finset I}
 
 
-theorem offer_pair (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
-    (budget : StarBudget J.card P W) (an : 0 ≤ a) (al : a ≤ 1)
+theorem offer_pair_for (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
+    (budget : RowBudget J.card P W a (β.mass F)) (an : 0 ≤ a) (al : a ≤ 1)
     (bl : β.mass F < P) (cp : P < β.mass H)
     (e : a*β.mass H+(1-a)*β.mass F = P) : Offers β F H J P W a := by
   rcases le_or_gt P a with pa|pa
   · exact offer_high hp pa al cp.le budget.1 _ _
   obtain ⟨bp,u,y,un,ul,ut,yn,yt,wt,r⟩ :=
-    star_plan hd hp pl budget an pa bl cp (Law.mass_one _ _) e
+    star_plan_for hd hp pl budget an pa bl cp (Law.mass_one _ _) e
   have dp : (0:ℝ) < J.card := by positivity
   let θ := u/J.card
   have n : 0 ≤ θ := div_nonneg un dp.le
@@ -85,4 +85,13 @@ theorem offer_pair (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
   refine (add_le_add (mul_le_mul_of_nonneg_left h' av) l).trans ?_
   rw [← mul_assoc,← add_mul]
   exact mul_le_of_le_one_left bn (r _ hk)
+
+theorem offer_pair (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
+    (budget : StarBudget J.card P W) (an : 0 ≤ a) (al : a ≤ 1)
+    (bl : β.mass F < P) (cp : P < β.mass H)
+    (e : a*β.mass H+(1-a)*β.mass F = P) : Offers β F H J P W a := by
+  exact offer_pair_for hd hp pl
+    (row_budget_of_star hp pl budget an (Law.mass_nonneg _ _) bl (Law.mass_one _ _) e)
+    an al bl cp e
+
 end FormalResearch.Discrete.Paths.Fan

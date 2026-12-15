@@ -1525,3 +1525,110 @@ scripts passed. Local build: 2,406 jobs, 910 named checks within
 the three-axiom allowlist, imports, prohibited-token scan and fresh
 replay passed. Combined build with e8dddf5: 2,856 jobs, 1,171
 named checks.
+
+## Pointwise path budgets XII: arbitrary disjoint stars
+
+This extends ad79c090a0b10af5c2f6b65d00c3299b502f5f89. Let D be
+any finite bipartite pattern in which each later site has at most
+one distinct earlier parent. Write dᵢ for the number of distinct
+later neighbors of earlier site i. Degrees may vary; isolates and
+duplicate edges are harmless. The target relation and the two
+reference laws must be the same across the entire forest. No
+independence is required of a competing sampler.
+
+### Exact minimum at prescribed density
+
+For 0<p<1 put a=(p−p q)/(1−p q), and, when d≥2,
+
+    F_d(p,q) = min(1, a/p + min(1,(1−a)/p) q^d).
+
+For d=0,1 set F_d=1. The sharp factor is
+
+    1/C_p(D) = min_{0≤q≤1} ∏ᵢ F_{dᵢ}(p,q).
+
+[FanForestExact](FormalResearch/Discrete/FanForestExact.lean)
+`forest_exact` gives attainment by one binary OR instance at fixed
+density. Its `forest_test_iff` says testing only binary OR suffices.
+[FanForestOR](FormalResearch/Discrete/FanForestOR.lean)
+`forest_binary_iff` also proves that **at every q** the binary
+OR instance with prior true weights a and p q has exactly the
+displayed product as its inverse price. In particular the
+truncation at 1 matters before forming products.
+
+### The same parameter in every factor
+
+For an arbitrary relation write b(v) for the later mass accepted
+by earlier letter v, and α for the earlier prior. The key is one
+new distribution, independent of the number of leaves:
+
+    π(v) = α(v) (1−b(v))/(1−p),       q(v)=min(1,b(v)/p).
+
+Under the input priors this is the earlier law conditioned on a
+rejection. A d-leaf component can retain at least
+E_π F_d(p,q(v)). To see this, return to a balanced pair of
+rows from XI, now writing u for the high weight, c for its
+degree and b for the low degree. The proposed lower bound on
+the pair is
+
+    r + t F_d(p,b/p),
+    r=u(1−c)/(1−p),          t=(1−u)(1−b)/(1−p).
+
+Here r+t=1 and r+t a=u. The right side consequently lies below
+both affine covers at weight u as well as below 1. This is the
+chord from the universal-high test at a to unit retention at
+weight one. It works for all intermediate pins by the same
+one-redraw construction as XI. A linear row-dependent target in
+the offer cone makes this estimate survive the decomposition into
+pairs. The original constant-target results in XI are retained
+as specializations. See [FanRejectionChord](FormalResearch/Discrete/FanRejectionChord.lean),
+[FanRejectionPair](FormalResearch/Discrete/FanRejectionPair.lean)
+and [FanCommonScore](FormalResearch/Discrete/FanCommonScore.lean).
+
+Multiply the single-component guarantees. Jensen for log under
+the **same** π bounds the product of means below by the minimum
+of the product. For the reverse inequality reserve arbitrary pins
+outside each component, then apply the two binary covers inside
+it. The prior factors over the disjoint scopes; the sampler need
+not. See [FanCommonLog](FormalResearch/Discrete/FanCommonLog.lean),
+[FanForestBuild](FormalResearch/Discrete/FanForestBuild.lean),
+[FanSeparatePin](FormalResearch/Discrete/FanSeparatePin.lean)
+and [FanForestBound](FormalResearch/Discrete/FanForestBound.lean).
+
+### Letting the density vary
+
+For d≥2 put B_d(q)=1−q+q^d, otherwise B_d=1. Then
+
+    Universal(D,C)  iff  1 ≤ C ∏ᵢ B_{dᵢ}(q)  for every 0≤q≤1.
+
+In particular the best universal C is the reciprocal of one
+polynomial minimum. Indeed B_d≤F_d at all p, and at p→0 the
+upper bound (1−q)/(1−p q)+q^d tends to B_d for d≥2. The
+density-one case has unit cost. See [FanForestSparse](FormalResearch/Discrete/FanForestSparse.lean)
+and [FanForestUniversal](FormalResearch/Discrete/FanForestUniversal.lean)
+`forest_uniform_iff`, `forest_uniform_exact`. The polynomial
+minimum is attained; the limiting density zero is not itself an
+admissible test.
+
+There is a **strict saving** over multiplying the individual
+universal prices if and only if at least two distinct degrees
+≥2 occur. The individual minimizers d^(−1/(d−1)) are unique
+and strictly increasing. See [FanDegreeCorners](FormalResearch/Discrete/FanDegreeCorners.lean)
+and [FanDegreeGap](FormalResearch/Discrete/FanDegreeGap.lean)
+`forest_saving_iff`. This is a distinction between joint and
+separate worst inputs, not a benefit from correlating samplers.
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_forest.py`.
+This separate rational test directly enumerates 56,306 joint
+cylinders and 64 covering terms on forests with degrees 0 to 3.
+It also checks numerical premises for an illustrative separation:
+one degree-2 and one degree-d≥64 component save a factor >6/5
+over the separate product. For q≤9/10 the large factor is ≥1/10,
+while its minimum is at most 1/16+(15/16)^64. For q≥9/10 the
+quadratic is at least 91/100 versus its minimum 3/4. The example
+is a separate calculation; the qualitative iff above is formal.
+All thirteen earlier scripts passed. Local build: 2,422 jobs,
+987 named checks within the three-axiom allowlist, imports,
+prohibited-token scan and fresh replay passed. Combined build
+with e8dddf5: 2,872 jobs, 1,248 named checks.

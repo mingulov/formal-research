@@ -64,7 +64,8 @@ theorem prepaid_offer (i j : V) (h : Offers β (G j) (G i) J P W a) :
     have vj : v = j := by by_contra e; simp [rowFee,e] at h
     rw [vj]
     exact t x (by simpa [vj,rowFee] using h) (pos_of_mul_pos_right q (f j v ln))
-  · simpa only [m,z,mul_one,sum_add_distrib,← mul_sum,Law.total,rowFee_total] using g
+  · rw [← sum_mul,z,one_mul]
+    simpa only [m,mul_one,sum_add_distrib,← mul_sum,Law.total,rowFee_total] using g
   intro S hs x
   obtain ⟨l,r',e⟩ := k S hs x
   have y (v : V) : P^S.card * rawPin (m v) S x =

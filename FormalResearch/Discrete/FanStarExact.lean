@@ -36,11 +36,9 @@ variable {G : V → V → Prop} {α δ : V → ℝ}
 variable {D : Pattern 2 I E} {i : I} {m : V → (I → V) → ℝ} {M C : ℝ}
 
 
-theorem star_sufficient (r : Rectangle D {i} J) (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
-    (wp : 0 < W) (budget : StarBudget J.card P W) : AtDensity D P W⁻¹ := by
-  intro V _ p R e
-  have g : Prepaid (p 0) (fun v y => hit R y v) J P W (p 1).p :=
-    prepaid_all hd hp pl budget (p 1) ((row_mean p R).trans e)
+theorem star_prepaid (r : Rectangle D {i} J) (hp : 0 < P) (pl : P < 1)
+    (wp : 0 < W) (e : Paths.density p R = P)
+    (g : Prepaid (p 0) (fun v y => hit R y v) J P W (p 1).p) : Atomic D p R W⁻¹ := by
   obtain ⟨ν,s,k⟩ := active_row r hp wp g
   let S := sides ({i} : Finset I) J
   let μ : Law (Assignment 2 I V) := Paths.prior p
@@ -65,6 +63,13 @@ theorem star_sufficient (r : Rectangle D {i} J) (hd : 2 ≤ J.card) (hp : 0 < P)
   · rw [one_mul]
     exact mul_le_of_le_one_left (Law.mass_nonneg _ _) (pow_le_one₀ hp.le pl.le)
   · exact k _ inter_subset_right inter_subset_right _
+
+theorem star_sufficient (r : Rectangle D {i} J) (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
+    (wp : 0 < W) (budget : StarBudget J.card P W) : AtDensity D P W⁻¹ := by
+  intro V _ p R e
+  have g : Prepaid (p 0) (fun v y => hit R y v) J P W (p 1).p :=
+    prepaid_all hd hp pl budget (p 1) ((row_mean p R).trans e)
+  exact star_prepaid r hp pl wp e g
 
 theorem star_budget_iff (hd : 2 ≤ d) (hp : 0 < P) (pl : P < 1) :
     AtDensity (biclique 1 d) P C ↔ 0 < C ∧ StarBudget d P C⁻¹ := by

@@ -33,9 +33,10 @@ variable {β γ ν : Law V} {H F : V → Prop} {S : Finset I}
 variable {G : V → V → Prop} {α δ : V → ℝ}
 
 
-theorem prepaid_all (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
-    (budget : StarBudget J.card P W) (w : Law V)
-    (e : w.av (fun i => β.mass (G i)) = P) : Prepaid β G J P W w.p := by
+theorem paidBy_all {φ : V → ℝ} (pair : Across β G J P φ)
+    (flat : ∀ i, β.mass (G i) = P → ∀ {a : ℝ}, 0 ≤ a → PaidBy β G J P φ (rowFee i a))
+    (w : Law V)
+    (e : w.av (fun i => β.mass (G i)) = P) : PaidBy β G J P φ w.p := by
   let h (i : V) := if P < β.mass (G i) then w.p i else 0
   let l (i : V) := if β.mass (G i) < P then w.p i else 0
   let r (i : V) := if β.mass (G i) = P then w.p i else 0
@@ -49,8 +50,8 @@ theorem prepaid_all (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
     rw [← sub_eq_zero,← sum_sub_distrib,sum_congr rfl (fun i _ => (split i).2),
       sum_sub_distrib,← sum_mul,Law.total,one_mul,sub_eq_zero]
     exact e
-  have s : Prepaid β G J P W (h+l) := by
-    apply prepaid_cross hd hp pl budget h l _ _ k
+  have s : PaidBy β G J P φ (h+l) := by
+    apply paidBy_cross pair h l _ _ k
     · intro i
       unfold h
       split
@@ -67,16 +68,24 @@ theorem prepaid_all (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
         · exact Or.inl z.symm
         · exact Or.inr ⟨z,hi⟩
       · exact Or.inl rfl
-  have t : Prepaid β G J P W r := by
+  have t : PaidBy β G J P φ r := by
     rw [← rowFee_sum r]
-    apply prepaid_sum
+    apply paidBy_sum
     intro i
     unfold r
     split
     · rename_i z
-      exact prepaid_flat hp pl budget.1 i z (w.nn i)
+      exact flat i z (w.nn i)
     · rw [rowFee_zero]
-      exact prepaid_zero _ _ _ _ _
+      exact paidBy_zero _ _ _ _ _
   have f : h+l+r = w.p := funext (fun i => (split i).1)
-  exact f ▸ prepaid_add s t
+  exact f ▸ paidBy_add s t
+
+theorem prepaid_all (hd : 2 ≤ J.card) (hp : 0 < P) (pl : P < 1)
+    (budget : StarBudget J.card P W) (w : Law V)
+    (e : w.av (fun i => β.mass (G i)) = P) : Prepaid β G J P W w.p := by
+  exact paidBy_all (φ:=fun _ => W)
+    (fun i j hi hj {_ _} an bn t => prepaid_pair hd hp pl budget i j hi hj an bn t)
+    (fun i z {_} an => prepaid_flat hp pl budget.1 i z an) w e
+
 end FormalResearch.Discrete.Paths.Fan

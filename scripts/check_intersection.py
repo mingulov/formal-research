@@ -17,7 +17,7 @@ def check(r):
     blocks = list(product(range(r), tags))
     atoms = list(range(6)) + blocks
     marker = Q(1, 24 * (r + 1))
-    eps = Q(1, 1000 * (2 + len(blocks)))
+    eps = Q(1, 1000 * (r + 2) * len(tags))
     beta = dict(enumerate([Q(1, 48), Q(7, 48) - marker, p - marker,
                            Q(1, 2) + (3 - r) * marker, Q(0), Q(0)]))
     beta.update({(j, y): marker / (len(tags) * (1 + (j < 2))) for j, y in blocks})
@@ -60,6 +60,19 @@ def check(r):
     for masks in no, yes:
         assert sum(alpha[x] * mass(masks[x]) for x in atoms) == p
     denom = lcm(*(w.denominator for w in [*alpha.values(), *beta.values()]))
+
+    # Each block contributes an integral multiple of 1/mesh on
+    # every row, despite its own atoms having a finer mesh.
+    mesh = 96 * (r + 1)
+    width = mesh**2 * (14 * r + 10) * 1000 * (r + 2) * len(tags)
+    for masks in no, yes:
+        for x in atoms:
+            for S in (masks[x], masks[x] & common):
+                assert (mesh * mass(S)).denominator == 1
+    assert width % denom == 0
+    k = r - 2
+    assert 2**k <= denom <= width <= 3_000_000_000 * (k + 6)**4 * 2**k
+    assert (width**2 * p).denominator == 1
 
     def label(x):
         return 0 if isinstance(x, int) else x[0]
@@ -127,7 +140,7 @@ def check(r):
                  (1 if y is None else beta[y] / p) *
                  (1 if z is None else beta[z] / p))
         assert value <= limit
-    print(f"r={r} k={r-2} n={denom} gap>={1-cost} "
+    print(f"r={r} k={r-2} n={denom} width={width} gap>={1-cost} "
           f"summands={rows} cylinders={len(pins)}")
     return len(pins)
 

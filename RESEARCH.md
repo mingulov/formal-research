@@ -2488,3 +2488,126 @@ cloning. The previous twenty-one controls passed. Local build:
 2,591 jobs, 1,445 named checks under the three-axiom allowlist,
 imports, prohibited-token scan and fresh replay. Combined with
 e8dddf5: 3,041 jobs and 1,706 named checks.
+
+## Pointwise path budgets XXI: no fixed-order rule, even for one fork
+
+Continuation of 72cc80c593a9a63ca4e99d617dbe97f3e85569ca. The all-order separation
+left open at checkpoint XX is now proved. The statement includes
+an explicit, nearly matching size bound.
+
+### How many tests of a given order suffice?
+
+Fix p=1/3 and the two-leaf star. Let n(k) be the least square
+side for which two uniform binary relations at this density
+give the same answers to **every** indexed pattern query on
+at most k rows, and also to every such query on columns, yet
+one permits a unit sampler and the other does not. Then
+
+    2^k ≤ n(k) ≤ 3,000,000,000 (k+6)^4 2^k.
+
+This means log₂ n(k) = k + O(log(k+2)). The upper bound
+also gives a witness size within the stated range whose
+every positive multiple works. It does **not** assert all
+sufficiently large admissible sizes above a given cutoff.
+There is no uniform constant order of intersection data
+that suffices. The polynomial factor is not claimed optimal.
+
+See [FanTestThreshold](FormalResearch/Discrete/FanTestThreshold.lean)
+`test_pair_lower`, `intersection_threshold` and
+[FanTestPair](FormalResearch/Discrete/FanTestPair.lean)
+`TestPair`, `test_unit`, `intersections_fail`.
+A query specifies its rows and an arbitrary zero/one pattern;
+the answer counts matching columns. The opposite-side queries
+have the roles reversed. We are not given a labeled witness
+column for each match. The lower bound on size already follows
+from the classical trade-volume argument in XX.
+
+### The two bills
+
+Use the parity table in XX with r labels, r even, r>k+1 and
+r>2, with N even-parity tags per label. Set t=1/(24(r+1)).
+The common letters have mass 1/6: the two trade blocks each
+weigh t/2 and the two fixed letters weigh 1/48 and 7/48−t.
+The outside base weighs p−t. Each marker block weighs t.
+Quiet rows have degree at most p; loud rows have **outside**
+degree at least p. See
+[FanTestRows](FormalResearch/Discrete/FanTestRows.lean).
+
+Give every auxiliary and sign row the same weight
+ε=1/(1000(r+2)N), for a combined charge of at most 1/1000.
+The core weighs p−ε. Choose the universal row's weight
+A to make the outside bill 1/4: pay it and loud rows in
+full and charge ordinary exits by their two-leaf product
+mass divided by p². Thus 249/1000 ≤ A ≤ 1/4. Interpolate
+between two fillers accepting the first or both fixed
+common letters to obtain density p. Changing δ preserves
+each row's mass and common mass by a hidden-bit flip.
+See [FanTestBalance](FormalResearch/Discrete/FanTestBalance.lean),
+[FanTestEarlier](FormalResearch/Discrete/FanTestEarlier.lean)
+and [FanTestLedger](FormalResearch/Discrete/FanTestLedger.lean)
+`test_density`, `test_bill`, `test_nonunit`.
+This closes the strict cover at δ=0.
+
+For δ=1, use unnormalized row charges with total p.
+The universal row uses a mandatory outside redraw,
+while loud rows use the conditional outside product.
+An ordinary row gets all its accepted exiting words at
+the full mixed rate. For **each common word**, authorize
+the core and one compatible quiet or auxiliary owner.
+Their earlier masses add to p exactly. This gives charge
+p(1/2)²=1/12 on common words and hence total 1/3.
+On the full common pins this exhausts the later-only
+budget. On mixed pins each ordinary subevent is bounded by
+the accepted product, paying a factor (degree/p) for each
+unfixed leaf. See [FanTestSlab](FormalResearch/Discrete/FanTestSlab.lean)
+and [FanTestPrepaid](FormalResearch/Discrete/FanTestPrepaid.lean)
+`award_prepaid`; the latter reduction does not need the
+choice of owner to depend solely on the pinned coordinates.
+
+On a common singleton the high and core contributions
+are at most half their respective row budgets:
+A/2+p/2+1/1000 < p. On pins touching the outside the
+core contributes zero, so A+1/1000 < p suffices. Fillers
+are unused. See [FanTestAssignment](FormalResearch/Discrete/FanTestAssignment.lean),
+[FanTestCredit](FormalResearch/Discrete/FanTestCredit.lean)
+and [FanTestPool](FormalResearch/Discrete/FanTestPool.lean).
+
+### Why the exponent is one
+
+A naive product of two common denominators would lose
+the leading constant in the logarithmic cutoff. Use
+one shared size instead. Set
+
+    D = 96(r+1),    B = 1000(r+2)N,
+    n = B D² (14r+10).
+
+All later atoms have denominator dividing DN. In contrast
+all row masses and common row masses have denominator
+dividing **D**: a trade block split by the row is always
+accepted in exactly half its signs. See
+[FanTestHalfMesh](FormalResearch/Discrete/FanTestHalfMesh.lean)
+and [FanTestRowMesh](FormalResearch/Discrete/FanTestRowMesh.lean).
+Thus D² suffices for the normalized exit bills. Before the
+filler interpolation all earlier amounts have denominator
+dividing BD². Multiplying the interpolation equation by D
+leaves the additional divisor 14r+10. See
+[FanTestAccounts](FormalResearch/Discrete/FanTestAccounts.lean).
+[FanTestExactSize](FormalResearch/Discrete/FanTestExactSize.lean)
+`test_uniform_size` realizes both priors separately on
+the same n letters and transports *every* pin. Choose
+r≤k+4 and use N≤2^r.
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_intersection.py`.
+This revision uses ε as above to share a denominator,
+rather than making the exceptional total exactly 1/1000 as
+in XX's finite controls. For k=2,4, the smaller actual
+common denominators are 7,920,000 and 505,344,000. The script
+checks that the displayed widths are multiples of these,
+all the row mesh conditions and both exact covers, with
+1,124,362 nonzero unit-sampler cylinders. It does not construct
+large matrices in memory. Previous controls passed. Local build:
+2,619 jobs, 1,562 named checks under the three-axiom allowlist,
+imports, prohibited-token scan and fresh replay. Combined with
+e8dddf5: 3,069 jobs and 1,823 named checks.

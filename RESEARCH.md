@@ -22,6 +22,147 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## Matching linear witness order at density bounded below
+
+This **strengthens** the [polynomial-size result](https://github.com/mingulov/formal-research/commit/7d0036c26a9bb127ef5af15e00cd5dca5864b903)
+below. It is a new finite-order question for the same simple-host
+normalization as [Lee, Def. 1.2](https://arxiv.org/pdf/2509.08680#page=2).
+As before, d=floor((r−1)/2), κ=1−exp(−2π/√3), c=−log(κ)/log(9).
+
+**Theorem.** Fix r ≥ 3 and 0 ≤ s < d c. There are constants p₀ > 0,
+A > 0 and a positive integer K, all chosen **before** the length.
+For every ℓ ≥ 2, some ordinary simple r-graph on exactly Kℓ vertices has
+
+    p₀ ≤ p < 1,      0 < t < p^(rℓ+s),
+
+where p is ordered edge density and t is the labelled homomorphism
+density of the tight cycle. Conversely **every** such graph on N vertices
+has ℓ ≤ A N. The latter holds for **any** prescribed p₀ > 0; the upper
+construction only promises *some* p₀ depending on r,s.
+
+* [StarDense](FormalResearch/Discrete/StarDense.lean): `DenseHit`,
+  `finite_dense`, `dense_witness` give actual finite witnesses.
+* [StarMatching](FormalResearch/Discrete/StarMatching.lean):
+  `dense_necessary`, `dense_witness_order`, `dense_excess`.
+  The lower bound follows from `violation_size` with
+  A=2+(r+1)2^r |log p₀|. No fixed additive correction works even
+  with density bounded below and linear order, allowing both constants
+  to depend on rank and correction.
+* **Scope.** The matching order is in ℓ, not in r or in the constants.
+  There is no lower bound independent of r,s on the constructed p₀,
+  no practical search algorithm and no assertion of sharp order here
+  when p may tend to zero. The endpoint s=d c is not claimed for these
+  finite witnesses. No priority claim is intended.
+
+### Why random charts remove the static-color loss
+
+Put n=rℓ, a=r!, α=a^(1−r). A vertex is an ID plus q pairs of
+ternary phases. For each unordered (r−1)-set of IDs sample one of
+the a injections into the roles independently. Equivalently, append
+a blank to the set and sample a permutation. An edge needs r distinct
+IDs, consistent role charts on all r deletions, and the previous
+shared-hub phase equations for q independent copies.
+
+One injective tuple has a possible orders and each demands r distinct
+charts. These events are disjoint, so its chart cost is exactly α.
+After the phase price, for P=α/9^q and I available IDs,
+
+    E p ≥ (1−r²/I) P.
+
+See [StarCharts](FormalResearch/Discrete/StarCharts.lean),
+[StarMapStep](FormalResearch/Discrete/StarMapStep.lean),
+[StarPlacement](FormalResearch/Discrete/StarPlacement.lean) and
+[StarSheetMean](FormalResearch/Discrete/StarSheetMean.lean).
+A common chart fixes the roles on a shared shadow and the blank
+fixes the replaced role. Thus a successful cycle uses just one of
+a physical role orders throughout, including across the end.
+The phase arrays are independent per *physical position* when
+averaging over maps into the full blowup, even when IDs coincide.
+[StarRun](FormalResearch/Discrete/StarRun.lean) `required`,
+`cycle_mean` give this reduction without an injectivity assumption.
+
+### The weighted cost of repeated local ID pairs
+
+A local arc joins different columns in equal or adjacent blocks.
+Let B count arcs whose ordered pair of IDs occurs at least twice.
+There are n(r−1) physical shadow slots: delete every position except
+the first one in each window. Discard all slots of any block in which
+a spoiled arc's first endpoint could appear. At most 2r² B slots
+are lost. Each retained shadow contains two IDs uniquely identifying
+their positions, and its physical support determines its cut and
+omitted column. Hence the remaining chart addresses are all distinct.
+The seal probability for one order is at most α^n C^B, with
+C=a^(2r²). See [StarSlots](FormalResearch/Discrete/StarSlots.lean),
+[StarTickets](FormalResearch/Discrete/StarTickets.lean) and
+[StarSealed](FormalResearch/Discrete/StarSealed.lean). This includes
+ℓ=2.
+
+On B=0, *singleton IDs may still repeat*. Any two distinct roles
+observed at one cut identify their positions. Consequently all
+selected trigger keys on each arm remain distinct, and one table
+entry still forces each mask difference onto the ternary field.
+[StarNear](FormalResearch/Discrete/StarNear.lean) and
+[StarNearProb](FormalResearch/Discrete/StarNearProb.lean) give the
+original averaged phase cost κ^(dq)/9^(nq). On B>0 retain the
+unconditional phase cap 9^((r−1)q)/9^(nq) before discarding every
+return equation. This avoids any dependence on the least probability
+of the biased signal.
+
+For I ≥ Mℓ, M ≥ 1, put D=6r and
+U=rD(2D+rD)/M. This bounds the sum of all two-arc repeat probabilities:
+overlapping arcs cost at most 1/I, disjoint arcs 1/I². A maximal
+packing of k repeats on disjoint positions touches at most 4Dk arcs.
+Untouched spoiled arcs have distinct labels among themselves, each
+also seen on a touched arc; hence B ≤ 8Dk. Independence on disjoint
+supports and a geometric sum give, when C^(8D)U ≤ 1/2,
+
+    E[C^B ; B>0] ≤ 2 C^(8D) U.
+
+See [StarSwap](FormalResearch/Discrete/StarSwap.lean) through
+[StarLinearIDs](FormalResearch/Discrete/StarLinearIDs.lean)
+`linear_tail`. For each fixed q choose M ≥ 2r³ large enough that
+this expectation is ≤ κ^(dq)/9^((r−1)q). Combining the two cases
+and summing over orders gives, under the **same law** as for p,
+
+    E t ≤ 2 a κ^(dq) P^n.
+
+See [StarChartRate](FormalResearch/Discrete/StarChartRate.lean),
+[StarFixed](FormalResearch/Discrete/StarFixed.lean) and
+[StarSheetLaw](FormalResearch/Discrete/StarSheetLaw.lean).
+
+### Selecting a single dense host
+
+Choose q first so 2a κ^(dq) < (P/4)^s / 4; this is possible exactly
+in the required strict range since κ^d 9^s < 1. Then choose M as
+above, I=Mℓ. Bernoulli gives (1−r²/I)^n ≥ 1/2. If every graph with
+p ≥ P/4 failed the strict inequality, pointwise
+
+    t ≥ (P/4)^s [p^n − (P/4)^n].
+
+Integer Jensen gives E[p^n] ≥ (E p)^n ≥ P^n/2, contradicting
+the upper bound on E t. Thus p₀=P/4 and K=M·9^q work.
+[StarSelect](FormalResearch/Discrete/StarSelect.lean) and
+[StarConst](FormalResearch/Discrete/StarConst.lean) verify the
+selection and all parameter choices. Positivity of t follows from
+the finite shadow bound.
+
+### Recovery
+
+Run the earlier commands plus `python3 -B scripts/check_dense.py`.
+The independent control enumerates 25,490 equality relations on
+physical positions for (r,ℓ)=(3,2),(3,3),(4,2), checks the retained
+shadows, the maximal packing bound and the weighted tail with exact
+integer arithmetic. All 46,656 role atlases on four IDs at r=3, q=0
+give 33,696 and 38,880 total labelled closed walks at n=6 and 9,
+matching the global chart count. At n=9, 288 of 528 locally injective
+words have incompatible role demands. Another 756 layout tests include
+larger ranks; remote singleton reuse is tested separately from repeated
+pairs. These controls check counting, not a numerical excess witness.
+Local build: 2,302 jobs, 420 named checks with only propext,
+Classical.choice and Quot.sound; fresh kernel replay, imports and
+prohibited-token scan passed. The combined build with the path draft
+at 9a59a95 passed (2,358 jobs, 747 named checks).
+
 ## Polynomial-size simple hosts realize the linear-rank obstruction
 
 This complements the [necessary size bounds](https://github.com/mingulov/formal-research/commit/2d208c384d51480a9b6ce12fc22015faee76f29b).

@@ -13,7 +13,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
 | Binary information combining | #18, ERASURE.md | Theorem checked: upper bound, equality iff, optimal one-extra-reading and two-noise slack certificates |
-| Sandwiched Rényi XOR at order four | HGT arXiv:2305.02589, V.6 | Theorem checked at order four with exact remainder |
+| Rényi XOR and reciprocal Petz CNOT | HGT arXiv:2305.02589, V.5, V.6, V.17 | Exact regions m=4,5; restricted regions m=6; erasure endpoint m=4–7; constructive inclusion all integers m>1 |
 | Qubit capacity horizon | #18, QUANTUM_HORIZON.md | Not started |
 | Fisher information and secret key | #18, FISHER_KEY.md | Not started |
 | Secret key at rank ≤4 | #18, RANK_FOUR.md | Not started |
@@ -1328,5 +1328,143 @@ therefore retains every positive entry. The script is separate from
 the Lean proofs.
 
 Cumulative local build: 3,077 jobs and 1,196 named standard-only
-checks. Imports, proof-token scan and fresh replay passed. These
-results identify the extrema, not yet all intermediate achievable J.
+checks. Imports, proof-token scan and fresh replay passed. That
+checkpoint identified only extrema; the next one fills the interval.
+
+## Complete attainable entropy regions, not just extrema
+
+**New question beyond the two conjectured bounds.** If the two input
+entropies and one combined entropy are prescribed, must there be
+large quantum registers to realize them? In the following cases **one
+fair qutrit and one fair qubit suffice**, even if the original pair had
+arbitrary priors and dimensions. This concerns three real entropies,
+not equivalence of channels or simultaneous compression for different
+orders. The small witnesses even have involutions swapping their
+branches. The order and normalization are exactly as in the CNOT
+section, sourced to [HGT v1](https://arxiv.org/pdf/2305.02589v1#page=7).
+The region and size statements are our extensions, not quotations
+of a claimed theorem in that paper.
+
+Write L=log 2. H,G denote the two input entropies in the relevant
+picture. Z is the **sandwiched down-arrow** entropy of the parity at
+order m. J is the **Petz up-arrow** conditional entropy of the second
+bit given parity and both registers at order 1/m. The proved state
+correspondence exchanges them by J=H+G−Z. Use
+
+* z(r)=rᵐ+(1−r)ᵐ, h(r)=log(z(r))/(1−m), i=h⁻¹ on [0,1/2],
+  r∗s=r(1−s)+(1−r)s;
+* D=h(i(H)∗i(G)), P=H+G−L+h(i(L−H)∗i(L−G));
+* δ=2/2ᵐ, a=exp((1−m)H), b=exp((1−m)G),
+  E=log((δ−a)(δ−b)/(1−δ)+δ)/(1−m).
+
+**m=4,5, no restriction on the finite input states.** The exact
+region is H,G in [0,L], Z ≤ E, plus Z ≥ D if H+G ≤ L and Z ≥ P if
+H+G ≥ L. Both constraints are included on the seam. For Petz replace
+Z by H+G−J throughout. See
+[petz_four_region, petz_five_region](FormalResearch/Quantum/PetzRegion.lean)
+and [sandwiched_four_region, sandwiched_five_region](FormalResearch/Quantum/PetzDownRegion.lean).
+The corresponding `*_small` and `*_compression` theorems identify
+the exact same set with the fixed side dimensions 3 and 2. All
+quantifiers are over actual matrices. The erasure endpoint at
+interior H,G needs at least 3 on one side and at least 2 on both
+among fair realizations; see [down_product_bound](FormalResearch/Quantum/PetzDownSize.lean)
+for the independent down-arrow argument. A smaller universal product
+therefore fails. This lower bound does **not** apply at every J or Z.
+
+**m=6, three restricted regions.** In each case impose the property
+on *either* input, not both; the other is fully quantum. Small
+witnesses may always put the property on the qubit side.
+
+1. `Model.classical`: one pair commutes. The exact lower endpoint
+   for Z is D over the **entire** square.
+2. `Model.aligned`: in the Petz picture one original pair P₀,P₁
+   satisfies P₀²P₁=P₀P₁². In the sandwiched picture the corresponding
+   condition is `Six.Reflects`, i.e. commutation in doubled normalized
+   coordinates. This is not a cubic on the raw down-arrow states.
+   The exact lower endpoint for Z is P over the **entire** square.
+3. `Model.either`: the union has exactly the two-branch region
+   stated above for m=4,5. It is not asserted to exhaust all states.
+
+In all three the upper endpoint for Z is E, or equivalently the lower
+endpoint for J is H+G−E. See [petz_six_region](FormalResearch/Quantum/PetzSixRange.lean)
+and [sandwiched_six_region, sandwiched_six_union](FormalResearch/Quantum/PetzSixDown.lean).
+The cubic test is exact: multiplying on each side by square roots
+recovers the original intertwining relation; conversely a common
+power or positive root preserves it, including on singular supports.
+See [Aligned](FormalResearch/Quantum/PetzAlign.lean),
+[doubled_iff_aligned](FormalResearch/Quantum/PetzDoubled.lean) and
+[Match.reflects](FormalResearch/Quantum/PetzMatchClass.lean).
+For example, take direct sums of two nonorthogonal pairs of rank-one
+projections with common weights .13 and .37 on the two sectors.
+This is generally neither a commuting nor a pure-state input, yet
+the cubic holds. Swapping the two weights on just one side of the
+pair can break it.
+
+**Every integer m > 1, constructive direction only.**
+[petz_inner_region and sandwiched_inner_region](FormalResearch/Quantum/PetzAllWitness.lean)
+prove that every triple satisfying the displayed scalar constraints
+has a fair 3×2 realization. The branch inverse is justified in Lean.
+The converse is not being inferred beyond the proved orders/classes.
+For an erasure first input with common block C the joint Petz cost
+at *any* such denominator is
+
+    exp((m−1)J) = 1 + 2 tr(C) (exp((m−1)G) − 1).
+
+This follows by splitting the actual tensor powers into the three
+orthogonal sectors, not by assuming an all-order extremality theorem.
+See [erased_joint](FormalResearch/Quantum/PetzAllErasure.lean)
+and [erasure_endpoint](FormalResearch/Quantum/PetzWholeFloor.lean).
+
+### Why the size stays 3×2
+
+The two fair qubit models before interpolation are explicit.
+The diagonal branches are proportional to diag((1−r)ᵐ,rᵐ) and its
+reverse. The phase branches are half the projectors onto
+(√(1−r),±√r). Their input entropies are h(r), respectively L−h(r);
+the output formulas in [PetzScalar](FormalResearch/Quantum/PetzScalar.lean)
+follow from diagonal products or a two-vector Gram calculation.
+Fix the second qubit once. Vary only the first from perfect knowledge
+to the prescribed crossover, using 0→i(H) on the first arc and
+1/2→i(L−H) on the second.
+
+For intermediate input cost c, target cost A=exp((m−1)H) and full
+cost F=2ᵐ/2, use weight w=(F−A)/(F−c) on that qubit and the remaining
+mass on **one** common coordinate. Both the input and CNOT costs
+are affine in w, proved by [actual unequal direct sums](FormalResearch/Quantum/PetzDirect.lean)
+and [tensor reindexing](FormalResearch/Quantum/PetzSplit.lean). The
+first cost stays A. The starting pair is an erasure and the final
+cost is the model endpoint. [Path.fill](FormalResearch/Quantum/PetzPath.lean)
+uses continuity, not an unproved monotonicity of the joint output;
+the full-entropy endpoint bypasses any zero denominator. Finally
+[small_duality](FormalResearch/Quantum/PetzDown.lean) transports
+these witnesses without losing fairness, which uses the extra
+[swapping symmetry](FormalResearch/Quantum/PetzLiftSwap.lean).
+
+### Independent controls and recovery
+
+Same build, named audit, import, proof-token and fresh-replay checks
+as above. Cumulative local total: 3,111 jobs and 1,345 named
+checks, only propext, Classical.choice and Quot.sound. Also run
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_petz_region.py --high-precision`
+(NumPy, plus mpmath for the final controls). The script numerically
+inverts a sign-changing bracket, then constructs both matrix pictures
+and checks all six entropies directly. It does not enter the proofs.
+
+* 2,000 interpolated targets on both arcs at m=2,3,4,5,6,7,9,12,
+  including endpoints. Maximum entropy/fairness residual 4.20·10⁻¹⁵.
+* 200 targets from arbitrary complex matrix inputs per order m=4,5,
+  half taken in each picture. Maximum residual 6.67·10⁻¹⁶.
+* 100 one-side restricted m=6 cases. In particular 50 noncommuting
+  distinct-scale cubic pairs passed both tests, and 50 swapped-weight
+  negative controls failed as intended.
+* Near-parallel rays are a numerical hazard. One generated marginal
+  mode was positive at 1.12·10⁻¹², below the exploratory cutoff;
+  a second whitened PSD branch had a computed minimum −1.65·10⁻¹¹.
+  The corresponding two-dimensional sectors were re-evaluated at
+  75 digits: the aligned residual was below 1.6·10⁻⁶⁹ while the
+  swapped-weight controls stayed above .094.
+
+No novelty or unrestricted order-six lower-bound claim. The first
+unresolved unrestricted integer case of the two-branch inequality
+in this stack remains m=6. For m=7 the erasure upper and its equality
+test are already proved; the two-branch necessity is not.

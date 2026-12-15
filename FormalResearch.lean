@@ -1,1 +1,9 @@
 import FormalResearch.Discrete.OffsetSegment
+import FormalResearch.Optimization.ChargingCore
+import FormalResearch.Optimization.ChargingPhysical
+import FormalResearch.Optimization.ChargingCompact
+import FormalResearch.Optimization.ChargingLift
+import FormalResearch.Optimization.ChargingModel
+import FormalResearch.Optimization.ChargingMesh
+import FormalResearch.Optimization.ChargingLower
+import FormalResearch.Optimization.ChargingOrdered

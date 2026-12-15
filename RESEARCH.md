@@ -1419,3 +1419,109 @@ moves and a multiple-hit separation in 99 widths. All eleven earlier
 scripts passed. Local build: 2,390 jobs, 864 named checks within the
 three-axiom allowlist, imports, prohibited-token scan and fresh replay
 passed. Combined build with e8dddf5: 2,840 jobs, 1,125 named checks.
+
+
+## Pointwise path budgets XI: exact finite stars at every density
+
+This extends d10a932301684a06fb39d93ec4bf0f716b864721. The
+fixed-p **one-center** price now has an exact formula at all
+finite d≥2, not just an asymptotic approximation:
+
+    1/C_p(1,d) = min_{0≤q≤1} [a₀/p + min(1,(1−a₀)/p) q^d],
+    a₀ = (p−p q)/(1−p q),       0<p<1.
+
+[FanStarExact](FormalResearch/Discrete/FanStarExact.lean)
+`star_budget_iff` characterizes the admissible caps themselves.
+[FanOrMinimum](FormalResearch/Discrete/FanOrMinimum.lean)
+`exact_star` proves that both the displayed minimum and the
+optimal sampling cap are attained. Its `star_or_attains` gives
+**one binary OR instance** at the prescribed density whose
+full feasible interval is exactly [C_p(1,d),∞). This concerns
+one law controlling every cylinder. Neither the finite target
+alphabet nor the relation nor the two input priors are fixed
+in the optimization; the supported sampler need not be a product.
+The sufficient direction also allows isolated sites. This does
+not identify a particular minimizing branch of the minimum or
+assert a comparable binary reduction with several active centers
+sharing the same leaves.
+
+### Why these two terms?
+
+Use OR with high earlier letter of mass a₀, and later true
+letter of mass p q. The high row is covered by one earlier
+pin. All other outcomes require every leaf true. Cover these
+with a leaves-only pin or include the low row as well. This
+gives both bounds in [FanOrTest](FormalResearch/Discrete/FanOrTest.lean).
+The harder direction is simultaneously paying all the intermediate
+pins of a completely arbitrary relation.
+
+Fix later law β. First take just two earlier letters, the high
+of mass a, with acceptance sets H,F of masses c>p>b respectively.
+Thus p=a c+(1−a)b and a≥a₀ at q=b/p. No nesting is assumed.
+If a≥p, the high row alone with independent β conditioned on H
+works at cap 1. Otherwise b>0. Write
+
+    A = a/p,   B = (1−a)/p,    u = min(1,d(c−p)/b),
+    y = min(B,1−A+A u,(1−A)/q^d).
+
+Offer mass A to the high row and up to y q^d to the low one.
+The displayed maximal total is at least the global minimum. The
+Lean construction only uses the needed part of the low offer:
+replace y by max(0,(W−A)/q^d) for a requested feasible floor W.
+The only extra obstruction would be y=1−A+A u < min(1,B). In that case A u q=d B(1−q) and
+1−A ≤ B q^(d−1), forcing A+(1−A+A u)q^d ≥ 1. For each k≤d,
+the chord bound for the powers of q gives
+
+    A(1−k u/d) + y q^(d−k) ≤ 1
+
+from k=0,d. See [FanBudgetSplit](FormalResearch/Discrete/FanBudgetSplit.lean)
+and [FanStarPlan](FormalResearch/Discrete/FanStarPlan.lean).
+
+### A single redraw, not independent perturbations
+
+On the low row draw independently from β conditioned on F.
+Let ν be β conditioned on H minus F (set difference) and
+
+    γ = (β restricted to H − (c−p) ν) / p.
+
+This is a probability law. On the high row draw independently
+from γ, then with probability u replace **one** uniformly chosen
+active coordinate by a fresh ν draw. At each letter both γ and
+γ+(u/d)(ν−γ) are bounded by β/p. For a general pin, replacing
+negative corrections by zero and expanding a product proves the
+corresponding k-letter bound. If the low row can match the pin,
+ν cannot match any fixed value. The high bound then improves by
+the factor 1−k u/d. This is precisely the discount needed for
+the chord inequality. The pins including a row use the separate
+bounds A≤a/p and y≤(1−a)/p. See
+[FanSlotProduct](FormalResearch/Discrete/FanSlotProduct.lean),
+[FanMandatoryCap](FormalResearch/Discrete/FanMandatoryCap.lean),
+[FanSplitLaw](FormalResearch/Discrete/FanSplitLaw.lean) and
+[FanTwoOffer](FormalResearch/Discrete/FanTwoOffer.lean).
+
+### Combining rows and checking support
+
+All guarantees before normalization are linear in the earlier
+weights and offer matrix. Split the rows at p. The total weighted
+excess above p equals the shortfall below p. Couple these two
+measures by their product divided by their common mass, then
+divide by the individual deviations to recover the earlier weights.
+Rows exactly at p can be sampled separately. This proves an
+offer for every input, including zero weights and zero total
+deviation. Normalize only once, then restore inactive sites from
+the product prior. See [FanPrepaid](FormalResearch/Discrete/FanPrepaid.lean),
+[FanCrossRows](FormalResearch/Discrete/FanCrossRows.lean),
+[FanAllRows](FormalResearch/Discrete/FanAllRows.lean) and
+[FanPrepaidLaw](FormalResearch/Discrete/FanPrepaidLaw.lean).
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_exact.py`.
+This separate rational enumeration constructs full joint tables
+and checks 100,126 nonzero cylinders across 1,383 instances,
+including 250 non-nested pair branches and 496 partial redraws.
+Binary tests exercise both strict cover types. All twelve earlier
+scripts passed. Local build: 2,406 jobs, 910 named checks within
+the three-axiom allowlist, imports, prohibited-token scan and fresh
+replay passed. Combined build with e8dddf5: 2,856 jobs, 1,171
+named checks.

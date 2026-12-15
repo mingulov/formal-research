@@ -1317,3 +1317,105 @@ scripts passed. Local build: 2,375 jobs, 820 named checks within
 the three-axiom allowlist, imports, prohibited-token scan and fresh
 replay passed. Combined build with e8dddf5: 2,825 jobs and 1,081
 named checks. No numerical estimate enters the Lean argument.
+
+## Pointwise path budgets X: solving the iid problem on a window
+
+This extends 10b8b930a5132f52ea98650f5a661985f118ec81. For
+each integer s≥1 and **0<L≤1/4**, the variational value above
+is an attained minimum of a single real function:
+
+    Ψ_s(L) = min_{x ≥ L} F_s(L,x),
+    F_s(L,x) = exp(L)·(1−b+b exp(−x))^s − (exp(L)−1)·(1−b)^s,
+    b = L/(s x).
+
+There is a minimizer in [L,2). The law takes the value x with
+probability b and zero otherwise. One nonzero value is enough
+to reach the threshold. In particular **for arbitrary varying
+widths** the same elementary minimum, with L=sd(1−p)≤1/4, gives
+the inverse price to additive error L(L+2)/d. At fixed s and
+L→λ∈(0,1/4], d→∞, the limiting price is its reciprocal at λ.
+See [FanSoftWindow](FormalResearch/Discrete/FanSoftWindow.lean)
+`iid_binary`, `critical_binary` and `limit_binary`.
+
+The one-hit condition is essential. For s≥2 and **L≥24s**,
+
+    Ψ_s(L) < 7/32,          F_s(L,x) ≥ 1/4  for every x ≥ L.
+
+Indeed the chance of no hit is at least (1−1/s)^s≥1/4 in every
+one-hit test. Instead take the value (L+4)/s with probability
+L/(L+4); all draws hitting has probability >5/6 and gives payoff
+exp(−4)≤1/16. See [FanHitBarrier](FormalResearch/Discrete/FanHitBarrier.lean)
+and [FanMultiHit](FormalResearch/Discrete/FanMultiHit.lean)
+`not_one_hit`. This does **not** preclude a two-point optimizer
+with a smaller positive value. No exact transition point or
+uniqueness claim is needed.
+
+### Reduction on a finite support
+
+Write S=ΣVᵢ, g(t)=1−min(1,exp(L−t)), G=E g(S) and U=E min(S,L).
+Suppose 2G>L. Adjoin zero to the input alphabet and maximize G
+over probability weights on this fixed finite set preserving mean.
+Only a closed subset of a finite cube is used. Write
+
+    T(v) = Σᵢ E g(S−Vᵢ+v).
+
+This is the derivative coefficient for the mass at v. Moving
+a small amount from a live v>0 to a mixture of zero and w≥v
+shows (T(v)−T(0))/v ≥ (T(w)−T(0))/w. See
+[FanProductVariation](FormalResearch/Discrete/FanProductVariation.lean),
+[FanSimplex](FormalResearch/Discrete/FanSimplex.lean)
+and [FanAtomMove](FormalResearch/Discrete/FanAtomMove.lean).
+
+A low v∈(0,L] satisfies L(T(v)−T(0)) ≤ s U v. This follows
+pointwise by comparing g(t+v)−g(t) with v min(t,L)/L.
+But averaging T over a fresh draw V gives
+
+    E T(V)−T(0) ≥ 2G−L+U > U.
+
+To see it, on S>L set y=S−L. Deleting the i-th jump loses
+at least exp(−y) min(Vᵢ,y), whose sum is at least y exp(−y).
+Use y exp(−y)≥2(1−exp(−y))−y. Thus a live low atom would force
+**all** rates below the required average: the other low atoms
+by the same pointwise argument, and higher atoms by the allowed
+mass move. See [FanSoftGap](FormalResearch/Discrete/FanSoftGap.lean),
+[FanErase](FormalResearch/Discrete/FanErase.lean),
+[FanResponseCost](FormalResearch/Discrete/FanResponseCost.lean)
+and [FanNoSmall](FormalResearch/Discrete/FanNoSmall.lean).
+
+With only large positive jumps remaining, the expected payoff
+is exp(L)(E exp(−V))^s − (exp(L)−1)Pr(V=0)^s. Replacing the
+positive jumps by their conditional mean cannot increase this
+quantity. A one-hit law gains at most L/x, so a competitive one
+has x<2. Compact minimization on [L,2] now proves the formula
+whenever **any** input beats the half-mean benchmark. See
+[FanAtomTrial](FormalResearch/Discrete/FanAtomTrial.lean),
+[FanMergeJumps](FormalResearch/Discrete/FanMergeJumps.lean)
+and [FanSoftOptimum](FormalResearch/Discrete/FanSoftOptimum.lean).
+
+### A uniform benchmark
+
+For x=4/5 put a=1−exp(−x), b=L/(s x). Then a²≥1−exp(−L).
+For 0≤a,b≤1, the binomial defect satisfies
+
+    exp(−sab)−(1−ab)^s ≥ a² [exp(−sb)−(1−b)^s].
+
+First prove the case s=1 by differentiating in b and applying
+the exponential chord inequality. Then factor a difference of
+s-th powers; all geometric terms increase on decreasing b.
+Therefore F_s(L,4/5) is at most
+
+    exp(5L/16) − (exp(L)−1) exp(−5L/4) < 1−L/2.
+
+The last step uses chords and four explicit Taylor enclosures.
+See [FanPoissonGap](FormalResearch/Discrete/FanPoissonGap.lean)
+and [FanSoftConstants](FormalResearch/Discrete/FanSoftConstants.lean).
+
+### Checks and recovery
+
+Rerun the root commands and `python3 -B scripts/check_soft.py`.
+This separate rational test checks 60 product derivatives against
+finite differences, 120 strict improvements under mean-preserving
+moves and a multiple-hit separation in 99 widths. All eleven earlier
+scripts passed. Local build: 2,390 jobs, 864 named checks within the
+three-axiom allowlist, imports, prohibited-token scan and fresh replay
+passed. Combined build with e8dddf5: 2,840 jobs, 1,125 named checks.

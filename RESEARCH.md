@@ -13,7 +13,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
 | Binary information combining | #18, ERASURE.md | Theorem checked: upper bound, equality iff, optimal one-extra-reading and two-noise slack certificates |
-| Rényi XOR and reciprocal Petz CNOT | HGT arXiv:2305.02589, V.5, V.6, V.17 | Exact regions m=4,5; restricted regions m=6; erasure endpoint m=4–7; constructive inclusion all integers m>1 |
+| Rényi XOR and reciprocal Petz CNOT | HGT arXiv:2305.02589, V.5, V.6, V.17 | Exact regions m=4,5; same-half and restricted regions m=6; erasure endpoint m=4–7; constructive inclusion all integers m>1 |
 | Qubit capacity horizon | #18, QUANTUM_HORIZON.md | Not started |
 | Fisher information and secret key | #18, FISHER_KEY.md | Not started |
 | Secret key at rank ≤4 | #18, RANK_FOUR.md | Not started |
@@ -1468,3 +1468,672 @@ No novelty or unrestricted order-six lower-bound claim. The first
 unresolved unrestricted integer case of the two-branch inequality
 in this stack remains m=6. For m=7 the erasure upper and its equality
 test are already proved; the two-branch necessity is not.
+
+## Sixth-order Walsh profile: unrestricted reduction, not a proof of V.5
+
+**Scope.** The V.5 results for orders four, five and the two restricted
+sixth-order classes above are unchanged. This layer targets arbitrary
+finite quantum inputs at order six. It removes dimension and one
+entropy branch from a *sufficient* test. Neither scalar test below is
+assumed or asserted as an established inequality.
+
+**Exact profile.** Set A and B to the normalized total and contrast
+from `Side`. Write `l = portrait A B = (h,u,v,w,x,y,z,q)` for the
+real cyclic traces of
+
+    AAAAAA  AAAABB  AAABAB  AABAAB  AABBBB  ABABBB  ABBABB  BBBBBB.
+
+Here h=1, and W=diag(1,6,6,3,6,6,3,1). The price p=32K₆ is the
+weighted sum of the eight entries. The XOR price of independent inputs
+with profiles l and r is **lᵀ W r**, even when neither pair commutes.
+The [weighted Walsh matrix](FormalResearch/Quantum/SixSpectrum.lean)
+D is the linear map `Spectrum.walsh`; D²=32 I and DᵀW D=32 W.
+[The block computation](FormalResearch/Quantum/SixWalsh.lean) gives
+
+    portrait (diagDual A B) (biasDual A B) = 2 D l,
+    portrait (dualA A B p) (dualB A B p) = D l / p.
+
+To compute a row of D, start with a plus sign and flip it after each
+B of the indexing word. The two diagonal blocks in its doubled
+product have traces equal to the traces of the products of A±B with
+this sign sequence and its negative. A final square root is moved to
+the front by cyclicity; no inverse is used at a zero eigenvalue.
+Pair the two expansions and collect even words up to cyclic rotation.
+
+**Two relaxations.** In [SixCuts](FormalResearch/Quantum/SixCuts.lean)
+the linear tests x≥z, x−2y+z≥0, v+w≥y+z and the PSD tests
+
+    [h  2u    v]         [q  2x    y]
+    [2u 2(x+z) 2y]   and [2x 2(u+w) 2v]
+    [v  2y    z]         [y  2v    w]
+
+hold both on l and on D l/p. They are necessary, not claimed
+sufficient for quantum representability. The PSD tests are squared
+Frobenius norms of a·AAA+b·(ABB+BBA)+c·BAB and the exchanged cubic
+for all real a,b,c. Their joint predicate with h=1 and price p is
+`Spectrum.Window`.
+
+Put f(t)=1+15t+15t²+t³. Given t,v in [0,1] with f(t)f(v)=32, the
+weaker `Spectrum.Poly` at p=f(t) keeps just six inequalities on l
+and six on D l/p. Besides the three linear tests above they are
+u−4v_word+3w≥0, the first quadratic form at (−3t,1,1) and the
+second at (−1,t,−t). On the reflected vector replace t with v.
+Thus for fixed parameters only two linear equations and twelve
+linear inequalities per profile remain.
+
+[SixReduction](FormalResearch/Quantum/SixReduction.lean) proves:
+if lᵀ W r ≤ f(ts) for all parameters 0≤t,s≤1 with f(t)f(s)≥32
+and profiles in the above windows (or even just their polytopes),
+then **both** branches of HGT (V.15) hold at six for arbitrary priors
+and all dimensions. The reflected triple (32/p,32/q,32r_price/(pq))
+accounts for the other branch. Equivalently a failure of the original
+two-branch bound would force a finite polynomial obstruction
+(`hgt_V5_six_countercertificate`). The reverse implication is **not**
+proved: a bad point of the relaxation may have no quantum realization.
+This is separate from results with a commuting input, regardless of
+the range of orders covered by those results.
+
+**Numerical controls, not proofs.** Run the same full build, audit,
+kernel replay and imports as above plus:
+
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_six_walsh.py --vertices
+
+The script derives D independently by signed subset expansion, checks
+480 raw block profiles and 240 independent complex XOR prices, and
+enumerates floating-point intersections for 190 parameter pairs
+(444,003 vertex pairs here, maximum absolute deviation of the maximum
+from the BSC price < 2·10⁻¹⁴). NumPy suffices without `--vertices`;
+the finite sweep uses SciPy. It is not a continuous-parameter
+certificate. Removing the reflected constraints is genuinely weaker:
+at t=s=1/4 the rational profile
+(448,164,54,32,54,32,54,25)/448 passes the six direct cuts but exceeds
+f(ts) by 3747/50176. Its raw reflected x−2y+z is −1/16, so it
+cannot be a quantum counterexample.
+
+**Recovery.** Cumulative 3,119 local build jobs, 1,383 named axiom
+checks under the three standard axioms only, imports, prohibited-token
+scan and fresh replay. Next target: a polynomial certificate uniform
+in the parameters. First try the square t,s≥1/2 by centering each
+profile at (1,t,t,t,t²,t²,t²,t³), controlling a single quadratic form
+by products of Gram and commutator margins, then polarizing.
+
+## Unrestricted order-six result on two entire entropy squares
+
+**This is an unconditional theorem on a restricted set of entropies,
+not a conditional claim about the preceding relaxation.** Let
+
+    L = ln 2,    C = ln(256/99)/5 = 0.1900115… nats = 0.2741286… bits.
+
+If H,G are **both** in [0,C] or **both** in [L−C,L], HGT (V.15)
+holds at order six without any restriction on the input class.
+In particular both input pairs may be noncommuting, mixed, outside
+the doubled-commuting class, of arbitrary finite dimension and with
+arbitrary priors. See [SixSquareHGT](FormalResearch/Quantum/SixSquareHGT.lean):
+
+* `hgt_V5_six_squares` is the fair-input specialization starting from
+  four complex PSD trace-one branches. `squares_bound` needs only
+  that the two subnormalized pairs each have total trace one.
+* `hgt_V5_six_squares_minimum` proves attainment by fair qubit
+  inputs at every prescribed pair in the two squares, against all
+  finite competitors. `low_square_sharp` and `high_square_sharp`
+  give iff tests. Apart from an endpoint input (entropy 0 on the
+  lower square, L on the upper), both inputs must have
+  `ClassicalShape` or both `DualShape`, respectively.
+* [PetzSixSquares](FormalResearch/Quantum/PetzSixSquares.lean)
+  transfers through the exact chain rule. Both the sixth-order
+  sandwiched XOR region and the reciprocal one-sixth Petz CNOT region
+  are exactly their scalar bands on these squares. Every attainable
+  triple has a fair 3-by-2 realization. This concerns three numbers,
+  not a compression of the channels. No printed conjecture is
+  attributed to (V.17) itself.
+
+**Proof.** Write p=f(t) and W=t(1−t). The cutoff is t≥1/2,
+or p≥99/8; reflection replaces p with 32/p. Center each profile
+at b(t)=(1,t,t,t,t²,t²,t²,t³). With the same word names as above set
+
+    a = t−(2u+2v+w)/5,    b = q−t³,
+    c = u−w, d = u−4v+3w, e = x−z, g = x−4y+3z.
+
+These six numbers are nonnegative by the smooth envelope and
+commutator squares. Write X for this vector (the last entry is
+named f in Lean). The inner product inherited from the word
+multiplicities has quadratic form
+
+    Q(X) = 30a²−2ab+(16/15)b²
+           +(21/8)(c²+e²)+(3/4)(cd+eg)+(9/40)(d²+g²).
+
+[Seven supports](FormalResearch/Quantum/SixBallQuantum.lean)
+give the [polynomial certificate](FormalResearch/Quantum/SixBall.lean)
+
+    Q(X)+(a²+b²)/125 ≤ W(30a+b).
+
+The supports are three homogeneous cubic tests at the BSC point,
+two signed commutator tests, and two reflected tests. Each is
+multiplied by a linear form with nonnegative integer coefficients.
+After subtracting these products from 100000 times the proposed
+slack, all 27 nonconstant coefficients are positive (minimum 160).
+The multipliers were found by linear programming; Lean checks the
+actual seven products and polynomial arithmetic. No numerical
+oracle is used in the proof.
+
+For profiles with parameters t,s and offsets X,Y the exact deficit is
+
+    f(ts)−p_XOR = W(s)(15a_X+s b_X)+W(t)(15a_Y+t b_Y)−⟨X,Y⟩.
+
+[Polarization](FormalResearch/Quantum/SixPolarBound.lean) bounds
+2 W(t)W(s) times this deficit from below by
+
+    [W(s)²(a_X²+b_X²)+W(t)²(a_Y²+b_Y²)]/125.
+
+At zero width the corresponding offset vanishes. Otherwise equality
+forces both smooth envelopes to saturate, recovering the matrix
+equations. Reflecting both inputs proves the other square.
+
+**Recovery.** Same build, named audit, imports, prohibited-token scan
+and fresh replay; 3,131 jobs, 1,434 named checks using only the three
+standard axioms. Run
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_six_squares.py`.
+This recomputes 27 exact rational coefficients, then independently
+checks 200 fair full-rank genuinely noncommuting input pairs outside
+both previous classes in each square and 96 boundary/interior
+targets. Small witness reconstruction errors were below 10⁻¹⁵.
+The earlier one-sided obstruction is also checked in
+[SixNegative](FormalResearch/Quantum/SixNegative.lean).
+
+Next target: strengthen the radius estimate towards t=1/4 using
+reflected cubic supports on short parameter intervals. Unequal
+sides of the entropy midpoint generally need a different argument.
+
+## Same-half theorem at six, including the shared corner
+
+**Unconditional on half of the full entropy square.** For arbitrary
+finite-dimensional, independent binary CQ inputs, suppose H and G
+are both ≤ (ln 2)/2 or both ≥ (ln 2)/2. No assumption of commutation,
+rank, purity or a specific prior. In the notation of Hirche–Guan–
+Tomamichel [arXiv:2305.02589v1](https://arxiv.org/abs/2305.02589v1)
+p. 7, Conjecture V.5, (V.15), both branches hold at order **6**.
+This supersedes the domain restriction in the previous checkpoint.
+Opposite open halves are **not** covered in general.
+
+* [SixHalfHGT](FormalResearch/Quantum/SixHalfHGT.lean)
+  `hgt_V5_six_same_half` specializes to the literal normalized
+  fair-bit hypotheses. `same_half_bound` permits subnormalized
+  branches with total trace one. `hgt_V5_six_same_half_minimum`
+  gives a true minimum at every prescribed pair in this domain,
+  with witnesses on two fair qubits even against arbitrary priors.
+* [SixHalfEntropy](FormalResearch/Quantum/SixHalfEntropy.lean)
+  `low_half_sharp` and `high_half_sharp` prove iff equality. A
+  zero-entropy input on the lower half or an entropy-ln 2 input
+  on the upper gives equality. Otherwise the two low-side shapes
+  must both be classical (commutation and proportional squares),
+  the two high-side shapes both reflected. At H=G=(ln 2)/2,
+  exactly the **union** of these two pairwise conditions works.
+  In particular one cannot simply mix the minimizing types.
+* [PetzSixHalf](FormalResearch/Quantum/PetzSixHalf.lean) transfers
+  through the exact finite-dimensional chain rule:
+  `hgt_V_17_same_half`, `petz_same_half_region`,
+  `sandwiched_same_half_region` and the corresponding
+  `*_same_half_compression` give both scalar bands and fair 3-by-2
+  realizations of all attainable triples, for the reciprocal
+  one-sixth Petz CNOT and order-six sandwiched XOR respectively.
+  The CNOT conclusion is derived, not attributed as a printed
+  inequality in (V.17). Three entropies, not channels, are matched.
+
+**Why the midpoint works.** Use the centered profile (a,b,c,d,e,f)
+of the preceding checkpoint and write F(t)=1+15t+15t²+t³,
+z=F⁻¹(√32) on [0,1], W=t(1−t),
+G₅=120W−240a+8b−45c−3d+45e+3f. The new one-input estimate
+[Sector.center](FormalResearch/Quantum/SixHalfBall.lean) is
+
+    Q(X) + d G₅/10⁶ ≤ W (30a+2z b)       for every z ≤ t ≤ 1.
+
+A strictly positive definite loss in a,b would be false at the
+corner: the reflected extremizer is different from the classical
+one. The product loss is adapted to this degeneracy. On [z,3/10]
+the proof centers four reflected linear supports at z, checking
+their remainders by a rational enclosure
+24795762/10⁸ ≤ z ≤ 24795763/10⁸. A 26-product quadratic
+[identity](FormalResearch/Quantum/SixCenterIdentity.lean)
+recovers the exact slack times a positive polynomial **modulo
+F(z)²−32**. The equality uses the algebraic root, never its
+decimal approximation. [Each multiplier](FormalResearch/Quantum/SixCenterPositive.lean)
+is signed separately. On [3/10,11/20] and [11/20,1] the
+[Belt](FormalResearch/Quantum/SixBelt.lean) and
+[Far](FormalResearch/Quantum/SixFar.lean) proofs use rational
+supports with positive Bernstein remainders. Search and lattice
+basis reduction only found the certificates; they do not justify
+any theorem.
+
+Polarization adds 2W(t)(s−z)b_X to the first loss and the
+swapped term to the second. Away from the common corner one vanishing
+b forces balanced matrices by the odd Gram test. At the corner d=0
+forces the double commutator to vanish; G₅=0 forces commutation
+of the squared reflected total with reflected bias, hence commutation
+after taking the positive square root. See
+[SixHalfComm](FormalResearch/Quantum/SixHalfComm.lean),
+[SixHalfCenter](FormalResearch/Quantum/SixHalfCenter.lean)
+and the two orientations in
+[SixHalfDual](FormalResearch/Quantum/SixHalfDual.lean).
+
+**Recovery.** `lake build` (3,151 jobs),
+`lake env lean FormalResearch/Audit.lean` (1,531 named checks,
+only propext, Classical.choice, Quot.sound), imports, prohibited-token
+scan and `lake env leanchecker --fresh FormalResearch`. Also run:
+
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_six_half.py
+
+With NumPy and SymPy this independently rebuilds the central
+certificate from cyclic words, reading only the 27 multiplier/scale
+polynomials. It also checks 200 fair full-rank noncommuting examples
+in the newly covered halves, outside both previous input classes,
+and explicit center witnesses. Largest recovery error <10⁻¹⁵.
+Classical/classical and pure/pure agree with the midpoint bound to
+roundoff; classical/pure is larger by ~0.01418 nats. Extending just
+the classical formula past 1/2 bit fails on the pure witnesses.
+
+Next target: noncentral pairs straddling (ln 2)/2. The harder
+equality set is the whole seam F(t)F(s)=32. For those pairs both
+classical/classical and reflected/reflected saturate. A natural
+alternative to polarization is to pair direct supports on one
+input with reflected supports on the other.
+
+## Full order-six triangle: Lean reduction + exact rational candidate
+
+**Status distinction.** The same-half, one-sided and endpoint results
+above are still unconditional Lean theorems. The remaining cases of
+Hirche–Guan–Tomamichel [arXiv:2305.02589v1](https://arxiv.org/abs/2305.02589v1)
+p. 7, Conjecture V.5, (V.15), both branches at order 6, reduce in Lean
+to **one scalar certificate family**. Below is a proposed proof of that
+family with a standalone, exact rational-arithmetic checker. Its last
+step has not been verified by the Lean kernel. No floating-point LP,
+finite grid, entropy test or external checker is used as a Lean premise.
+
+### What Lean checks here
+
+[SixTriangle](FormalResearch/Quantum/SixTriangle.lean)
+`hgt_V5_six_of_triangle` proves the literal two inequalities for
+finite PSD pairs of total trace one, given `Triangle`. As before,
+this includes the equiprobable case and does not assume commutation
+of either input. It suffices to bound the joint price by h(ts) for
+input prices h(t), h(s) with product at least 32. The complementary
+branch then follows by reflection. Order the two inputs so t ≥ s,
+put h(t)h(v)=h(k)h(s)=32, and write z₀ for the midpoint,
+h(z₀)²=32. The only domain left is
+
+    z₀ < k ≤ t < 1 ,     0 ≤ s,v ≤ 1 .
+
+This includes the noncentral seam t=k. The endpoint t=1 is handled
+separately. Here h(x)=1+15x+15x²+x³; t,k,s,v are **squared biases**.
+
+Use column offsets X,Y from SixOffset. Denote the matrix of `score`
+by Q and that of `spin` by R, with R²=32I. Write a(t)=(15,t,0,0,0,0)ᵀ,
+e=(0,0,1,0,0,0)ᵀ. With d=1−t,
+
+    r_t = h(t) v(1−v)/(td),
+    C_t = (A_t,B_t,8,8t,0,8d)ᵀ,
+    A_t = (r_t(16+v)−26t/5−46)/31,
+    B_t = (r_t(30v+15)+30t−78)/31,
+    X̄ = R X + td C_t .
+
+The definition of r_t in [SixSpin](FormalResearch/Quantum/SixSpin.lean)
+has no endpoint singularity. X̄ is the reflected offset scaled by
+the original price. Analogously Ȳ corresponds to s and its dual k.
+Let H(t) consist of ten rows: the six coordinate rows, `sGap`/2,
+then `bend₀`, `bend₁`, `bend₂` divided by 100. L(t) is its first
+nine rows. [SixTangent](FormalResearch/Quantum/SixTangent.lean)
+establishes H(t)X, H(v)X̄, H(s)Y, H(k)Ȳ ≥ 0 componentwise.
+
+[SixWedge](FormalResearch/Quantum/SixWedge.lean) gives
+
+    λ = (a(t)ᵀC_k − a(k)ᵀC_t)/(2 r_t)
+      = 15/62 ((r_k/r_t) κ(t,s) − κ(k,v)) ≥ 0,
+    κ(t,s) = 16+t+s+2ts.
+
+For any bilinear form F, [SixPin](FormalResearch/Quantum/SixPin.lean)
+constructs V=`pin F` with C_tᵀV=a(t)ᵀ and
+VC_k=a(k)−λRᵀe/4. [SixCross](FormalResearch/Quantum/SixCross.lean)
+then gives the exact identity, writing p₁₂ for the joint price,
+
+    U = −(Q + λeeᵀ + RᵀV) R / 32,
+    h(ts)−p₁₂ = Xᵀ U Ȳ + X̄ᵀ V Y + λ X_c Y_c .
+
+Thus U nonnegative on the product of the t,k tangent cones and V
+nonnegative on the v,s cones are sufficient. This is precisely
+`Crosses`; `Triangle` requires such a V for all parameters above.
+
+### Proposed certificate for the remaining quantifiers (outside Lean)
+
+The small data file [six_triangle.json](scripts/six_triangle.json)
+contains **integers only** as numerical data. The two polynomial
+matrices M (9 by 9, labels V) and N (10 by 10, labels U) are
+entrywise nonnegative on the triangle. Set
+
+    p=(1−t)/(19/25),  q=(t−k)/(19/25),  w=(k−6/25)/(19/25).
+
+They are nonnegative and sum to 1 since h(6/25)²<32; p>0. For each
+of 55 entries the six integers divided by D multiply the basis
+
+    p², 2pw, w², 2pq, 2qw, q².
+
+All omitted entries are zero. Take F=L(v)ᵀ M L(s) and G=H(t)ᵀ N H(k).
+It remains to show V−F and U−G entrywise nonnegative. Put
+E_t=L(v)C_t and E_k=L(s)C_k. Expanding `pin` and using
+(R C_t)_c=−8r_t gives
+
+    u = a(t)−L(s)ᵀ Mᵀ E_t,     y = a(k)−λRᵀe/4−L(v)ᵀ M E_k,
+    δ = a(t)ᵀC_k−E_tᵀ M E_k,
+    V−F = (euᵀ + yeᵀ)/8 − δeeᵀ/64.
+
+Only 11 entries survive here, so there are 36+11=47 tests.
+
+**Separated variables.** Each entry is a convex combination over
+the six basis terms above, replacing M,N by their respective
+constant control matrices. For each term it is bilinear in
+
+    Z(t) = (1,t,v,A_t,B_t,(E_t)₈,(E_t)₉,1/r_t,t/r_t)ᵀ
+
+and the first seven coordinates of Z(k) (one-based indices).
+Indeed E_t starts with C_t followed by zero, and
+
+    r_k = 2A_k−B_k/15+14/5+2k/5,
+    r_k s = 31A_k+26k/5+46−16r_k.
+
+These identities give exactly the λ expression in the checker.
+The first coordinates homogenize all constants. Evaluating at pairs
+of coordinate vectors recovers the 9 by 7 coefficient matrices
+T_{i,b}, for test i and control b. All 282 entrywise absolute
+sums are at most 19; the largest is 2836900267/155000000.
+
+**Rational enclosure.** For x=(1−t)/(19/25) let Π_i(t) be the
+degree-four univariate Bernstein polynomial in x with controls
+row i of the JSON field Q (here i=0,…,8, unrelated to the score
+matrix). The checker proves Π₀>0 and, writing ε=1/32000,
+
+    |Z_i(t)−Π_i(t)/Π₀(t)| ≤ ε x,   |Z_i|, |Π_i/Π₀| ≤ 2.
+
+Here is why its univariate checks suffice. Put g=v/d. Then
+
+    h(t) g (15 + 15dg + d²g²) = 31+16t+t²
+
+by the complementary price equation, strictly increasing on g≥0.
+Bracket g by 1/10+d(J(x) ± 1/200000000) using the rational quartic
+J in the script. Its denominator and the lower bracket are positive;
+substitution gives opposite signs on [0,1]. From the same equation
+
+    A_t = (5 h(t)g−t²−10t−5)/(5t),
+    B_t = d²(1−h(t)g³)/t.
+
+A increases with g, B decreases. The checker verifies A_lower≥0
+and r_lower>0. Substitute these intervals with the appropriate
+signs in the two remaining rows of E_t and the reciprocal terms.
+The script certifies the two enclosure inequalities coordinate by
+coordinate after clearing positive denominators. For a polynomial
+Σ a_j x^j, the coefficients tested are Σ_{j≤i} a_j binom(N−j,i−j),
+i=0,…,N. They multiply x^i(1−x)^(N−i). Nonnegativity suffices;
+when strict positivity is required both endpoint controls are positive.
+The bound by two follows from the raw coordinate control ratios.
+
+**Bivariate sign check.** Replacing both Z vectors by Π/Π₀ costs
+at most 2·19·ε(p+(p+q)) < (2p+q)/760 per test by telescoping the
+two factors. The exact integer convolution in the checker verifies
+every ordinary monomial coefficient of
+
+    Σ_b basis_b Π(t)ᵀ T_{i,b} Π(k)
+       − (2p+q)(p+q+w) Π₀(t) Π₀(k)/760,
+
+using the first seven entries on the right. Homogenize by
+x_t=p, 1−x_t=q+w, x_k=p+q, 1−x_k=w. All 47·66=3,102 coefficients
+of degree ten are nonnegative, just three are zero, and all 47
+p¹⁰ coefficients are positive. This would give strict positivity
+of all residuals on the required domain. In particular vanishing
+of the deficit would force X=0 or Ȳ=0. This last claim and its
+translation to equality conditions are **not yet** Lean results.
+
+### Recovery
+
+    lake build
+    lake env lean FormalResearch/Audit.lean
+    python3 scripts/check_imports.py
+    lake env leanchecker --fresh FormalResearch
+    python3 -B scripts/check_six_triangle.py
+
+Local Lean results: 3,157 jobs; 1,565 named checks, only propext,
+Classical.choice, Quot.sound; fresh replay, imports and prohibited
+token scan passed. [check_six_triangle.py](scripts/check_six_triangle.py)
+requires SymPy. 44 univariate numerator/denominator checks, maximum
+degree 74, and the 3,102 coefficients above passed. Dropping all V
+products gives a rejected certificate (second U residual); this
+is a negative control, not a counterexample to the inequality.
+The LP that suggested the data is not needed to replay the checks.
+Next: prove the enclosures and the rational matrix convolution in
+Lean, then eliminate `Triangle` and transfer sharpness to the
+reciprocal Petz region. This is one order only, not a real-order
+or unrestricted-parameter claim.
+
+## Kernel certificate, I: packing and the full continuous lift error
+
+**Status.** The one-dimensional approximation step is now entirely
+in Lean, including a proof of the digit evaluator itself. This is
+progress toward `Triangle`, not a discharge of that hypothesis yet.
+The earlier quartic approximation remains a separate reproducible
+witness; the kernel route uses *sextics* to allow a looser and
+simpler error estimate in the two-variable step.
+
+* [PackedDigit](FormalResearch/Quantum/PackedDigit.lean) through
+  [PackedForm](FormalResearch/Quantum/PackedForm.lean) prove a
+  signed-coefficient test. For a finite list of terms (i,c), pack
+  Σ c B^i with 2 Σ |c| < B. Any negative coefficient after grouping
+  at the lowest position would force its residue into the upper
+  half. Strip the lowest digit, divide by B and induct. The real
+  evaluation is therefore nonnegative for **any** nonnegative
+  assignment to exponent positions. Products encode the bivariate
+  powers X^a Y^b at index a+rb; a separate bound ensures a<r,
+  so positions add without wrap. The potentially enormous formal
+  lists occur only as existential witnesses; only sums, sizes,
+  degree bounds and digit tests are reduced.
+* [PackedChart](FormalResearch/Quantum/PackedChart.lean) uses
+  kernel integer reduction on the explicit homogeneous sextics
+  (`chart`) and the earlier quartic root bracket. Specifically
+  `equation_test`, `A_test`, `ratio_test`, `gNumerators`,
+  `error_test`, and `shade_both` in SixLiftOrder. Width 64 and
+  B=2^512 are **checked** to suffice; the formal real argument
+  does not depend on an external polynomial library.
+* [SixBracket](FormalResearch/Quantum/SixBracket.lean) through
+  [SixCard](FormalResearch/Quantum/SixCard.lean) connect the
+  tests to the true implicit complementary price root, its cap,
+  the two mixed rows (opposite interval endpoints where needed),
+  and both reciprocal coordinates. `chart_data` proves that for
+  z=a/(a+b)=(1−t)/(19/25) with a≥0, b>0, the nine lifts satisfy
+
+      Π₀(a,b)>0,   |Z_i(t)| ≤ 2,   |Π_i(a,b)| ≤ 2Π₀(a,b),
+      1500000 (a+b) |Π_i(a,b)−Π₀(a,b) Z_i(t)| ≤ a Π₀(a,b).
+
+* [SixLens](FormalResearch/Quantum/SixLens.lean) `makeLens`
+  realizes both certificates for the complete required triangle,
+  including t=k. Put X=(t−k)/(1−t), Y=(k−6/25)/(1−t).
+  Use (a,b)=(1,X+Y) on the left and (1+X,Y) on the right.
+  Thus both absolute approximation errors after normalization
+  are bounded by (2+X)/(1500000 (1+X+Y)).
+
+Local Lean: `lake build` (3,169 jobs), `lake env lean
+FormalResearch/Audit.lean` (1,645 named checks; only propext,
+Classical.choice, Quot.sound), imports, prohibited-token scan
+and `lake env leanchecker --fresh FormalResearch`. Additional check:
+
+    python3 -B scripts/check_six_chart.py
+
+SymPy reads the sextics directly from the Lean file. All 44
+univariate tests pass (maximum degree 34), and the previous 55
+products work with these new lifts too: all 5,640 degree-fourteen
+coefficients pass with charge (2p+q)/1000. The independent quartic
+checker still reproduces all 3,102 signs and rejects the broken
+control. Next: propagate analytic errors through the two bilinear
+forms, verify each signed residual in the kernel, then connect
+those signs to the general matrix inequality.
+
+## Kernel certificate, II: full HGT (V.15) at order six
+
+**The triangle hypothesis is now discharged.** This supersedes
+the domain and status restrictions in the two previous checkpoints.
+For [Hirche–Guan–Tomamichel, arXiv:2305.02589v1](https://arxiv.org/abs/2305.02589v1),
+p. 7, Conjecture V.5, (V.15), at **α=6**, both inequalities hold
+for all finite binary classical–quantum states under the stated
+independence and normalization. No commutation, spectral, rank,
+purity, input-class or entropy-region restriction. No statement
+here about the other real orders or priority.
+
+* [SixFull](FormalResearch/Quantum/SixFull.lean)
+  `hgt_V5_six` uses the physical fair-bit inputs and explicit
+  independent XOR blocks. `full_bound` even allows arbitrary priors,
+  including zero-weight branches. In nats put L=ln 2, H and G the
+  two sandwiched down-arrow conditional Rényi entropies, Z the same
+  entropy for the output parity conditional on both side registers.
+  Let b(u)=−ln(u⁶+(1−u)⁶)/5, i=b⁻¹ on [0,½], u∗v=u+v−2uv. Then
+
+      H+G ≤ L ⇒ Z ≥ b(i(H)∗i(G)),
+      H+G ≥ L ⇒ Z ≥ H+G−L+b(i(L−H)∗i(L−G)).
+
+  `hgt_V5_six_minimum` proves the exact minimum at **each**
+  prescribed (H,G) in the full square. Fair qubit inputs attain it
+  against even arbitrary-dimensional arbitrary-prior competitors.
+* [PetzSixFull](FormalResearch/Quantum/PetzSixFull.lean)
+  `hgt_V_17_full_six` proves the corresponding Petz up-arrow
+  **1/6** upper bound for the CNOT expression in (V.17), via the
+  already proved finite-state match and chain rule. As before this
+  is an implication of (V.15), not a claim that the source prints
+  this additional scalar conjecture separately.
+  `sandwiched_full_six_region`, `petz_full_six_region` and both
+  `*_full_six_compression` give exact iff scalar regions between
+  the two extremal expressions. Every attainable triple can be
+  realized with fair bits and side registers of dimensions **3,2**.
+  This preserves three entropy numbers, not channel equivalence.
+
+### Proof of the remaining two-variable signs
+
+[Sparse nets](FormalResearch/Quantum/SixMultipliers.lean) encode
+the same 55 products as the independent witness. In the coordinates
+of `Lens`, write S=1+X+Y and E=(2+X)/(1500000 S). For a real
+quantity r and chart denominator D, the kernel maintains
+
+    |r| ≤ m,   |model| ≤ m D,   |model − rD| ≤ e D E.
+
+The lift leaves have (m,e)=(2,1); the exact nonnegative triangular
+weight polynomials have (largest control,0). Addition sums the two
+budgets. Multiplication uses (m₁m₂,e₁m₂+m₁e₂), by subtracting one
+factor at a time. See [SixNearVal](FormalResearch/Quantum/SixNearVal.lean)
+and [SixInk](FormalResearch/Quantum/SixInk.lean). The final
+denominator is the product of the two chart denominators and S².
+
+[SixEngineReal](FormalResearch/Quantum/SixEngineReal.lean)
+`change_real` and `loss_real` prove the encoded quantities are
+**exactly** n times the tested entries of V−F and U−G respectively.
+Here n=64·18600·10¹² for V−F, and 32·75² times as much for U−G.
+The code clears the denominators of the spin (75), metric (120),
+wedge (62), two rows (100 each) and interpolation controls (10⁸).
+[SixSign](FormalResearch/Quantum/SixSign.lean) `Ink.positive`
+uses two checked facts:
+
+    e < 1500 n,    1000 S model − (2+X)nD ≥ 0.
+
+The strict inequality pays for the **whole** approximation error.
+The polynomial on the right is tested at radix 16 with B=2^224
+by the proved packed evaluator, not by inspecting sampled values.
+[SixTests](FormalResearch/Quantum/SixTests.lean) checks every
+entry: the third row and column of V−F (11 distinct entries)
+and all 36 entries of U−G. Off the third row/column the former
+vanishes by the exact pin identity. [SixBasis](FormalResearch/Quantum/SixBasis.lean)
+and [SixCertified](FormalResearch/Quantum/SixCertified.lean)
+lift those facts to all nonnegative offsets, then to the two
+tangent cones, proving `triangle_certificate : Triangle` with
+no hypotheses. In particular `rotated_positive` is strict when
+both offsets are nonzero.
+
+### Reproduce
+
+    lake build
+    lake env lean FormalResearch/Audit.lean
+    python3 scripts/check_imports.py
+    lake env leanchecker --fresh FormalResearch
+    python3 -B scripts/check_six_chart.py
+    python3 -B scripts/check_six_triangle.py
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_six_full.py
+
+Local Lean: 3,184 jobs, 1,727 named checks, only propext,
+Classical.choice, Quot.sound. Fresh replay, imports and prohibited
+token scan passed. Independent SymPy controls: both the original
+quartic and new sextic signs pass. NumPy: [check_six_full.py](scripts/check_six_full.py)
+checks 200 XOR and 200 independently evaluated full CNOT examples
+outside the same halves and the old one-input classes. Each picture
+has 100 fair and 100 biased examples and exercises both branches.
+All are strictly inside the band. Reconstructing the six entropy
+numbers with fair 3-by-2 witnesses errs by <10⁻¹⁵ in this run.
+At eight noncentral seam points both predicted shapes attain the
+same bound, but mixing the two types costs at least 0.00220 nats
+on these controls. These finite checks are not part of the proof.
+Next target: all attaining shapes in the straddling domain.
+
+## Order-six rigidity on the entire square
+
+The crossing cases are now included. In the notation above,
+[SixRigidity](FormalResearch/Quantum/SixRigidity.lean)
+`full_rigidity` says the lower envelope is attained **iff**
+
+1. H or G is 0 or L; or
+2. H+G ≤ L and both inputs have the direct shape; or
+3. H+G ≥ L and both inputs have the reflected shape.
+
+In the interior on H+G=L this is a union of two **pair** tests,
+not an independent choice of shape per input. The theorems
+`direct_sharp` and `reverse_sharp` give the individual branches.
+All of these statements allow arbitrary finite dimensions and priors.
+
+Here are concrete tests. Write Bal(A,B,t) for AB=BA and B²=t A².
+For the direct test take A=P+Q, B=P−Q and t=pick(p), with
+p=32 exp(−5H) and pick the inverse of 1+15t+15t²+t³ on [0,1].
+Equivalently one can use the sandwiched total and bias A,B of the
+sixth-order calculation. For the reflected test use those sandwiched
+A,B; put X=A+B, Y=A−B. Test
+
+    Bal(diag(X,Y), [[0,√X√Y],[√Y√X,0]], pick(32/p)).
+
+The common positive normalization in the doubled matrices is immaterial.
+
+**Why no additional minimizers?**
+[SixCrossSharp](FormalResearch/Quantum/SixCrossSharp.lean)
+uses the strict residual in the rotated part of the proof.
+With both prices interior and t ≥ k > midpoint, zero deficit
+forces the first commutator coordinate to vanish, or the second
+reflected offset to vanish. In the latter case its original
+commutator coordinate is positive; unless t=k, the wedge term
+would force the first commutator to vanish anyway. This gives
+one commuting input in the appropriate picture.
+[SixCritical](FormalResearch/Quantum/SixCritical.lean)
+uses the one-input rigidity theorem twice, with the exact seam
+price exchange p ↔ 32/p. The same-half result closes the rest
+of the interior. [SixFaces](FormalResearch/Quantum/SixFaces.lean)
+uses the opposite erasure bound to settle the degenerate faces.
+
+**Petz, reciprocal order 1/6.**
+[PetzSixRigidity](FormalResearch/Quantum/PetzSixRigidity.lean)
+`hgt_V_17_six_iff` gives the same alternatives directly on the
+given Petz states, not via a quantified change of channel. Use the
+normalized sixth roots U,V (`first`, `second`) and
+c=Tr[(P^(1/6)+Q^(1/6))⁶]. The direct test is
+Bal(U+V,U−V,pick(32/c)); the reflected test uses X=2U, Y=2V
+and pick(c) in the displayed block formula.
+[PetzSixMaximum](FormalResearch/Quantum/PetzSixMaximum.lean)
+`hgt_V_17_six_maximum` proves that at every H,G∈[0,L]
+fair **qubits** jointly attain the maximum against all competitors.
+
+Reproduce with the Lean commands above (3,192 jobs, 1,754 named
+checks). Also run
+
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_petz_sharp.py
+
+The independent reciprocal-order matrix iff control now includes
+six. The 3,025 pairs include erasures, fair qubits of both types,
+biased one-dimensional inputs and rotated complex pure pairs.
+980 predicted equalities (max absolute error <1.3·10⁻¹⁵),
+2,045 strict cases (min slack >0.000143 nats). The previous
+rank-threshold negative control remains active. No numerical
+conclusion is used in Lean. No claim for all real orders.

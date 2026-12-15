@@ -12,7 +12,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Streaming MPHF construction | [#16](https://github.com/mingulov/impwaf/pull/16) | Not started |
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
-| Binary information combining | #18, ERASURE.md | Theorem checked: upper bound, equality iff, two-noise slack certificate |
+| Binary information combining | #18, ERASURE.md | Theorem checked: upper bound, equality iff, optimal one-extra-reading and two-noise slack certificates |
 | Qubit capacity horizon | #18, QUANTUM_HORIZON.md | Not started |
 | Fisher information and secret key | #18, FISHER_KEY.md | Not started |
 | Secret key at rank ≤4 | #18, RANK_FOUR.md | Not started |
@@ -225,3 +225,95 @@ private development snapshots with elaboration failures are superseded.
 The finite-dimensional bound, equality and two-noise results require
 no omitted lemmas. No assertion about priority, the lower conjecture,
 or infinite-dimensional systems follows.
+
+### A sharp certificate with one additional entropy per source
+
+Base: [draft #7, two-probe checkpoint](https://github.com/mingulov/formal-research/commit/0dcb333b0c317ebdc877e8d47f86b7fa8e791ca9).
+All original Lean source files at this head were matched byte-for-byte
+before extending the branch. This refinement is **not** an assumption or
+a claim in [ERASURE §3](https://github.com/mingulov/impwaf/blob/8ae969cc9e3f112bb015583d7bd60d9cd38197e9/research/2026-12-14-crypto-overnight/ERASURE.md).
+
+I rechecked [Hirche–Reeb, p. 15](https://arxiv.org/pdf/1706.09752#page=15)
+against the formal statements. The upper erasure bound is **VII.2,
+(73)**. The lower quantum Mrs. Gerber problem **VII.1, (72)** is not
+proved here. The parity state uses the two product branches for each
+XOR value, not a correlated extension. A CQ state with bias p in (81)
+maps to P = pρ₀, Q = (1−p)ρ₁. Conversely the traces of arbitrary PSD
+branches give those probabilities and a zero-mass branch contributes
+nothing. Thus `binary_xor_von_neumann` allows arbitrary priors, does not
+require conditional states to commute, and covers all finite dimensions.
+`binary_xor_equality` is a classification beyond their BEC example (80).
+
+**Operational statement.** Write L = log 2, h as in (2), and
+Fᵢ(t) = L − H(Xᵢ after a bit flip of probability (1−t)/2 | Rᵢ). Thus
+Fᵢ = Fᵢ(1) is the original deficit. Choose **any** 0 < t,u < 1 and put
+
+    D(t) = L t² − h(t)
+    C(t,u) = max(D(t) h(u), h(t) D(u))
+    W₁ = L F₁(t) − h(t) F₁,   W₂ = L F₂(u) − h(u) F₂.
+
+Then C(t,u) > 0, Wᵢ ≥ 0, and
+
+    H(X₁⊕X₂ | R₁R₂) ≤ L − [F₁ F₂ + W₁ W₂ / C(t,u)] / L.
+
+* [`OneNoise.lean`](FormalResearch/Quantum/OneNoise.lean):
+  `one_noise_erasure` proves Wᵢ = 0 iff that source is an erasure.
+  `binary_xor_one_noise` proves the displayed bound. The two base
+  entropies already occur in (73); only **one** further noisy entropy
+  is used per input. The earlier probe pair did not require the base
+  entropy for its standalone erasure test. Neither test is a statistical
+  estimator: near cancellation one needs accurate entropy values.
+* [`OneNoiseCoins.lean`](FormalResearch/Quantum/OneNoiseCoins.lean):
+  `one_noise_optimal` proves `ValidCap t u c ↔ probeCap t u ≤ c`.
+  Here `ValidCap` means W₁W₂ ≤ c [L F₁₂ − F₁F₂] for **every** finite
+  CQ pair. This is the best constant for this specified product of
+  readings, not an optimality claim over all possible estimators.
+  The necessity proof uses ordinary biased coins with a one-dimensional
+  side system. No external extremizer or optimizer assumption.
+
+**How the constant arises.** Put G(x,y) = L h(xy) − h(x)h(y).
+For x,y in (0,1), compare G(y,x) with G(t,x).
+
+1. If y ≤ t, `kernel_small` gives G(t,x) h(y) ≤ G(y,x) h(t).
+   Also G(u,y) ≤ D(u) h(y), by h(uy) ≤ u² h(y).
+2. If y ≥ t, `kernel_large` gives G(t,x) D(y) ≤ G(y,x) D(t).
+   Now use G(u,y) ≤ h(u) D(y). The first comparison is between
+   values of h at different scales. For the second, the identity
+   (1−x²) G″(t,x) = D(t) − L x² t²(1−t²)/(1−t²x²) reduces the sign
+   test to a difference of two reciprocal affine functions in x².
+   Both use `curvature_crossing` on a function vanishing at 0 and 1
+   with zero initial derivative. The forbidden crossing would reverse
+   the order of the ratios of the two denominators.
+3. `kernel_single` extends the resulting product inequality to
+   signed closed-unit inputs. `UniformAvg.one_slice` and
+   `UniformAvg.one_noise` average twice using the already proved
+   entropy comparison (4). `FullLift.one_signal` removes singularities
+   without degrading the constant.
+4. [`OneNoiseSharp.lean`](FormalResearch/Quantum/OneNoiseSharp.lean):
+   if G(t,x)G(u,y) ≤ c G(x,y) on every interior pair, taking second
+   derivatives at x = 0 forces D(t)G(u,y) ≤ c D(y) for every y.
+   If c < D(t)h(u), the derivative of c D(y)−D(t)G(u,y) becomes
+   strictly positive near 1, contradicting nonnegativity and the value
+   zero at 1. This gives one term in the maximum. Swap inputs for the
+   other term. The limiting argument is encoded using mean value
+   theorems, not a floating-point limit.
+
+**Checks and recovery.** Same pinned toolchain and cache commands as
+above. Run the build, named audit, fresh replay and import check, then:
+
+```sh
+python3 scripts/check_single_probe.py          # Python 3.11+, Decimal
+python3 scripts/check_single_probe_matrix.py   # optional NumPy control
+```
+
+All 11,525 independent scalar checks passed at 110 decimal digits.
+For t = u = 1/2, x = 10⁻⁷, y = 1−10⁻⁷⁰ the product reached about
+99.91% of the predicted cap times G(x,y). The second control uses
+literal CQ direct sums, not the spectral law: 120 complex matrix pairs
+including singular cases gave minimum margin 1.81·10⁻⁵ in L times the
+entropy inequality. Another 120 erasure checks had maximum absolute
+discrepancy below 10⁻¹⁴. These are diagnostics, not premises.
+
+Local build: 2,956 jobs, 355 named checks using only propext,
+Classical.choice and Quot.sound. Direct-import check, prohibited-token
+scan and the older rational interval controls passed. Fresh kernel replay exited 0.

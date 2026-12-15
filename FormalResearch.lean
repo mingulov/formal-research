@@ -35,3 +35,7 @@ import FormalResearch.Quantum.ProbeCurvature
 import FormalResearch.Quantum.ProbeBounds
 import FormalResearch.Quantum.ProbeCalibration
 import FormalResearch.Quantum.EntropyProbes
+import FormalResearch.Quantum.OneNoiseKernel
+import FormalResearch.Quantum.OneNoiseSharp
+import FormalResearch.Quantum.OneNoise
+import FormalResearch.Quantum.OneNoiseCoins

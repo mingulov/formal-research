@@ -517,3 +517,17 @@ import FormalResearch.Discrete.FanWidePeak
 import FormalResearch.Discrete.FanWideUniversal
 import FormalResearch.Discrete.FanWideDouble
 import FormalResearch.Discrete.FanWideStrict
+import FormalResearch.Discrete.FanDuoRow
+import FormalResearch.Discrete.FanDuoBound
+import FormalResearch.Discrete.FanDuoScore
+import FormalResearch.Discrete.FanDuoMaximum
+import FormalResearch.Discrete.FanDuoExact
+import FormalResearch.Discrete.FanDuoFree
+import FormalResearch.Discrete.FanDuoCoin
+import FormalResearch.Discrete.FanDuoSharp
+import FormalResearch.Discrete.FanDuoMultiple
+import FormalResearch.Discrete.FanDuoProfile
+import FormalResearch.Discrete.FanDuoForest
+import FormalResearch.Discrete.FanDuoDilation
+import FormalResearch.Discrete.FanDuoShift
+import FormalResearch.Discrete.FanDuoCrossing

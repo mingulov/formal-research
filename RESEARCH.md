@@ -3350,3 +3350,113 @@ only propext, Classical.choice and Quot.sound),
 `lake env leanchecker --fresh FormalResearch`,
 `python3 scripts/check_imports.py`, proof-token scan and the
 controls above. No priority claim.
+
+## Pointwise path budgets XXVIII: exact binary comparisons and attained dilation
+
+This continues `ccf5b79c1db44665a3c9124a8855cd87e10b2990`. In XXVII the unrestricted result
+was asymptotic. For **two letters** the following results are exact
+at every finite pair of degrees 2≤d<k. Unless explicitly stated,
+priors on the two parts are arbitrary and independent, 0<P<1,
+and all prices C_j=1/H_j refer to the same table and priors.
+The sampled assignment need not be independent.
+
+### Which binary table is worst?
+
+Put F_j(q)=1−q+q^j. The unrestricted supremum W(2,d,k) is
+F_d(r)/F_k(r), where r is the unique root in (0,1) of
+
+    d − (d−1)r − k r^(k−d) + (k−1)r^(k−d+1) − (k−d)r^k = 0.
+
+**No positive-density input attains it.** A fixed full-row plus
+one-cell support approaches it. See
+[`duo_unique`, `duo_maximum`](FormalResearch/Discrete/FanDuoMaximum.lean)
+and [`duo_exact`](FormalResearch/Discrete/FanDuoExact.lean).
+The proof uses contact and two power tangents; a numerical root
+finder is not part of the proof.
+
+In sharp contrast, if C_d=1 is required, the universal bound is
+
+    C_k ≤ 1/(1−t^d+t^k),   t=(d/k)^(1/(k−d)).
+
+This bound **is attained**, with C_j=1 at every earlier j.
+See [`duo_unit_iff`, `duo_attains`, `duo_gap`](FormalResearch/Discrete/FanDuoSharp.lean).
+The inequality between the two optima is always strict. For
+2→3 this is 27/23 versus about 1.2370. For d→2d (doubling),
+the constrained answer is **exactly 4/3 for every d**, while
+the unrestricted optimum diverges by XXVII. See
+[`duo_double_iff`](FormalResearch/Discrete/FanDuoMultiple.lean).
+
+### A positive-density realization principle
+
+For a binary relation with at most one low row, use the low row
+ratio q. Except for flat cases this is in (0,1). The same q
+works for every degree. Extension and the rejected-mass floor give
+
+    H_j > F_j(q),      H_j − H_k ≤ q^j − q^k    (2≤j≤k).
+
+In the flat cases take q=1/2. Thus H_j−q^j is nondecreasing.
+See [`duo_margin`](FormalResearch/Discrete/FanDuoShift.lean)
+and [`duo_drop`](FormalResearch/Discrete/FanDuoRow.lean).
+Conversely, for **every** 0<x<q<1, put
+
+    P = (q−x)/(2q(1−x)),    α(true)=P(1−x),    β(true)=1−Pq.
+
+Here α is the center prior and β the leaf prior. The equality
+relation on these two coins has true density P∈(0,1/2), and
+H_j=min(1,1−x+q^j) simultaneously at all j≥2. This is a genuine
+primal/dual identity, not a row-degree relaxation. See
+[`duo_coins`](FormalResearch/Discrete/FanDuoCoin.lean).
+
+Two simultaneous consequences are stronger than pairwise bounds.
+
+* With x=1−H_d+q^d the replacement preserves the exact price at
+  the chosen pivot d, costs weakly less at every earlier j≥2
+  and weakly more at every later j. The implications are at
+  the level of actual feasible caps.
+* Instead choose 1−H₂+q²<x<q. **One** binary equality law
+  strictly increases every price at j≥2 and every ratio C_k/C_j
+  at 2≤j<k. The binary comparison order has no maximal element.
+
+See [`duo_crossing`, `duo_no_maximal`](FormalResearch/Discrete/FanDuoCrossing.lean).
+Neither replacement is required to preserve density.
+
+### Heterogeneous forests, not separate worst cases
+
+With C_d=1 and a finite list v_i≥d of output degrees, the sharp
+universal cap for their disjoint union on binary inputs is
+
+    max_{0≤q≤1}  1/∏_i (1−q^d+q^(v_i)).
+
+It is attained on one equality table, by taking x=q^d. The
+optimization uses **one common q**; multiplying separately
+optimized losses is generally wrong. For instance v=(2d,3d)
+would require q^d=1/2 and q^d=1/√3 simultaneously. See
+[`profile_tariff`](FormalResearch/Discrete/FanDuoProfile.lean),
+[`duo_forest_iff`](FormalResearch/Discrete/FanDuoForest.lean) and
+[`duo_forest_attained`](FormalResearch/Discrete/FanDuoDilation.lean).
+
+For v_i=d r_i and arbitrary r_i≥2, substitution y=q^d shows
+that this **equals the ordinary unrestricted universal price of
+the undilated profile (r_i), over all finite alphabets**.
+In fact one genuine binary equality table at positive density
+realizes the entire cap predicate for that unrestricted problem:
+[`duo_dilation_iff`, `duo_universal_attained`](FormalResearch/Discrete/FanDuoDilation.lean).
+This is an identity of optimal costs between different problems,
+not a binary reduction for unrestricted degree jumps on large
+alphabets.
+
+### Checks and recovery
+
+`python3 -B scripts/check_duo.py --lp` checked 2,024 rational
+polynomial probes, 16,192 calibrations and 2,024 joint products;
+1,344 single-star and 12 joint forest LPs used 132,364 active
+cylinder constraints, checking 672 contrasts and 672 crossings.
+The LPs enumerate fitting assignments and use no factorization of
+their probabilities. The rational and numerical checks are separate
+controls. The 14 proof modules from FanDuoRow to FanDuoCrossing
+passed the pinned `lake build` (3,061 cached and built jobs),
+`lake env lean FormalResearch/Audit.lean` (1,977 named checks;
+only propext, Classical.choice and Quot.sound),
+`lake env leanchecker --fresh FormalResearch`,
+`python3 scripts/check_imports.py`, proof-token scan and the
+controls above. No priority claim.

@@ -30,28 +30,36 @@ theorem edge_expectation (hr : r = k+3) (t : Law (Rules q k J)) :
   rw [← t.av_const ((1-(r:ℝ)*r/Fintype.card J)*(tax r/9^q))]
   exact t.av_le (fun T => sheet_mean hr T)
 
-theorem cycle_expectation (hr : r = k+3) {t : Law (Rules q k J)}
-    (gain : Gain r m d t)
+theorem cycle_budget {v : ℝ} (hr : r = k+3) {t : Law (Rules q k J)}
+    (gain : Budget r m v t)
     (tail : (uniform (Spot (m+2) r → J)).av (weightBad J (charge r)) ≤
-      (clockFactor^d)^q / ((9:ℝ)^(r-1))^q) :
+      v / ((9:ℝ)^(r-1))^q) :
     (withAtlas t).av (fun w => cycleD r m (graphAt w)) ≤
-      2 * r.factorial * (clockFactor^d)^q * (tax r/9^q)^(r*(m+2)) := by
+      2 * r.factorial * v * (tax r/9^q)^(r*(m+2)) := by
   let a := withAtlas t
   let u := uniform (Spot (m+2) r → J)
   have h (w : Roll k q J) : cycleD r m (graphAt w) = u.av (fun x => rollout x w) :=
     cycle_mean hr m _ _
   simp_rw [h]
   rw [Law.av_comm _ _ (fun w x => rollout x w)]
-  refine (u.av_le (fixed_gain hr gain)).trans ?_
+  refine (u.av_le (fixed_budget hr gain)).trans ?_
   rw [Law.av_scale,Law.av_scale,Law.av_add,Law.av_const,Law.av_scale]
   have z := (le_div_iff₀ (by positivity)).mp tail
   rw [mul_comm] at z
   have P := tax_pos r
   calc
-    _ ≤ r.factorial * ((tax r/9^q)^(r*(m+2)) * ((clockFactor^d)^q + (clockFactor^d)^q)) :=
+    _ ≤ r.factorial * ((tax r/9^q)^(r*(m+2)) * (v + v)) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (add_le_add_right z _)
         (by positivity)) (by positivity)
     _ = _ := by ring
+
+theorem cycle_expectation (hr : r = k+3) {t : Law (Rules q k J)}
+    (gain : Gain r m d t)
+    (tail : (uniform (Spot (m+2) r → J)).av (weightBad J (charge r)) ≤
+      (clockFactor^d)^q / ((9:ℝ)^(r-1))^q) :
+    (withAtlas t).av (fun w => cycleD r m (graphAt w)) ≤
+      2 * r.factorial * (clockFactor^d)^q * (tax r/9^q)^(r*(m+2)) :=
+  cycle_budget hr (gain_budget gain) tail
 
 theorem mean_edges (hr : r = k+3) (q : ℕ) (p : Law Trice) :
     (1-(r:ℝ)*r/Fintype.card J)*(tax r/9^q) ≤

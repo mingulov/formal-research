@@ -94,4 +94,16 @@ import FormalResearch.Discrete.PackedBatch
 import FormalResearch.Discrete.PackedCopies
 import FormalResearch.Discrete.PackedDense
 import FormalResearch.Discrete.PackedLee
+import FormalResearch.Discrete.PackedMoments
+import FormalResearch.Discrete.PackedParity
+import FormalResearch.Discrete.PackedDictionary
+import FormalResearch.Discrete.PackedCurve
+import FormalResearch.Discrete.PackedField
+import FormalResearch.Discrete.PackedSpread
+import FormalResearch.Discrete.PackedLayer
+import FormalResearch.Discrete.PackedVector
+import FormalResearch.Discrete.PackedAllowance
+import FormalResearch.Discrete.PackedPower
+import FormalResearch.Discrete.PackedCredit
+import FormalResearch.Discrete.PackedShort
 import FormalResearch.Discrete.TightLee

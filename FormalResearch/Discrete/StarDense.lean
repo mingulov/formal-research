@@ -24,17 +24,17 @@ def DenseHit (r l N : ℕ) (s p₀ : ℝ) : Prop :=
 
 variable {s : ℝ}
 
-theorem gain_witness (hr : r = k+3) (hs : 0 ≤ s)
-    [Fintype J] [Nonempty J] {T : Law (Rules q k J)} (gain : Gain r m d T)
+theorem budget_witness {v : ℝ} (hr : r = k+3) (hs : 0 ≤ s)
+    [Fintype J] [Nonempty J] {T : Law (Rules q k J)} (gain : Budget r m v T)
     (size : shades r (m+2) ≤ Fintype.card J)
     (tail : (uniform (Spot (m+2) r → J)).av (weightBad J (charge r)) ≤
-      (clockFactor^d)^q / ((9:ℝ)^(r-1))^q)
-    (cost : 2 * r.factorial * (clockFactor^d)^q < (tax r/9^q/4)^s * (1/4)) :
+      v / ((9:ℝ)^(r-1))^q)
+    (cost : 2 * r.factorial * v < (tax r/9^q/4)^s * (1/4)) :
     DenseHit r (m+2) (Fintype.card J*9^q) s (tax r/9^q/4) := by
   have P := tax_pos r
   have pp : 0 < tax r/9^q := by positivity
   obtain ⟨im,ip⟩ := dense_margin (by omega) (by omega) size
-  have t := (cycle_expectation hr gain tail).trans_lt
+  have t := (cycle_budget hr gain tail).trans_lt
     (mul_lt_mul_of_pos_right cost (pow_pos pp (r*(m+2))))
   rw [mul_assoc ((tax r/9^q/4)^s)] at t
   obtain ⟨w,pe,hit⟩ := select_sheet (withAtlas T) pp (by nlinarith : 1 ≤ r*(m+2)) hs im ip
@@ -47,6 +47,15 @@ theorem gain_witness (hr : r = k+3) (hs : 0 ≤ s)
   rw [Nat.cast_mul] at hit
   exact ⟨Token q J,inferInstance,inferInstance,graphAt w,hg,sheet_order _ _,pe,
     edgeD_lt hg (by omega),(shadow_bounds (by omega) hg gp m).1,hit⟩
+
+theorem gain_witness (hr : r = k+3) (hs : 0 ≤ s)
+    [Fintype J] [Nonempty J] {T : Law (Rules q k J)} (gain : Gain r m d T)
+    (size : shades r (m+2) ≤ Fintype.card J)
+    (tail : (uniform (Spot (m+2) r → J)).av (weightBad J (charge r)) ≤
+      (clockFactor^d)^q / ((9:ℝ)^(r-1))^q)
+    (cost : 2 * r.factorial * (clockFactor^d)^q < (tax r/9^q/4)^s * (1/4)) :
+    DenseHit r (m+2) (Fintype.card J*9^q) s (tax r/9^q/4) :=
+  budget_witness hr hs (gain_budget gain) size tail cost
 
 theorem finite_dense (f : Frame k d e) (hr : r = k+3) (hs : 0 ≤ s)
     (J : Type) [Fintype J] [Nonempty J] (m q : ℕ)

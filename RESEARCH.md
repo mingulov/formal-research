@@ -22,6 +22,122 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## Correlated ternary triggers and a stronger short-cycle bound
+
+For the same ordered densities and simple finite hosts as
+[Lee, Def. 1.2](https://arxiv.org/pdf/2509.08680#page=2), the following
+strengthens the [scalar packing](https://github.com/mingulov/formal-research/commit/66c998a01a405f4f9a5e6eadc13f2105e6438117)
+at selected lengths. For r ≥ 3 and ℓ ≡ 2 mod 4,
+
+    s(C_{rℓ}^(r)) − rℓ ≥ (r−2)/(4ℓ−2).
+
+In particular, at the shortest length covered here,
+
+    s(C_{2r}^(r)) ≥ 2r + (r−2)/6.
+
+See [PackedShort](FormalResearch/Discrete/PackedShort.lean)
+`moment_excess`, `doubled_rank`. At r=3, for instance, this gives
+s(C₆⁽³⁾) ≥ 6+1/6. The earlier uniform bound still applies at every
+length and is stronger for large ℓ. Use the maximum where both apply.
+The new argument does not prove a matching upper bound, a uniform
+linear host-size improvement over the entire range of lengths, or
+attainment at the endpoint.
+
+### Any vector law gives a test
+
+Let t≥1 and draw B independently 3ℓ times from any distribution on
+(F₃)^t. Write ρ = 3^t Pr[∑ B = 0]. Then for all r ≥ 3, ℓ ≥ 2,
+
+    s(C_{rℓ}^(r)) − rℓ ≥ (r−2) (−log ρ) / (t log 9).
+
+The sum here is a **vector sum**: components inside one B need
+not be independent. [PackedCredit](FormalResearch/Discrete/PackedCredit.lean)
+`credit`, `vector_witness`, `vector_excess` use the literal probability
+in [PackedCurve](FormalResearch/Discrete/PackedCurve.lean) `volume`.
+It is positive since a constant list of any support point returns.
+Independent concatenation raises ρ to the corresponding power:
+[PackedPower](FormalResearch/Discrete/PackedPower.lean)
+`volume_pos`, `volume_power`.
+
+Use t copies of each scalar bank, with uniform independent mask
+components but jointly drawn trigger components. Projecting each
+trigger to one coordinate leaves the old elimination proof unchanged.
+Charge each full vector return just once, then charge the conditional
+masks. At a=r−1, D=a(a−1)/2 the resulting two-bank price is
+
+    ρ^(2D) / 9^(a² t).
+
+The deterministic phase cap cancels the 9^(a² t), leaving allowance
+ρ^((r−2)a) relative to the baseline on a·t ternary coordinate pairs.
+See [PackedSpread](FormalResearch/Discrete/PackedSpread.lean)
+`projected_returns`, `joint_price`;
+[PackedLayer](FormalResearch/Discrete/PackedLayer.lean)
+`joint_price_two`; [PackedVector](FormalResearch/Discrete/PackedVector.lean)
+`vector_budget`. The finite chart theorem now accepts a whole-block
+`Star.Budget`, without extracting roots. The original `Star.Gain`
+statements remain special cases. In
+[PackedAllowance](FormalResearch/Discrete/PackedAllowance.lean)
+`vector_host`, `odd_scale`, the ID alphabet is fixed **after** the
+dimension and law; the density and order guarantees here are for
+each fixed length and strict correction separately.
+
+### Dropping a power by a signed product
+
+For n=3ℓ ≡ 2 mod 4, take K of order Q=3^k with k positive odd.
+For a uniform X in K let B be the vector of powers X^j for
+1≤j≤n−2, 3∤j, each expanded in any fixed ternary basis.
+There are 2ℓ−1 field entries, so t=k(2ℓ−1).
+A return forces all power sums through degree n−2 to vanish:
+recover positive multiples of three by Frobenius, and degree zero
+uses n=0 in K. See `curve_moments` and
+[PackedField](FormalResearch/Discrete/PackedField.lean) `curve_bound`.
+
+Here is a direct proof that every returning list has a collision.
+For its entries xᵢ set Dᵢ=∏_{j≠i}(xᵢ−xⱼ). This is also the sum over
+all list entries of the polynomial ∏_{j≠i}(T−xⱼ). Subtracting two
+of these monic polynomials leaves degree at most n−2, hence all Dᵢ
+are equal. If all entries were distinct, their product would be a
+nonzero square since n is even. But pairing the directed factors
+shows that it is (−1)^binom(n,2) times a square. The sign is negative,
+and −1 is not a square since Q≡3 mod 4. See
+[PackedMoments](FormalResearch/Discrete/PackedMoments.lean)
+`product_test`, `slope_equal` and
+[PackedParity](FormalResearch/Discrete/PackedParity.lean)
+`signed_pairs`, `collision`.
+
+Now there are at most n−1 distinct values. To isolate one, multiply
+T−y over the other distinct values. Its degree is at most n−2, so
+summing shows the chosen multiplicity is divisible by three. Thus
+there are at most ℓ distinct values. A dictionary of ℓ letters and
+a map from n positions to its slots give at most Q^ℓ ℓ^n returns,
+even counting redundant encodings. See
+[PackedDictionary](FormalResearch/Discrete/PackedDictionary.lean)
+`triple_count`, `few_letters`, `moment_count`. This yields ρ≤ℓ^n/Q.
+At fixed length the numerator is constant, and arbitrarily large
+odd k give the claimed bound. The formal proof builds a finite host
+for each strict threshold by an explicit exponential comparison in
+`moment_threshold`, `moment_witness`, without any limit interchange.
+
+### Recovery and negative controls
+
+Run the earlier commands plus `python3 -B scripts/check_moments.py`.
+This separate checker enumerates all distinct six-sets by pairing
+ordered halves in fields of orders 3, 9, 27 and 81. Of 296,010
+six-sets at order 27 none return; at order 81 there are 1,296 out of
+324,540,216. Two negative controls use zero plus all (n−1)st roots
+of unity: k=4,n=6 and k=5,n=12. Both give distinct returns through
+degree n−2. Dropping either parity restriction in the collision
+argument is therefore invalid. This does not preclude a different
+construction for those parameters.
+
+The scripts are diagnostic and not trusted. All earlier controls
+were rerun. Local build: 2,703 jobs, 504 named checks with only
+propext, Classical.choice and Quot.sound, fresh kernel replay, imports
+and prohibited-token scan passed. A combined build with the path
+draft at 6a287db passed (2,767 jobs, 854 named checks). The field
+construction uses the already pinned Mathlib Galois field module;
+no version or dependency change is required.
+
 ## Packing every pair of leaves: stronger exponent and dense witnesses
 
 This is a new lower construction for the same simple finite hosts as

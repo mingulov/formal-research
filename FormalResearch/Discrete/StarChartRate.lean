@@ -47,11 +47,24 @@ theorem star_gain (hp : Tuned m p) (q : ℕ) (J : Type) [Fintype J] (r : ℕ) :
     Gain r m d (trials f q J p) :=
   fun _ g z => near_repeat_bound f g (near_of_zero g z) hp q
 
-theorem chart_gain (hr : r = k+3) {t : Law (Rules q k J)} (gain : Gain r m d t)
+/-- A direct allowance for the full collection of q rules. No
+factorization over ternary components is required. -/
+def Budget (r m : ℕ) (v : ℝ) (t : Law (Rules q k J)) :=
+  0 ≤ v ∧ ∀ (x : Spot (m+2) r → J) (g : Role k ≃ Fin r), faults J x = 0 →
+    t.av (fun T => (uniform (Codes q (m+2) r)).mass (ReturnRun x g T)) ≤
+      v / (9^(r*(m+2)))^q
+
+theorem gain_budget {t : Law (Rules q k J)} (gain : Gain r m d t) :
+    Budget r m ((clockFactor^d)^q) t := by
+  have P := clockFactor_pos
+  refine ⟨by positivity,fun x g h => ?_⟩
+  simpa only [div_pow] using gain x g h
+
+theorem chart_budget {v : ℝ} (hr : r = k+3) {t : Law (Rules q k J)} (gain : Budget r m v t)
     (x : Spot (m+2) r → J) (g : Role k ≃ Fin r) :
     (withAtlas t).av (chartsRate x g) ≤
       (tax r / 9^q)^(r*(m+2)) *
-        ((clockFactor^d)^q + ((9:ℝ)^(r-1))^q * weightBad J (charge r) x) := by
+        (v + ((9:ℝ)^(r-1))^q * weightBad J (charge r) x) := by
   let a := uniform (Atlas k J)
   let h (T : Rules q k J) := (uniform (Codes q (m+2) r)).mass (ReturnRun x g T)
   have he : (withAtlas t).av (chartsRate x g) = a.mass (Sealed x g) * t.av h := by
@@ -64,18 +77,27 @@ theorem chart_gain (hr : r = k+3) {t : Law (Rules q k J)} (gain : Gain r m d t)
   have vn : 0 ≤ t.av h := sum_nonneg fun T _ => mul_nonneg (t.nn T) (Law.mass_nonneg _ _)
   have B := sealed_cost hr (by omega) g x
   have P := tax_pos r
-  have c := clockFactor_pos
+  have c := gain.1
   rw [he]
   by_cases z : faults J x = 0
-  · have u : t.av h ≤ (clockFactor^d / 9^(r*(m+2)))^q :=
-      gain x g z
+  · have u : t.av h ≤ v / (9^(r*(m+2)))^q :=
+      gain.2 x g z
     refine le_trans (mul_le_mul B u vn (sn.trans B)) ?_
-    rw [scale_ratio,weightBad,z,pow_zero,mul_one,if_neg (by omega),mul_zero,add_zero]
+    rw [weightBad,z,pow_zero,mul_one,if_neg (by omega),mul_zero,add_zero,
+      div_pow,← pow_mul,← pow_mul,Nat.mul_comm q]
+    exact le_of_eq (by ring)
   have u : t.av h ≤ ((9:ℝ)^(r-1)/9^(r*(m+2)))^q :=
     t.av_bound (fun T => fully_guarded g x T)
   refine le_trans (mul_le_mul B u vn (sn.trans B)) ?_
   rw [scale_ratio,weightBad,if_pos (by omega)]
   exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (by positivity)) (by positivity)
+
+theorem chart_gain (hr : r = k+3) {t : Law (Rules q k J)} (gain : Gain r m d t)
+    (x : Spot (m+2) r → J) (g : Role k ≃ Fin r) :
+    (withAtlas t).av (chartsRate x g) ≤
+      (tax r / 9^q)^(r*(m+2)) *
+        ((clockFactor^d)^q + ((9:ℝ)^(r-1))^q * weightBad J (charge r) x) :=
+  chart_budget hr (gain_budget gain) x g
 
 theorem chart_return (hr : r = k+3) (hp : Tuned m p) (q : ℕ)
     (x : Spot (m+2) r → J) (g : Role k ≃ Fin r) :

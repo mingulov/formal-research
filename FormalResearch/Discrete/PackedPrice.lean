@@ -60,14 +60,11 @@ def Passed (f : LayoutOf k s) (loc : Role k ≃ Fin r) (u : Fin l → Role k →
   AllReturn f loc u x.1 ∧ differences f loc u x.2.1 = wanted f loc u x.1 ∧
     rays f loc u x.2.2 = owed f loc u x.1 x.2.1
 
-theorem pass_factor (f : LayoutOf k s) (hl : 2 ≤ l) (hu : LocallyClean u) (p : Law Trice) :
-    (halfLaw s J p).mass (Passed f loc u) =
-      ((3:ℝ)^s)⁻¹ * (3^count s)⁻¹ * (lightLaw s J p).mass (AllReturn f loc u) := by
-  refine price_chain (lightLaw s J p)
-    ((uniform (Covers s J)).independent (uniform (Spokes s J)))
-    (AllReturn f loc u) (b:=((3:ℝ)^s)⁻¹ * (3^count s)⁻¹) (fun B z =>
-    differences f loc u z.1 = wanted f loc u B ∧ rays f loc u z.2 = owed f loc u B z.1) ?_
-  intro B
+theorem mask_given (f : LayoutOf k s) (hl : 2 ≤ l) (hu : LocallyClean u)
+    (B : Lights s J) :
+    ((uniform (Covers s J)).independent (uniform (Spokes s J))).mass (fun z =>
+      differences f loc u z.1 = wanted f loc u B ∧ rays f loc u z.2 = owed f loc u B z.1) =
+      ((3:ℝ)^s)⁻¹ * (3^count s)⁻¹ := by
   have a (M : Covers s J) : (uniform (Spokes s J)).mass
       (fun N => rays f loc u N = owed f loc u B M) = ((3:ℝ)^s)⁻¹ := by
     have z := array_uniform loc (atLeaf f) (fun _ => center f) (center_ne f) hl hu (owed f loc u B M)
@@ -80,5 +77,14 @@ theorem pass_factor (f : LayoutOf k s) (hl : 2 ≤ l) (hu : LocallyClean u) (p :
   rw [← b]
   exact price_chain (uniform (Covers s J)) (uniform (Spokes s J))
     (fun M => differences f loc u M = wanted f loc u B) (fun M N => rays f loc u N = owed f loc u B M) a
+
+theorem pass_factor (f : LayoutOf k s) (hl : 2 ≤ l) (hu : LocallyClean u) (p : Law Trice) :
+    (halfLaw s J p).mass (Passed f loc u) =
+      ((3:ℝ)^s)⁻¹ * (3^count s)⁻¹ * (lightLaw s J p).mass (AllReturn f loc u) := by
+  refine price_chain (lightLaw s J p)
+    ((uniform (Covers s J)).independent (uniform (Spokes s J)))
+    (AllReturn f loc u) (b:=((3:ℝ)^s)⁻¹ * (3^count s)⁻¹) (fun B z =>
+    differences f loc u z.1 = wanted f loc u B ∧ rays f loc u z.2 = owed f loc u B z.1) ?_
+  exact mask_given loc f hl hu
 
 end FormalResearch.Discrete.Tight.Packed

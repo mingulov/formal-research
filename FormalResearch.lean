@@ -48,4 +48,14 @@ import FormalResearch.Discrete.StarLee
 import FormalResearch.Discrete.ShadowEntropy
 import FormalResearch.Discrete.ShadowScan
 import FormalResearch.Discrete.ShadowBound
+import FormalResearch.Discrete.StarColors
+import FormalResearch.Discrete.StarShade
+import FormalResearch.Discrete.StarDyedEdge
+import FormalResearch.Discrete.StarFrozen
+import FormalResearch.Discrete.StarToned
+import FormalResearch.Discrete.StarGuard
+import FormalResearch.Discrete.StarMeasured
+import FormalResearch.Discrete.StarScale
+import FormalResearch.Discrete.StarPlan
+import FormalResearch.Discrete.StarOrder
 import FormalResearch.Discrete.TightLee

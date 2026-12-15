@@ -22,6 +22,106 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## Polynomial-size simple hosts realize the linear-rank obstruction
+
+This complements the [necessary size bounds](https://github.com/mingulov/formal-research/commit/2d208c384d51480a9b6ce12fc22015faee76f29b).
+Use d=floor((r−1)/2), κ=1−exp(−2π/√3) and c=−log(κ)/log(9)
+as in the shared-hub theorem below. For **every** fixed r ≥ 3 and
+every 0 ≤ s < d c, there exists a natural B=B(r,s) such that at
+**every** ℓ ≥ 2 some ordinary simple r-graph on N ≤ ℓ^B vertices has
+
+    0 < p < 1,      0 < t < p^(rℓ+s),
+
+where p is ordered edge density and t is the labelled homomorphism
+density of the tight cycle. This is `Star.polynomial_witness` in
+[StarOrder](FormalResearch/Discrete/StarOrder.lean), not a claim about
+a supremum being attained. In particular no fixed additive correction
+works even if witnesses are restricted to polynomial order in the
+length, allowing the polynomial exponent to depend on rank and
+correction (`polynomial_excess`). The gap between necessary and
+sufficient host orders is open here; **B is not uniform in r or s**.
+This construction gives existence, not an efficient search algorithm
+or an assertion that the orders obtained are practical.
+
+### Two obstacles to a polynomial order
+
+The earlier proof lets an ID alphabet tend to infinity at each
+copy count and then lets the copy count tend to infinity. A fixed
+rainbow-role penalty in p is raised to the full length rℓ, and
+charging every collision by one ignores a small phase factor. Either
+cost can suggest an exponential order. Both must be treated.
+
+1. **Static colors, not prescribed parts.** Let Q=2r³ℓ. Use colors
+   in Z/Q; an edge needs r distinct colors with sum zero. Conditional
+   on zero sum, each pair has collision probability exactly 1/Q:
+   a third coordinate absorbs the sum while the chosen two control
+   their difference. See [StarColors](FormalResearch/Discrete/StarColors.lean)
+   `total_collision`, `color_rate`. For each *unordered* valid color
+   set, fix any bijection to the r roles. Reuse the same table rule
+   as before on the resulting roles. The graph is simple, the rule
+   does not use a physical order, and any ordered valid color tuple
+   allows free choice of IDs and all but one phase pair per copy.
+   Thus for q copies,
+
+       p ≥ (1−r²/Q) / (Q·9^q).
+
+   See [StarShade](FormalResearch/Discrete/StarShade.lean) `shade_iff`
+   and [StarDyedEdge](FormalResearch/Discrete/StarDyedEdge.lean)
+   `shade_density`. Consecutive windows differ by replacing a single
+   color. The sum constraint forces that color to be unchanged, so a
+   successful cycle repeats one fixed color tuple, and hence one
+   fixed role layout. [StarFrozen](FormalResearch/Discrete/StarFrozen.lean)
+   and [StarToned](FormalResearch/Discrete/StarToned.lean) charge at
+   most Q^r layouts instead of Q^(rℓ).
+2. **Count phases before discarding repeated IDs.** Even on arbitrarily
+   colliding IDs there are at most 9^((r−1)q) successful phase arrays
+   at fixed roles, IDs and tables. This is the deterministic phase
+   argument, independent of any independence of trigger values.
+   On collision-free IDs the stronger averaged bound from the shared
+   hub applies. With I IDs assume
+
+       rℓ² 9^((r−1)q) ≤ I κ^(dq).
+
+   The collision term then costs no more than the clean term.
+   [StarGuard](FormalResearch/Discrete/StarGuard.lean) `guarded_layout`
+   and [StarMeasured](FormalResearch/Discrete/StarMeasured.lean)
+   `finite_shade` give a deterministic graph on Q·I·9^q vertices with
+
+       t ≤ 2 Q^r κ^(dq) / (Q·9^q)^(rℓ).
+
+   Both density bounds hold on this **same** finite graph.
+
+### Choosing parameters
+
+Set β=1/(κ^d 9^s)>1. Choose q with
+
+    4 Q^r (2Q)^s < β^q ≤ β Q^L,
+
+where L is any fixed integer large enough for the left threshold to
+be ≤ Q^L. Choose I = rℓ² K^q for an integer K ≥ 9^(r−1)/κ^d.
+Bernoulli's inequality yields (1−r²/Q)^(rℓ) ≥ 1/2. Cancelling the
+common factor (Q·9^q)^(−rℓ) now gives the desired strict inequality.
+Since (9K)^q ≤ (β^q)^A for a fixed integer A, the order is bounded
+by a polynomial, with all constants absorbed into ℓ^B because ℓ ≥ 2.
+See [StarScale](FormalResearch/Discrete/StarScale.lean) `covered`,
+`clock_margin`, `color_margin` and [StarPlan](FormalResearch/Discrete/StarPlan.lean)
+`plan`. These choices use no unproved estimates on logarithms or
+unknown asymptotic thresholds.
+
+### Recovery
+
+Use the shared-hub commands below and
+`python3 -B scripts/check_color_order.py`. The control enumerates
+32 zero-sum geometry cases and four actual small simple graphs with a
+fixed table response. One-step physical walks match the direct phase
+tests at 972, 2430, 62208 and 369360 labelled closed walks. These toy
+graphs test the counting argument, not the strict violation. There
+are 90 separate decimal parameter diagnostics through r=32, ℓ=10^12;
+no script is a premise. Local build (2,276 jobs), 328 named checks
+(only propext, Classical.choice and Quot.sound), fresh replay, imports
+and prohibited-token scan passed. The combined build with the path
+draft at 9a59a95 passed (2,332 jobs, 655 named checks).
+
 ## Every fixed simple host eventually beats the edge-power bound
 
 A finite-size refinement of the [two-sided inequality](https://github.com/mingulov/formal-research/commit/c8145792b5508c7367cdfc628de02936334cdc87).

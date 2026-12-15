@@ -2402,3 +2402,89 @@ The prior twenty scripts passed. Local build: 2,574 jobs,
 1,394 named checks under the three-axiom allowlist, imports,
 prohibited-token scan and fresh replay. Combined with e8dddf5:
 3,024 jobs and 1,655 named checks.
+
+## Pointwise path budgets XX: how many indexed intersections?
+
+Continuation of c73eabb1fd80978e6b1da57d26d83b0e8facf3b6. For a 0/1 matrix,
+test a named set of at most k rows by counting the columns in
+their intersection. In the stronger version one can require any
+pattern of positive and negative entries, and can likewise test
+named sets of columns. Margins correspond to k=1.
+
+### A sufficient order in Lean
+
+With n columns, the positive row tests alone suffice whenever
+**n < 2^k**. Two matching matrices have exactly the same columns,
+including their multiplicities, up to a single permutation. Thus
+on uniform alphabets at positive density **every** arity-two
+pattern has exactly the same feasible caps. See
+[FanTestUpper](FormalResearch/Discrete/FanTestUpper.lean)
+`intersection_permutation`, `intersection_prices`.
+
+The combinatorial input is classical: see the minimum volume
+of a nonempty [k]-trade,
+[Ghorbani et al., Lemma 4](https://arxiv.org/abs/1810.02296).
+The proof in [FanTestVolume](FormalResearch/Discrete/FanTestVolume.lean)
+uses a split coordinate. A mismatch in one signature forces
+another with a deficit of the opposite sign. Split the column
+multisets on a row separating these signatures. Both halves still
+have a mismatch and agree on all tests through order k−1, using
+subtraction in the zero half. Finally match equal fibers.
+
+### A two-sided obstruction: intermediate checkpoint
+
+Here is a lower construction for the fork at p=1/3. **This
+checkpoint proves its parity, matching and conditional obstruction
+lemmas, not the general existence of the separating prices yet.**
+The script below tests the entire claim for two finite choices.
+
+Take r even, r>k+1, r≥4. In addition to six fixed atoms, use
+blocks (i,x) with i in r labels and x an even-parity r-bit
+word. Distinguish labels a,b. At columns (j,y) for j=a,b
+use the rule x_j + y_i = δ 1[i=j=a] modulo 2. At other
+blocks use x_j=1 instead. For each test of order ≤k choose
+an unseen label t distinct from a; flipping bits a,t within
+block a on the opposite side identifies the answers at δ=0,1.
+The permutation may depend on the test. Uniform cloning of
+rational block-flat priors keeps both collections of exact counts,
+including complements. See
+[FanTestMatching](FormalResearch/Discrete/FanTestMatching.lean)
+`parity_clone`.
+
+The common set F consists of the two trade blocks and two fixed
+letters. A quiet row has no nontrade bits set, so its two
+remaining bits agree. At δ=1 every pair in F has an owner:
+use an auxiliary row if a block is missing, else choose a quiet
+row. Failure at every i would contradict even parity. At δ=0
+the pair with all-zero and all-one tags in the two different
+blocks has no such owner. See
+[FanTestOwners](FormalResearch/Discrete/FanTestOwners.lean).
+Charge universal and loud rows by center, other words leaving F
+by full mixed pins, and F² by full later pins. If this costs 1,
+the ownerless pair saves strictly by using just the core row's
+mixed pin, provided the core has mass <p. See
+[FanTestFork](FormalResearch/Discrete/FanTestFork.lean)
+`negative_fork`.
+
+### Reproduction and remaining steps
+
+`python3 -B scripts/check_intersection.py` checks rational
+weights, both directions of the hidden-label permutations,
+strict covers and explicit unit samplers at r=4,6 (k=2,4).
+There are 1,124,362 nonzero cylinder checks. These are weighted
+computations, not enumerations of the cloned matrices. The
+respective common denominators are 134,640,000 and 6,127,296,000.
+The shortfalls of the strict covers from 1 are 3/13926400000
+and 3/2491940864000. No claim about sharp size versus order.
+
+To continue, use [FanTestLater](FormalResearch/Discrete/FanTestLater.lean)
+to verify the common mass 1/6 and the outside marker bounds.
+Choose small equal weights for all block and auxiliary rows,
+balance the outside bill with the universal row and the density
+with two fillers. For δ=1 combine high redraw, loud outside
+conditioning, the full core common product and residual words
+allocated to one owner each. Prove the partial pins before
+cloning. The previous twenty-one controls passed. Local build:
+2,591 jobs, 1,445 named checks under the three-axiom allowlist,
+imports, prohibited-token scan and fresh replay. Combined with
+e8dddf5: 3,041 jobs and 1,706 named checks.

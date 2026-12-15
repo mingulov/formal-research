@@ -2947,3 +2947,140 @@ FormalResearch/Audit.lean` (1,759 named checks under the standard
 three-axiom allowlist), `lake env leanchecker --fresh FormalResearch`,
 `python3 scripts/check_imports.py`, prohibited-token scan and
 `python3 -B scripts/check_steps.py --lp` all passed.
+
+## Pointwise path budgets XXV: a free star can incur the full loss in one step
+
+Continuation of 22b79ae2e1f5f3f4c20a4ac0b3b63ee9f9d5956e.
+The small adjacent change in XXIV is not uniform in alphabet size.
+This section concerns the same simultaneous pointwise caps, not the
+entropy inequality. Fix the two priors and the table across every
+comparison. There is no claim of priority.
+
+### Two sharp results
+
+Write H_j=1/C_j, u_j=j^(−1/(j−1)), L_j=1/(1−u_j+u_j^j) for j≥2.
+The sharp universal cap L_j is the one from the first pointwise section.
+
+1. For **each k≥3 and real y**, y<L_k if and only if, for every
+   sufficiently large n, some uniform n×n Boolean relation of
+   density 0<P<1 admits the unit cap at **all degrees 1 through
+   k−1**, but no cap y at degree k. This is
+   [FanJumpSharp](FormalResearch/Discrete/FanJumpSharp.lean)
+   `jump_saturation`, stated with the actual simultaneous pin constraints.
+   For every fixed k>d≥2, max C_k/C_d tends to L_k as n→∞.
+   For arbitrary finite priors the ratio is always **strictly** less
+   than L_k (`jump_strict`). Thus L_k is a supremum and not a maximum,
+   even allowing the alphabet and laws to vary.
+2. With d→∞, any fixed gap h≥1 and arbitrary widths n=n(d)≥2,
+   if log n / d → s finite, then
+
+       max_R C_{d+h}(R) / C_d(R) → exp(hs).
+
+   If log n / d → ∞, the maximum tends to ∞. In the finite positive
+   regime every strict constant below the limit can eventually be
+   exceeded with C_d=1. See
+   [FanJumpGrowth](FormalResearch/Discrete/FanJumpGrowth.lean)
+   `peak_growth`, `free_exponential`, `peak_superexponential`.
+   The maximum is over uniform n×n tables with 0<P<1. No control of
+   the rate of divergence at superexponential widths is assumed.
+
+### Why the size of the change is limited
+
+For arbitrary finite independent priors α,β let
+
+    m_i = min(1,α_i/P),    M = ∑ m_i ≤ min(n,1/P),
+    q_i = min(1,β(neighbors of i)/P).
+
+For **all** k≥d≥2,
+
+    (H_d/M)^k ≤ (H_k/M)^d,
+    (C_k/C_d)^k ≤ (M/H_k)^(k−d) ≤ (min(n,1/P) L_k)^(k−d).
+
+A constant jump over a fixed number of leaves therefore requires
+both an exponentially large alphabet and exponentially small density.
+This is a restriction on arbitrary priors, not just uniform inputs.
+For instance on two letters C₃/C₂<3/2, even though a binary OR
+suffices for the sharp universal price at each fixed degree.
+
+Take an optimal d-star law and put x_i=H_d times its center mass.
+The empty, center-only, allowed-leaves-only and mixed tests give
+x_i≤m_i q_i^d. The leaves-only event for row i contains every
+satisfying assignment centered at i; one must not multiply its
+bound by the prior center mass. By the extension of XXIV,
+∑ x_i q_i≤H_{d+1}. For any t≥0, the tangent to t^(d+1) gives
+
+    (d+1)t x_i ≤ d x_i q_i + m_i t^(d+1).
+
+Sum and set t=H_{d+1}/H_d. This gives the first inequality for
+k=d+1; iterate in integer powers. See `tag_clipped`, `jump_line`,
+[FanJumpRoot](FormalResearch/Discrete/FanJumpRoot.lean) `jump_root`
+and [FanJumpBound](FormalResearch/Discrete/FanJumpBound.lean)
+`jump_ratio`, `jump_bound`. For strictness, the binary formula of
+XI beats 1−u_j+u_j^j strictly at every 0<P<1; check both branches
+at its minimizing argument. This is
+[FanJumpStrict](FormalResearch/Discrete/FanJumpStrict.lean).
+The growth upper bound follows by taking logs and using log L_j=o(j).
+
+### Matching construction and an exact finite counterexample
+
+If every row i accepts its own letter i and β_i≥P q_i, then
+H_j=min(1, ∑ m_i q_i^j) for **every** j≥2. Use the constant word
+of letter i on row i. Any nonempty leaf pin matches at most one
+such row, and mixed pins are paid separately; scale all masses down
+together if needed. No independent-leaf hypothesis on competitors.
+See [FanJumpFormula](FormalResearch/Discrete/FanJumpFormula.lean)
+`bill_exact`.
+
+Choose integers 1≤T≤S<C, H=C−S, N≥1, n≥(N+1)C². Partition rows and
+columns as follows; the N tags are separate labels.
+
+| Label | Row count | Column count | Accepted labels |
+|---|---:|---:|---|
+| Full | H | n−S−NT | all |
+| Main | n−H−NC | S | main only |
+| Each tag | C | T | its own tag only |
+
+The actual density P is L/n, where L=C−[HS+NC(S−T)]/n. This is
+not replaced by C/n. Cloning the integer blocks on any n-element
+set and applying the formula above gives, simultaneously,
+
+    H_j = min(1, H/L + (S/L)^j + N(T/L)^j).
+
+See [FanJumpSquare](FormalResearch/Discrete/FanJumpSquare.lean)
+`jump_square`. With n=500000, N=420, H=10, S=13, C=23 and T=1,
+C₂=1 and C₃=4509882252567/2980807300000>3/2 by the formula.
+The strict separation, including the two-letter upper bound, is
+proved in [FanJumpWitness](FormalResearch/Discrete/FanJumpWitness.lean)
+`two_letter_jump`, `jump_example`. This refutes a binary reduction
+for the ratio; it does not refute XI.
+
+Put q=T/C, u=S/C and N=ceil(q^(−d)). Then H_d=1, and if
+n≥(q^(−d)+2)C² a sufficient test for the ratio to exceed y is
+
+    y[1−u+u^k+q^(k−d)+q^k] < 1−k(q^(−d)+2)C/n.
+
+The extra q^k pays the integer ceiling. The right side follows by
+Bernoulli from L/C≥1−(N+1)C/n. See
+[FanJumpFree](FormalResearch/Discrete/FanJumpFree.lean) `jump_free`.
+For fixed k take T=1, S=floor(u_k C), then C large, then n large.
+At log n/d→s>0 and fixed h take rational q just above exp(−s)
+and u close to one. The error then vanishes geometrically, as does u^k.
+This argument uses integers at every finite width, not a continuity
+assumption about the optimum of the pin program.
+
+### Independent checks and recovery
+
+Run `python3 -B scripts/check_jumps.py --lp`. The control tests 3,842
+rational block prices, 2,880 finite comparison inequalities and 36
+floating limit diagnostics. With SciPy it additionally solves 417
+uncompressed weighted pin programs with 96,276 constraints, checking
+417 degree pairs and 111 equalities under the dedicated-letter
+hypothesis. These computations are not Lean premises.
+
+The 23 new modules run from FanJumpRows through FanJumpWitness.
+Using the pinned toolchain and Mathlib: `lake build` (3,013 cached
+and built jobs), `lake env lean FormalResearch/Audit.lean` (1,823
+named checks, only propext, Classical.choice and Quot.sound),
+`lake env leanchecker --fresh FormalResearch`,
+`python3 scripts/check_imports.py`, the proof-token scan and
+`python3 -B scripts/check_jumps.py --lp` all passed.

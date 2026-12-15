@@ -12,7 +12,7 @@ Original private notebooks: [impwaf](https://github.com/mingulov/impwaf). All cl
 | Streaming MPHF construction | [#16](https://github.com/mingulov/impwaf/pull/16) | Not started |
 | Ordinary vs composable pattern counting | [#17](https://github.com/mingulov/impwaf/pull/17) | Not started |
 | Positive indecomposable tensor square | [#18](https://github.com/mingulov/impwaf/pull/18), QUBIT_QUTRIT.md | Not started |
-| Binary information combining | #18, ERASURE.md | Lemma checked: quantum pointwise variational comparison |
+| Binary information combining | #18, ERASURE.md | Theorem checked: upper bound, equality iff, optimal one-extra-reading and two-noise slack certificates |
 | Qubit capacity horizon | #18, QUANTUM_HORIZON.md | Not started |
 | Fisher information and secret key | #18, FISHER_KEY.md | Not started |
 | Secret key at rank ≤4 | #18, RANK_FOUR.md | Not started |
@@ -69,13 +69,10 @@ identity error 1.82·10⁻¹⁴; smallest full-minus-restricted value
 had minimum numerical gap 0.00183 nats. These computations are not
 premises.
 
-### Scope and recovery
+### Baseline on draft #6
 
-This checkpoint proves the pointwise form of (1) and (3), the key
-noncommutative comparison. It is not yet a proof of (2), (4), the full
-binary entropy inequality, or the characterization of equality. Next:
-justify averaging over u without measurable eigenvector choices, derive
-the trace-entropy Hessian, and handle endpoints. No novelty claim.
+That checkpoint proves the pointwise form of (1) and (3), the key
+noncommutative comparison. The follow-up below goes beyond it. No novelty claim.
 
 Lean 4.33.0 / pinned Mathlib. `lake build` completed successfully (2716 jobs). The audit listed 53 named erasure theorems; `pointwise_classicalization` uses `[propext, Classical.choice, Quot.sound]`. Fresh kernel replay and import checking exited 0. The starter proof’s umbrella import is narrowed without changing its statement.
 
@@ -86,3 +83,278 @@ lake env lean FormalResearch/Audit.lean
 lake env leanchecker --fresh FormalResearch
 python3 scripts/check_imports.py
 ```
+
+### Independent entropy continuation (15 Dec 2026)
+
+Based on [draft #6](https://github.com/mingulov/formal-research/pull/6)
+at `6745972bf46fc2cd9010d7a466e761bf5925d710`. The pointwise proof is
+unchanged. No lost or uncommitted continuation is used. Source: the
+pinned ERASURE.md above, §§1–4, and [Hirche–Reeb VII.2, (73)](https://arxiv.org/pdf/1706.09752#page=15).
+This is the **upper bound**, not the lower conjecture VII.1. All names
+below are in `FormalResearch.Quantum.Erasure`.
+
+**Main theorem.** `binary_xor_von_neumann` in `BlockEntropy.lean`
+takes arbitrary finite-dimensional complex PSD matrices P,Q and R,S
+with Tr(P+Q) = Tr(R+S) = 1. In nats, for H(T) = S(T) − S(marginal T)
+and S(T) = −Re Tr(T log T), with 0 log 0 = 0, it proves
+
+    H(T) ≤ log 2 − (log 2 − H(P ⊕ Q)) (log 2 − H(R ⊕ S)) / log 2
+    T = (P ⊗ R + Q ⊗ S) ⊕ (P ⊗ S + Q ⊗ R).
+
+It also proves that T is PSD and has trace one. These are subnormalized
+bit branches; direct sums give the CQ states and adding diagonal blocks
+traces out the bit. `entropy_blocks` and `conditional_eq` justify that
+bridge via the characteristic polynomial, not a postulated entropy rule.
+`binary_xor_entropy` is the equivalent branch formula. The product form
+is where independence enters. There is no fair-prior, commutation,
+full-rank, or finite-certificate assumption. For example, taking two
+copies of the *same* fair bit without side information would violate
+maximal parity entropy; one must not drop independence.
+
+**Proof map.**
+
+* `uniform_exists` extends ordinary uniform integration on continuous
+  functions positively on bounded tests using Riesz extension. Arbitrary
+  choices of spectral frames at different u need not be measurable.
+  Only bounded comparisons, finite linearity, agreement on continuous
+  tests and uniform estimates are used, not countable additivity of
+  this extension. `UniformAvg.law` fixes the first family's law before
+  choosing the second system, shift, or sign.
+* `entropy_tangent`, `UniformAvg.gradient_delta`,
+  `UniformAvg.entropyTrace_deriv` and `UniformAvg.gradient_deriv`
+  prove the noncommuting trace Hessian. Independent left/right spectral
+  coordinates give an exact log divided difference even at repeated
+  eigenvalues. `UniformAvg.representation` proves (2) including both
+  endpoints by continuity, without a power-series assumption.
+* `UniformAvg.shift_comparison` integrates (3).
+  `UniformAvg.shifted_comparison`, `UniformAvg.shift_bound`,
+  `convex_tail` and `UniformAvg.classicalization` give (4). In
+  particular the shifted functions' tail bounds and differentiation
+  through the averages are proved, not hypotheses.
+* `h_remainder` reproves §3 by a curvature argument for h(x) − x²/2.
+  `UniformAvg.quantitative_erasure` proves, on positive-definite
+  marginals as in the source after support restriction, that
+  (log 2) F₁₂ ≥ F₁ F₂ + (log 2 − 1/2) Δ₁ Δ₂ / 2, where
+  `UniformAvg.gap_formula` identifies Δ = E[x²] − E[x⁴].
+  `UniformAvg.equality_gap` forces one gap to vanish at equality.
+  `erasure_deficit` gives the main bound even on singular marginals
+  by smoothing with vanishing white noise.
+* `finite_erasure` separately proves both directions of equality in
+  the finite classical case, ignoring zero-mass observations. Strictness
+  fails at x = 0 or |x| = 1. A preliminary scalar scan (996,004 pairs
+  of nonzero interior values on a 0.002 mesh) found no counterexample;
+  it is not a premise.
+
+**Equality (source §4).** `binary_xor_equality` in
+`ErasureEquality.lean` proves that equality holds iff at least one of
+the two inputs is an `ErasureExperiment`. Concretely, this means
+P = A+C, Q = B+C, with PSD A, B, C on mutually orthogonal supports
+(A B = A C = B C = 0), or the analogous condition on R,S. This
+is the revealed-zero/revealed-one/fair decomposition, not an
+assumption that a prior is unbiased or that all inputs commute.
+
+* `PointLaw.gap` and `UniformAvg.gap_integral` recover the moment
+  difference as a continuous integral from centered differences of
+  resolvents. Its vanishing forces zero pointwise, including at the
+  endpoints. For A = C(M), B = C(D), d = vec D, z = A⁻¹d and
+  y = A⁻¹Bz, the two nonnegative energies of z+y at A−B and z−y at
+  A+B sum to twice this pointwise gap. `zero_energy_split`,
+  `limit_kernel` and `UniformAvg.gap_kernels` take the limit at u = 0
+  of explicit continuous vectors from both opposite kernels.
+* `ternary_of_kernels` produces a Hermitian observable T with T³ = T,
+  M T = D. `QuantumErasure.split` uses its projections
+  (T² ± T)/2, I−T² to give the orthogonal sectors. Conversely
+  `equality_of_erasure` computes the joint deficit by orthogonal
+  additivity and the unnormalized tensor entropy formula.
+* `kernel_fill`, `deficit_fill`, `pair_fill`, `rigidity` handle
+  singular marginals by adding perfectly erased mass on the kernel.
+  This preserves equality **exactly**; continuity of the inequality by
+  itself would not suffice to classify its equality cases.
+
+**Further result, not a premise of the notebook proof.** The entropy
+penalty can be certified without access to the spectral laws. Pick
+arbitrary 0 < t < u < 1 and write F(x) = log 2 − H after flipping
+the input bit with probability (1−x)/2. For h as in (2), put
+
+    a = [h(u)t² − h(t)u²]/2,
+    b = [h(t)u h′(u) − h(u)t h′(t)]/2,
+    W = [h(u)F(t) − h(t)F(u)] / b.
+
+* `ProbePair.lower_optimal` and `ProbePair.upper_optimal` show that
+  a,b are the best scalar lower/upper constants bounding
+  h(u)h(tx) − h(t)h(ux) by multiples of x²(1−x²). The shifted
+  curvature has a single-crossing property for nonnegative shifts
+  (see the unrestricted checkpoint below). Both constants are strictly
+  positive.
+* `FullLift.bracket` proves (a/b) Δ ≤ W ≤ Δ, with Δ the normalized
+  moment gap rescaled to the original mass after exact support filling.
+  `ProbePair.erasure_test` proves W ≥ 0 and W = 0 iff the original
+  input is an erasure. `binary_xor_quantitative` subtracts
+  (log 2 − 1/2) W₁ W₂ / (2 log 2) from the original upper bound.
+  These two operational statements use literal noisy CQ states and
+  no spectral data. Probe pairs may be chosen separately.
+* Taking (t,u) = (1/8,1/4) on both inputs retains at least
+  (a/b)² ≈ 0.93786 of the **moment correction** (not the whole true
+  entropy gap). `scripts/check_probe_constants.py` encloses this
+  example by rational arithmetic on the two positive series for h,h′;
+  the decimal illustration is independent of the symbolic Lean proof.
+  These are exact-entropy results, not guarantees under sampling noise.
+
+**Checks and recovery.** Lean 4.33.0, Mathlib
+`db584cd6d46c92f209a44c0f1c829460d327499d`. Reproduce from the
+repository root (the cache line limits downloads; unrestricted
+`lake exe cache get` works with more disk):
+
+```sh
+lake exe cache get Mathlib.Analysis.Matrix.Order Mathlib.LinearAlgebra.Matrix.Vec Mathlib.LinearAlgebra.Matrix.Kronecker Mathlib.Tactic.Linarith Mathlib.Tactic.Ring Mathlib.Tactic.Abel Mathlib.Tactic.FieldSimp Mathlib.Tactic.Convert Mathlib.Analysis.SpecialFunctions.Log.NegMulLog Mathlib.Analysis.Calculus.Deriv.MeanValue Mathlib.Analysis.Convex.Cone.Extension Mathlib.LinearAlgebra.Basis.VectorSpace Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity Mathlib.Topology.Instances.Matrix Mathlib.Topology.UniformSpace.HeineCantor
+lake build
+lake env lean FormalResearch/Audit.lean
+lake env leanchecker --fresh FormalResearch
+python3 scripts/check_imports.py
+python3 scripts/check_probe_constants.py  # numerical illustration only
+```
+
+Local checks: build completed (2,952 jobs); 317 named checks,
+including the prior results, used only propext, Classical.choice and
+Quot.sound. The direct-import check and prohibited-token scan passed.
+Fresh kernel replay exited 0. Both rational enclosures passed.
+
+The earlier [upper-bound checkpoint](https://github.com/mingulov/formal-research/commit/e1156222c53cb6a373331e5861fbe25a3a2b0ecb)
+had 205 named checks, a successful local fresh replay, and
+[CI validation of 492 declarations](https://github.com/mingulov/formal-research/actions/runs/49435761545). Earlier
+private development snapshots with elaboration failures are superseded.
+The finite-dimensional bound, equality and two-noise results require
+no omitted lemmas. No assertion about priority, the lower conjecture,
+or infinite-dimensional systems follows.
+
+### A sharp certificate with one additional entropy per source
+
+Base: [draft #7, two-probe checkpoint](https://github.com/mingulov/formal-research/commit/0dcb333b0c317ebdc877e8d47f86b7fa8e791ca9).
+All original Lean source files at this head were matched byte-for-byte
+before extending the branch. This refinement is **not** an assumption or
+a claim in [ERASURE §3](https://github.com/mingulov/impwaf/blob/8ae969cc9e3f112bb015583d7bd60d9cd38197e9/research/2026-12-14-crypto-overnight/ERASURE.md).
+
+I rechecked [Hirche–Reeb, p. 15](https://arxiv.org/pdf/1706.09752#page=15)
+against the formal statements. The upper erasure bound is **VII.2,
+(73)**. The lower quantum Mrs. Gerber problem **VII.1, (72)** is not
+proved here. The parity state uses the two product branches for each
+XOR value, not a correlated extension. A CQ state with bias p in (81)
+maps to P = pρ₀, Q = (1−p)ρ₁. Conversely the traces of arbitrary PSD
+branches give those probabilities and a zero-mass branch contributes
+nothing. Thus `binary_xor_von_neumann` allows arbitrary priors, does not
+require conditional states to commute, and covers all finite dimensions.
+`binary_xor_equality` is a classification beyond their BEC example (80).
+
+**Operational statement.** Write L = log 2, h as in (2), and
+Fᵢ(t) = L − H(Xᵢ after a bit flip of probability (1−t)/2 | Rᵢ). Thus
+Fᵢ = Fᵢ(1) is the original deficit. Choose **any** 0 < t,u < 1 and put
+
+    D(t) = L t² − h(t)
+    C(t,u) = max(D(t) h(u), h(t) D(u))
+    W₁ = L F₁(t) − h(t) F₁,   W₂ = L F₂(u) − h(u) F₂.
+
+Then C(t,u) > 0, Wᵢ ≥ 0, and
+
+    H(X₁⊕X₂ | R₁R₂) ≤ L − [F₁ F₂ + W₁ W₂ / C(t,u)] / L.
+
+* [`OneNoise.lean`](FormalResearch/Quantum/OneNoise.lean):
+  `one_noise_erasure` proves Wᵢ = 0 iff that source is an erasure.
+  `binary_xor_one_noise` proves the displayed bound. The two base
+  entropies already occur in (73); only **one** further noisy entropy
+  is used per input. The earlier probe pair did not require the base
+  entropy for its standalone erasure test. Neither test is a statistical
+  estimator: near cancellation one needs accurate entropy values.
+* [`OneNoiseCoins.lean`](FormalResearch/Quantum/OneNoiseCoins.lean):
+  `one_noise_optimal` proves `ValidCap t u c ↔ probeCap t u ≤ c`.
+  Here `ValidCap` means W₁W₂ ≤ c [L F₁₂ − F₁F₂] for **every** finite
+  CQ pair. This is the best constant for this specified product of
+  readings, not an optimality claim over all possible estimators.
+  The necessity proof uses ordinary biased coins with a one-dimensional
+  side system. No external extremizer or optimizer assumption.
+
+**How the constant arises.** Put G(x,y) = L h(xy) − h(x)h(y).
+For x,y in (0,1), compare G(y,x) with G(t,x).
+
+1. If y ≤ t, `kernel_small` gives G(t,x) h(y) ≤ G(y,x) h(t).
+   Also G(u,y) ≤ D(u) h(y), by h(uy) ≤ u² h(y).
+2. If y ≥ t, `kernel_large` gives G(t,x) D(y) ≤ G(y,x) D(t).
+   Now use G(u,y) ≤ h(u) D(y). The first comparison is between
+   values of h at different scales. For the second, the identity
+   (1−x²) G″(t,x) = D(t) − L x² t²(1−t²)/(1−t²x²) reduces the sign
+   test to a difference of two reciprocal affine functions in x².
+   Both use `curvature_crossing` on a function vanishing at 0 and 1
+   with zero initial derivative. The forbidden crossing would reverse
+   the order of the ratios of the two denominators.
+3. `kernel_single` extends the resulting product inequality to
+   signed closed-unit inputs. `UniformAvg.one_slice` and
+   `UniformAvg.one_noise` average twice using the already proved
+   entropy comparison (4). `FullLift.one_signal` removes singularities
+   without degrading the constant.
+4. [`OneNoiseSharp.lean`](FormalResearch/Quantum/OneNoiseSharp.lean):
+   if G(t,x)G(u,y) ≤ c G(x,y) on every interior pair, taking second
+   derivatives at x = 0 forces D(t)G(u,y) ≤ c D(y) for every y.
+   If c < D(t)h(u), the derivative of c D(y)−D(t)G(u,y) becomes
+   strictly positive near 1, contradicting nonnegativity and the value
+   zero at 1. This gives one term in the maximum. Swap inputs for the
+   other term. The limiting argument is encoded using mean value
+   theorems, not a floating-point limit.
+
+**Checks and recovery.** Same pinned toolchain and cache commands as
+above. Run the build, named audit, fresh replay and import check, then:
+
+```sh
+python3 scripts/check_single_probe.py          # Python 3.11+, Decimal
+python3 scripts/check_single_probe_matrix.py   # optional NumPy control
+```
+
+All 11,525 independent scalar checks passed at 110 decimal digits.
+For t = u = 1/2, x = 10⁻⁷, y = 1−10⁻⁷⁰ the product reached about
+99.91% of the predicted cap times G(x,y). The second control uses
+literal CQ direct sums, not the spectral law: 120 complex matrix pairs
+including singular cases gave minimum margin 1.81·10⁻⁵ in L times the
+entropy inequality. Another 120 erasure checks had maximum absolute
+discrepancy below 10⁻¹⁴. These are diagnostics, not premises.
+
+Local build: 2,956 jobs, 355 named checks using only propext,
+Classical.choice and Quot.sound. Direct-import check, prohibited-token
+scan and the older rational interval controls passed. Fresh kernel replay exited 0.
+
+### All interior two-noise pairs
+
+Extends [the previous one-noise checkpoint](https://github.com/mingulov/formal-research/commit/400dbe92ad373f95d7e9ea3608eaf1a601546753)
+in the same namespace. The original two-noise proof required
+2u² ≤ 1. The updated `ProbePair` has **only** 0 < t < u < 1. Both
+optimal calibration constants and the operational erasure and slack
+theorems now apply to that entire open triangle. The strict endpoint
+is important: h′(1) is not finite. The one-extra-reading theorem
+above uses a different product and does not take this derivative.
+
+An independent review suggested extending the bounds via positive
+series coefficients. Here is a different proof that only uses rational
+curvature identities and mean values:
+
+1. For the response minus c x²(1−x²), fix one endpoint of a secant
+   of its second derivative as a function of x². Its slope at the
+   other endpoint is A/(1−t²x²) − B/(1−u²x²) + 12c, with A,B > 0.
+2. Global decrease of the slope was more than needed. For c ≥ 0, as
+   soon as this expression is nonpositive the second fraction must be
+   at least the first. Its increase then strictly exceeds that of the
+   first fraction. Hence the slope is strictly negative subsequently
+   (`ProbePair.frac_falls`, `ProbePair.secant_sign`). The earlier,
+   stronger `coeff_order` and `secants` lemmas retain their smallness
+   assumption explicitly and are no longer used for the calibration.
+3. At c = a the zero-end curvature vanishes. Two mean-value crossings
+   would contradict the slope sign rule. For c ≥ max(b,0) the final
+   velocity is nonnegative, so any upper violation forces three
+   alternating curvature signs, again impossible (`upper_for`).
+   If b ≤ a, applying both at c = a gives a contradiction. Thus
+   0 < a < b (`lower_lt_upper`). The same endpoint arguments prove
+   optimality on the full domain.
+
+Reproduction: the pinned commands above, then
+`python3 scripts/check_wide_probes.py`. At 130 decimal digits this
+separate test passed 3,780 strict brackets; 15 of its 36 probe pairs
+violate the old coefficient ordering, e.g. (0.9999, 0.99999).
+The older rational controls were also rerun. Local build: 2,956 jobs,
+359 named checks, only propext, Classical.choice and Quot.sound.
+Direct imports and prohibited-token scan passed. Fresh kernel replay passed.

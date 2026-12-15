@@ -892,6 +892,49 @@ axiom checks. Imports and prohibited-token scan passed. Fresh kernel replay pass
 The independent spectral control checked 400 random pairs across
 both branches and 161 tight examples per family, with maximum
 absolute equality error below 1.01·10⁻¹⁵. Substituting the wrong
-branch failed by about 0.00644 nats. The trace iff is proved here;
-formal attainment and a matrix characterization at this order are
-separate from these numerical controls.
+branch failed by about 0.00644 nats.
+
+### Attainment and matrix tests at order five
+
+[`Five.hgt_V5_five_minimum`](FormalResearch/Quantum/LowerFiveSharp.lean)
+now constructs an actual minimum at every prescribed pair of fifth-order
+entropies in [0,L]. It is attained with fair qubit branches and still
+optimal against arbitrary priors and arbitrary finite quantum dimensions.
+[`Five.matrix_rigidity`](FormalResearch/Quantum/LowerFiveTests.lean) gives
+exactly the same union of endpoint, classical and dual matrix tests as
+at order four, using A=M^(1/5), B=M^(−2/5)(P−Q)M^(−2/5), x=h⁻¹(p),
+y=h⁻¹(16/p) and h(x)=1+10x+5x². The classical test still uses P±Q
+directly.
+
+* [`Five.balanced_iff`](FormalResearch/Quantum/LowerFiveBalanced.lean)
+  extracts the two matrix equations from the weighted Gram squares.
+  Vanishing of the second square initially gives only A T=0 for
+  T=B²−x A². Since A±B are PSD, B T=0 as well. Hence T²=0 and T=0
+  by Hermiticity. No inverse at zero is used. `dual_signs` exhibits
+  each signed block dual as a Gram matrix.
+* [The classical witnesses](FormalResearch/Quantum/LowerFiveBSC.lean)
+  are the same diagonal probabilities, now chosen using the order-five
+  inverse. [The pure witnesses](FormalResearch/Quantum/LowerFivePSC.lean)
+  use r=b⁻¹(L−H), a=c(1−r), d=cr,
+  c=((1−r)⁵+r⁵)^(−1/5), and projectors on (√(a⁵),±√(d⁵)).
+  [`Five.psc_coordinates`](FormalResearch/Quantum/LowerFivePureState.lean)
+  checks the spectral scaling, giving price (a+d)⁵ and first trace gap
+  ad(a+d)(a−d)², with second gap zero.
+
+**Recovery.** Run the same full checks plus
+`OPENBLAS_NUM_THREADS=1 python3 -B scripts/check_lower_five_shapes.py --high-precision`
+(NumPy; mpmath only for this optional high-precision diagnostic).
+Cumulative local build: 3,026 jobs, 904 named standard-only axiom
+checks. Imports and prohibited-token scan passed. Fresh kernel replay passed.
+
+**Numerical conditioning.** The 1,024 ordered shape controls gave
+211 equality cases (maximum absolute error 1.16·10⁻¹¹) and 813 strict
+ones (minimum slack 6.91·10⁻⁵). The direct floating-point eigensolve
+on a rotated pure-state direct sum at r=0.11 returned an apparent
+−1.52·10⁻⁹ nat violation on the joint 16-dimensional marginal.
+The marginal's tensor eigenvalues become very small. Applying the
+two spectral normalizers separately and then calculating the full
+joint output reduced the discrepancy to −1.15·10⁻¹¹. Rebuilding the
+intended exact family and reorthogonalizing its rotations at 55 digits
+before a direct joint eigensolve gave a discrepancy below 10⁻⁴⁸.
+This is a conditioning control, not a proof or a counterexample.

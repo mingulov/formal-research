@@ -103,3 +103,9 @@ import FormalResearch.Quantum.LowerFiveAxes
 import FormalResearch.Quantum.LowerFiveProfiles
 import FormalResearch.Quantum.LowerFiveOptimal
 import FormalResearch.Quantum.LowerFiveExact
+import FormalResearch.Quantum.LowerFiveBalanced
+import FormalResearch.Quantum.LowerFiveTests
+import FormalResearch.Quantum.LowerFiveBSC
+import FormalResearch.Quantum.LowerFivePureState
+import FormalResearch.Quantum.LowerFivePSC
+import FormalResearch.Quantum.LowerFiveSharp

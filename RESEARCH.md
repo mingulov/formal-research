@@ -4262,3 +4262,155 @@ Twenty-eight modules passed the pinned `lake build` (3,184 jobs),
 only propext, Classical.choice and Quot.sound), proof-token scan,
 `python3 -B scripts/check_imports.py` and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+## Pointwise path budgets XXXVII: a strict hierarchy of row restrictions
+
+Continuation of [the two-row classification](https://github.com/mingulov/formal-research/commit/0d07a494cee6c6229584e1f351ac3d61fd4dd185).
+No fixed number of rows per test suffices to detect boundedness.
+This is a statement about **uniformity over a family**, not the
+absence of a finite factor for an individual finite pattern.
+
+### The hierarchy
+
+Take three identical later rows with the same 3s earlier neighbours.
+A fourth row, of width 7^s+1, has just **one** earlier neighbour in common
+with that set. All other neighbours of the fourth row are private.
+
+* [`cluster_four`](FormalResearch/Discrete/FanClusterFour.lean):
+  every restriction omitting at least one of these four rows has a
+  common finite factor, over all s≥1. Yet the full family defeats
+  **every** fixed factor for all sufficiently large s, even testing
+  only relation density 1/3. The numbers come from 27/4 < 7 < 8.
+* [`cluster_hierarchy`, `cluster_no_finite_row_test`](FormalResearch/Discrete/FanClusterHierarchy.lean):
+  for every d≥3 there is such a sequence with d+1 active rows.
+  Every proper row restriction has a uniform factor. The full
+  sequence fails already at density 1/d. A restriction really is
+  the original pattern cropped to the specified later rows, with
+  all their earlier neighbours retained. No claim about arbitrary
+  edge deletions or induced subgraphs is needed.
+
+### Exact threshold
+
+Let d≥2 be fixed. Take d copies of a row with earlier neighbour
+set U, |U|=a. Join one more row with neighbour set W, |W|=b≥a,
+at a single shared earlier site. In the exceptional core there
+are exactly these d+1 rows. Disjoint reverse stars outside the
+core, isolates, repeated edges and zero-prior atoms are harmless.
+
+Set
+
+    c_d = (1/d)(1−1/d)^(d−1),     λ_d = c_d^(−1/d).
+
+[`cluster_iff`, `cluster_one_density`](FormalResearch/Discrete/FanClusterFamily.lean)
+prove equivalence of the following for any such family:
+
+1. a uniform factor over all finite priors and positive-density relations;
+2. a uniform factor just at density 1/d;
+3. some fixed K≥1, 1<x<λ_d with b≤K x^a throughout.
+
+The formal growth predicate tests every d-fold repeated set against
+every overlapping row, including a coincident row. In this shape
+the additional tests have b=a and are automatically bounded by a
+constant times x^a. Conversely the necessary test is valid in
+**arbitrary ambient patterns**, without the single-overlap hypothesis.
+
+The base is 2 at d=2 and [decreases strictly](FormalResearch/Discrete/FanClusterStrict.lean)
+thereafter. Indeed c_d maximizes P(1−P)^(d−1). Evaluating the next
+maximum at P=1/d is enough for strictness when d>2; compare c₂ and
+c₃ separately. Thus at b=a+⌊λ_d^a⌋ all smaller repeated blocks are
+strictly subcritical. One remaining small row uses Section XXXVI;
+omitting the large row gives a rectangle. This proves the hierarchy,
+including a common factor for the finitely many possible row counts.
+
+### Why one density suffices for necessity
+
+Fix an alleged C, let P=1/d and choose a small fixed δ>0 with
+Cδ≤1/8. Set h=1−P+δP. There exist Q<1 and 0<ε≤δ with
+
+    c_d < Q^d < (Q(1+ε))^d ≤ P h^(d−1).
+
+Let β=δ Q^a, L=P(1−βε), D=P(1+(1−β)ε).
+A low column has mass 1−β and degree L; the high columns share
+mass β equally. Every high column requires the same earlier sector
+of mass h and its own independent permission of probability D/h.
+The low neighbourhood covers the complement of the sector and
+enough of the sector to reach mass L. The overall density is P.
+
+[Every fit](FormalResearch/Discrete/FanClusterCover.lean) has the
+large row low, the shared site in both sectors, or all d small rows
+high. The first two terms cost at most C((L/P)^b+δ). In the last
+case charge all d rows **and all a earlier sites**. Distinct high
+labels give a prior numerator at most β^d [h(D/h)^d]^a and price
+P^(a(d+1)), hence cost at most Cδ^d. The high-label collision cost
+is at most C d²/(N P^(a(d+1))) for N equally likely high labels.
+[Let N grow](FormalResearch/Discrete/FanClusterTest.lean) only after
+all other parameters are fixed; each test is finite. Bernoulli then
+forces bQ^a ≤ 2C/(δε). See [`cluster_necessary`](FormalResearch/Discrete/FanClusterNecessary.lean).
+
+### A simultaneous sampler
+
+Now P is the actual density; let D(y) be the earlier mass accepting y.
+Pick 0<η≤1/8 with x^d(1+η)^d c_d≤1. Let G consist of columns of
+degree at least P(1−1/(8b)). Write Z for the earlier values accepting
+at least P^b/64 mass from G and h for their probability.
+At the shared site in Z, attach the large row by restricting its
+prior to accepting G-columns and filling its private earlier sites
+independently in its neighbourhood. This costs [at most 128](FormalResearch/Discrete/FanClusterJoin.lean)
+beyond the path prices.
+
+For the d small rows, given an earlier tuple X, let f(X,y)≥0 and
+L(X)=E_y f(X,y). Tilt X by
+
+    g(X) = min(H L(X), (H L(X))^d) / H,
+
+then draw the d columns independently with relative weights f/L.
+Tuples with L=0 have zero tilted mass. For k earlier pins let E'
+average over the remaining earlier coordinates. If P^a f≤B and
+P^(a+k) E' f(·,y)≤N for each y, then l≥1 pinned columns cost at most
+(HB)^(l−1)N before division by E g. Indeed g≤H^(l−1)L^l; bound
+l−1 factors pointwise and integrate the last. With no pinned column
+use g≤L. [`cluster_control_pay`](FormalResearch/Discrete/FanClusterControl.lean)
+and [`cluster_transfer`](FormalResearch/Discrete/FanClusterTransfer.lean)
+implement this for every cylinder of one common law.
+
+* **Large zone**, h+P≥1+η: f=P^(−a) on tuples with shared site in Z
+  and every site accepting y, zero otherwise. Put H=8/η², B=N=1.
+  Writing M=E D^a/P^a≥1, the surviving mean E L≥η² M/4: a column
+  with D≥P−η/2 intersects Z in mass at least η/2, and the remaining
+  columns contribute at most (1−η/2)P^a to the original moment.
+  [Clipping](FormalResearch/Discrete/FanClusterTallPay.lean) costs
+  at most 1/H, leaving E g≥M/H. Earlier-only pins cost at most M by
+  the moment inequality from Section XXXVI's predecessors.
+* **Small zone**, h+P≤1+η: write D' for degree inside Z, and β for
+  the mass meeting the same degree cut using D'. The expected
+  degree lost on G is at most P^b/64. This implies P≤3/4 here, and
+  b P^(b−1)≤4 gives [β≥P/(16b)](FormalResearch/Discrete/FanClusterSupply.lean).
+  Use f=1/(β D'^a) on these columns with all U-sites in Z accepting
+  y, zero otherwise. Then E L=1 on a support of prior mass at most
+  H=h^a. The tangent bound gives [E g≥retained(d)](FormalResearch/Discrete/FanClusterShortKeep.lean).
+  Earlier-only pins cost at most 2. Take B=2/β and N=P^a B.
+  If HB≤1, use P^a≤2h^a. Otherwise the worst case is l=d. For a≥d,
+  P h^(d−1) x^d≤1 by the [scalar maximum](FormalResearch/Discrete/FanClusterMax.lean).
+  Raising it to a−d absorbs the apparent inverse powers of P, giving
+  [cost ≤max(2,(32K x^d)^d)](FormalResearch/Discrete/FanClusterRate.lean).
+  When a<d, b is bounded and the existing bounded-core sampler applies.
+
+The [full upper theorem](FormalResearch/Discrete/FanClusterUpper.lean)
+does not optimize these constants.
+
+### Checks and recovery
+
+`python3 -B scripts/check_cluster.py` uses exact fractions and
+independent marginalization of all positive cylinders in four shapes
+over two-letter tables and prior pairs including zero weights:
+892 large-zone and 352 small-zone cases; 1,287,040 positive cylinders.
+It checks 24 permission controls by explicit summation. In the
+four-row example, s=512, δ=1/100, ε=1/2000, Q=53/100 and
+N=10⁶·3^(4a) high labels rule out C=95 by the finite collision bound
+and (1−βε)^b≤1/(1+bβε); the huge table is not materialized.
+
+Forty modules passed the pinned `lake build` (3,224 jobs),
+`lake env lean FormalResearch/Audit.lean` (2,519 named checks;
+only propext, Classical.choice and Quot.sound), proof-token scan,
+`python3 -B scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

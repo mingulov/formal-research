@@ -22,6 +22,105 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## No scalar check works on an order-729 affine copy
+
+Continuation of [the order-729 quadratic curve](https://github.com/mingulov/formal-research/commit/13b682809bc7dd1ac47a129afcd19b6b3d9a1dee).
+Here there is **no degree restriction**. In the order-729 field F
+choose t³=t+1 and i²=−1. Set u=t⁴ and take the six distinct points
+
+    S = {1, u, u³, u⁹, −i, i}.
+
+Every ternary function f on F has a missed affine copy of this
+**one fixed seed**: Σ f(z(s+v))=0 for some v and z≠0, the sum over
+s in S. These points have vanishing first, second and fourth power
+sums, as does each affine copy. More generally, when 6 divides k,
+every affine order-729 line in the field of order q=3^k contains a
+missed ordered distinct six-return. Thus for 4|k **or** 6|k,
+at least two ternary side checks are necessary. At k=6 the
+unrestricted minimum is now between two and three inclusive.
+The argument does not assert the lower bound for all even k.
+
+See [the seed obstruction](FormalResearch/Discrete/PackedArcRelations.lean),
+[affine lines](FormalResearch/Discrete/PackedArcLine.lean),
+[side widths](FormalResearch/Discrete/PackedArcArbitrary.lean)
+and [counting](FormalResearch/Discrete/PackedArcCount.lean).
+In particular, if 6|k the number B of missed ordered distinct
+six-returns satisfies 7371 B ≥ 10 q(q−1): each of q(q−1)
+parametrizations supplies 720 orderings, and at most 729·728
+parametrizations give one fixed witness. The [encoding](FormalResearch/Discrete/PackedArcEncode.lean)
+keeps just two preimage coordinates to recover the parametrization.
+
+### Proof of the unrestricted obstruction
+
+Identify ternary values with the prime field. Interpolate f−f(0)
+as Σ cₘ X^m for 1≤m≤728. The support of c is closed under
+multiplying m by 3 modulo 728, using 728 for the zero residue.
+Write Pₐ=Σ s^a and
+
+    Rₘ(v) = Σ (s+v)^m = Σₐ binom(m,a) Pₐ v^(m−a).
+
+The moments Pₐ are in the prime field. In fact u³+u²=1, so the
+Frobenius triple has a trace sequence of period dividing 13 with
+recursion U(n+3)+U(n+2)=U(n). The last two entries have period
+dividing four. The explicit ternary tables are checked against
+these recursions and their initial terms.
+See [recursions](FormalResearch/Discrete/PackedArcRecurrences.lean),
+[seed](FormalResearch/Discrete/PackedArcRoots.lean),
+[interpolation](FormalResearch/Discrete/PackedArcExpand.lean)
+and [Frobenius support](FormalResearch/Discrete/PackedArcRead.lean).
+
+If no copy is missed, (Σ cₘ z^m Rₘ(v))²=1 for every z≠0 and
+every v. Projecting onto character y in z gives
+
+    Σₘ cₘ cₙ Rₘ(v) Rₙ(v) = [728 | y],   n ≡ y−m mod 728.
+
+Take y=h+d with 1≤h,d≤728 and 728≤y<1456. Multiply by
+v^(728−h) and sum over **all** v, including zero. The right
+side vanishes, even at h=728. For the ordinary terms only
+m+n=h+d and a+b=d can contribute. This gives the coefficient
+
+    Σₐ binom(m,a) binom(n,d−a) Pₐ P_{d−a}.
+
+The exception m=n=728 is possible at y=728. Here R₇₂₈(v)
+is the negative indicator of −v in S, so R₇₂₈²=−R₇₂₈.
+At (h,d)=(723,5) this kills c₇₂₈ by itself: P₅≠0, whereas
+every ordinary convolution starts at d≥10. See
+[scale](FormalResearch/Discrete/PackedArcWeight.lean),
+[translation](FormalResearch/Discrete/PackedArcOrdinary.lean),
+[indicator](FormalResearch/Discrete/PackedArcIndicator.lean)
+and [full product](FormalResearch/Discrete/PackedArcSpecial.lean).
+
+For each subsequent row the only surviving pair and its transpose
+are conjugate exponents. Their coefficient forces one product to
+vanish, clearing a whole Frobenius orbit. To prune the checks,
+at each power r of three a contributing pair must satisfy
+
+    ⌊m/r⌋+⌊n/r⌋ ≤ ⌊h/r⌋+⌊d/r⌋
+
+by absence of carries in both binomial coefficients. This is
+only a time saving, not an added assumption. The 78 pivots
+leave no surviving complementary pair m+n≡0 modulo 728,
+contradicting the character y=728. See
+[carry test](FormalResearch/Discrete/PackedArcCarry.lean),
+[soundness](FormalResearch/Discrete/PackedArcNormal.lean),
+[one step](FormalResearch/Discrete/PackedArcStep.lean),
+[first block](FormalResearch/Discrete/PackedArcBlock6.lean)
+and [last contradiction](FormalResearch/Discrete/PackedArcLast.lean).
+
+### Checks
+
+`python3 -B scripts/check_arc.py` independently builds the field,
+ordinary Pascal rows and direct translation coefficients, **without**
+the carry test. It checks all 30,160 active ordered pair entries of
+the 78 pivots. They remove 435 exponents: precisely those of ternary
+digit sum at least six. The proof does not rely on this script.
+
+Thirty-one new modules passed the pinned `lake build` (2,927 jobs),
+`lake env lean FormalResearch/Audit.lean` (1,177 named checks, two
+axiom-free and the others within propext, Classical.choice, Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No claim of priority.
+
 ## The exact quadratic six-return curve at order 729
 
 Continuation of [the quadratic image theorem](https://github.com/mingulov/formal-research/commit/e78201ac19252da96e9b77b15a09507ef700e591).

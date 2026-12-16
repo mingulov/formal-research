@@ -1,2 +1,5 @@
 import FormalResearch.Discrete.OffsetSegment
 import FormalResearch.Discrete.FiveCycle
+import FormalResearch.Discrete.FiveField
+import FormalResearch.Discrete.FiveReturns
+import FormalResearch.Discrete.FiveBlocks

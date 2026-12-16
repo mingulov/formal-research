@@ -5397,3 +5397,139 @@ All 19 modules passed the pinned `lake build` (3,398 jobs),
 axiom-free, all others using only subsets of propext, Classical.choice
 and Quot.sound), proof-token and import checks, and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+
+## Pointwise path budgets XLVI: three alphabet thresholds at half density
+
+Fix a repeated width a≥1. Copies d≥1 and long width b≥a grow
+independently. The two priors may differ, and the support relation
+need not be symmetric. The factor bounds **every** cylinder with
+its own path price. Write r=2^a.
+
+At density **exactly** 1/2 the first obstructed caps M are:
+
+| Quantifiers | First failure |
+| --- | ---: |
+| One factor for all weighted targets on ≤M letters | 3 if a≥2; 2 if a=1 |
+| A separate factor for each fixed weighted target on ≤M letters | r+2 |
+| Uniform priors on ≤M letters | 8r²−15r+2 for a≥5 |
+
+The last line starts 12, 78, 402, 1826 for a=1,2,3,4.
+By contrast, if one allows **all densities strictly above** half,
+[XLV](https://github.com/mingulov/formal-research/commit/a864b27273301f0ee131314ccd579573041dcab9)
+gives 3r for uniform priors and a≥2. Thus at a=2 the three entries
+at half are 3, 6 and 78, but just above half a 12×12 uniform table
+already fails. The positive constructions use independent coordinates;
+the obstructions allow arbitrary correlations.
+
+### Fixed means fixed before the two long parameters grow
+
+See [toll_half_all and toll_growth](FormalResearch/Discrete/FanTollGrowth.lean).
+A fixed failure is exponential: a single instance forces
+K^min(d,b−1) ≤ M²C with K>1. In particular merely changing the
+weights as b,d grow is genuinely stronger than fixing them.
+[Below half](FormalResearch/Discrete/FanTollLow.lean), 0<P<1/2, a
+fixed binary equality relation already fails for every width a.
+In the other direction a cap of one is vacuous at nontrivial density.
+
+Here is the key [weighted counting argument](FormalResearch/Discrete/FanTollHeavy.lean).
+Suppose P≥1/2, u=P^a≤1/2 and no supported edge has row mass
+at least u and column mass at least P. Let B consist of all rows
+of mass below u, and h be their total prior. Some row lies outside B.
+Supported columns of degree E≥P meet only B up to null atoms. Thus
+h≥P, and equality would force every supported column to have degree
+P and see all the positive mass in B, contradicting deficiency.
+
+No atom in B has prior w>P. Otherwise every supported column
+containing it has degree above P. Hence on supported columns
+
+    E ≤ 1−h + (w+h−1)·1[atom seen] + mass seen in the rest of B.
+
+Averaging gives P<1−h+u(2h−1)≤1/2. Now let I count the B rows
+seen in a column. Then
+
+    E ≤ 1−h + (P+h−1) I.
+
+Indeed I=1 uses the atom bound (a high column then has degree ≤P);
+for I≥2 even a high column has degree ≤h. The mean of I is the
+sum of the deficient row degrees, so **1<|B|u**. This proves safety
+for each fixed target on at most r+1 letters at half.
+
+For the [matching construction](FormalResearch/Discrete/FanTollOption.lean)
+put m=r+1. On each side there is one special atom and m equal
+ordinary atoms. Special sees ordinary and vice versa; between
+ordinary atoms keep only the matching. Set
+
+    β = 1/(2r(r+1)),   h = (1/2−β)/(1−2β−(1−β)/m).
+
+Special atoms have earlier mass 1−h and later mass β.
+[Full support, exact density and the exponential bound](FormalResearch/Discrete/FanTollSharp.lean)
+hold with K=1+1/(2(r+1)(r²−1)); no optimality of K is asserted.
+For a=2 the two sets of weights are (19,19,19,19,19,56)/151
+and (39,39,39,39,39,5)/200, with K=151/150.
+
+The [general criterion](FormalResearch/Discrete/FanTollExact.lean)
+also covers 1/2≤P<1, u=P^a≤1/2, (m−1)u≤1<mu and
+2P−1<P/m. The first fixed obstruction then needs exactly m+1
+letters. This does not classify every density above half.
+
+### Uniform sampling: the eleven missing orders
+
+The least obstructed [cap](FormalResearch/Discrete/FanTollCap.lean)
+does not tell the whole story. At an [exact order n](FormalResearch/Discrete/FanTollSpectrum.lean),
+a fixed exponentially bad matrix exists if and only if n is even,
+at least the stated threshold, and **not** one of the following:
+
+* a=3: 408.
+* a=4: 1838 and 1840.
+* a≥5: the eleven even integers 8r²−14r−20 through 8r²−14r.
+
+For a=1,2 there are no omissions. At every other order the independent
+factor n^(a+1) works. Odd order cannot have exactly half its cells
+occupied. For instance a=5 first fails at 7714, fails through 7722
+on even orders, becomes safe from 7724 through 7744, and fails at
+every even order from 7746 onward.
+
+To see the arithmetic, put n=2m, s=floor((2m−1)/r), k=m+x.
+The [two cuts](FormalResearch/Discrete/FanTollGrid.lean) from XLV reduce to
+
+    1≤x≤m,   1≤t≤2m,   2m≤(x+1)t,   2mx+mt≤(m+x)s+xt.
+
+Eliminate t and use sr<2m to obtain
+
+    2m(x²+m) ≤ s(x²+m+x(m+1)),   (r−1)(x²+m)<x(m+1).
+
+With R=r−1, the [second inequality](FormalResearch/Discrete/FanTollPivot.lean)
+forces x>R and m≥4R²−1, using
+R(x−2R)²+(x−2R)≥0 on integers.
+Thus R(x²+m)≥(4R²−1)x. The
+[first inequality](FormalResearch/Discrete/FanTollRound.lean) then rules out
+s≤8R−8. Since r is even this gives 2m≥8r²−15r+2.
+
+For r≥32, the [first band](FormalResearch/Discrete/FanTollFill.lean)
+has s=8r−15. Taking x=2r+1 and t=4r−11 covers the band
+up to 2m=8r²−14r−22. In the last eleven even orders,
+[the two cuts together](FormalResearch/Discrete/FanTollHoles.lean)
+force 2x+t=8r−9. To bound it below, maximize (x+1)t
+at fixed 2x+t. To bound it above, add the two cuts and
+complete a square in x. At equality the second cut forces
+x≥2r+1, contradicting the first cut. From s≥8r−14 onward,
+keep x=2r+1 and take [t=s−4r+4](FormalResearch/Discrete/FanTollTail.lean).
+The four small widths use the same infinite-tail argument after
+a [finite kernel check](FormalResearch/Discrete/FanTollSkipped.lean)
+over the residual orders and row counts. In Lean the third argument
+of `clusterPattern` is b−1, not b.
+
+### Checks
+
+`python3 -B scripts/check_toll.py` tested 1,095,758 positive-density
+weighted cases, including 175,700 at exactly half and 882,416 with
+zero atoms, plus 49 exact full-support witnesses. The independent
+integer checks covered 5,979 uniform half-area instances and
+821,243 cut margins. These diagnostics do not replace the proofs.
+
+All 24 modules passed the pinned `lake build` (3,422 jobs),
+`lake env lean FormalResearch/Audit.lean` (3,064 named checks: one
+axiom-free, the rest within propext, Classical.choice and Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

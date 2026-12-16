@@ -4657,3 +4657,119 @@ The 23 modules passed the pinned `lake build` (3,280 jobs),
 only propext, Classical.choice and Quot.sound), proof-token scan,
 `python3 -B scripts/check_imports.py` and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+
+## Pointwise path budgets XL: the two-letter exception
+
+[Section XXXIX](https://github.com/mingulov/formal-research/commit/1426c7179d993bfd2a14074287c31acb426ef8d5)
+required at least three letters. The missing case changes the answer
+by more than a constant or a polynomial. Here all bounds concern the
+same repeated-row pattern: d copies of one width-a row and a width-b
+row (1≤a≤b) overlapping it in one earlier site. The natural number
+inputs m,n again mean a=m+1, b=n+1. The two part laws may differ,
+atoms may vanish, and a single joint law must pay for every cylinder.
+
+### The thresholds
+
+* For fixed d≥1 and **at most two letters**, even when the prescribed
+  density P moves arbitrarily with the widths, [boundedness is equivalent](FormalResearch/Discrete/FanDichotomyExact.lean)
+  to a finite upper bound on
+
+      b (1−2P) P^(a−1).
+
+  The sign is intentional. One constant works over **all** P≥1/2
+  in the feasible range with no width condition. At fixed P<1/2
+  the width threshold is b=O(P^(−a)), including the endpoint.
+* A [common factor over all positive densities](FormalResearch/Discrete/FanDichotomyJoint.lean)
+  on two letters exists if and only if b=O(a·2^a). The test at
+  P=1/2−1/(4a) sees this threshold to within a constant.
+* For fixed d≥2 and any sequence of caps **3≤N≤M** with fixed finite M,
+  [the joint threshold](FormalResearch/Discrete/FanDichotomyExamples.lean)
+  is b=O(x^a) for **some x<2**, with 1<x. This excludes even
+  2^a divided by a fixed polynomial. It is the joint, not the
+  fixed-density, condition.
+
+The results are uniform over relations, not a comparison restricted
+to one forbidden-entry pattern. Conversely the following failures
+need just one relation on the indicated alphabet.
+
+### Why two letters change the proof
+
+For necessity use the equality relation. Give the high later label
+mass β=P^a/(8C), enlarging C to at least one, and choose earlier
+low mass L=(P−β)/(1−2β) at P≤1/2. A successful assignment must have
+one chosen copy high or every earlier site in the b-row low.
+This [cover](FormalResearch/Discrete/FanDichotomyCover.lean) gives
+
+    1 ≤ C (β/P^a + (L/P)^b).
+
+Since L/P≤1−β(1−2P)/P, the [decay test](FormalResearch/Discrete/FanDichotomyLower.lean)
+bounds the score by 16C². Maximizing the score up to constants uses
+the tangent inequality at 2P and a Bernoulli lower bound at the
+[probe](FormalResearch/Discrete/FanDichotomyProbe.lean).
+
+For sufficiency let H≥P≥L be high and low column degrees and β
+the high mass. A common column may be used in all d copies if it
+has enough mass and retains degree P(1−1/(8a)) in the extension
+zone of the b-row. A full-degree cutoff at width **b**, plus
+column mass at least P^b/64, preserves its neighbors in this zone.
+The proof uses [two different widths](FormalResearch/Discrete/FanDichotomySelect.lean),
+not the stronger cutoff at b in both roles.
+
+After the heavy cases, assume β<1/4 and L fails the b-cutoff.
+Then β>P^b/64 by the tangent inequality. If β≥P^a/64, repeat the
+high column. Otherwise L passes the a-cutoff. For H=1 all earlier
+mass survives in the zone and the low column works. For H<1,
+two distinct proper supports with unequal degrees on a binary
+alphabet are [disjoint](FormalResearch/Discrete/FanDichotomyLabels.lean).
+Therefore L+H≤1 and P−L≤2β(1−2P). Failure of the b-cutoff now
+[pays](FormalResearch/Discrete/FanDichotomyPayment.lean) for the rare
+column: P^a≤16β b(1−2P)P^(a−1). For a score bounded above by K,
+the [sampler](FormalResearch/Discrete/FanDichotomyUpper.lean)
+works with 256·max(64,16K)^d.
+
+On three letters two proper supports may overlap. For fixed C≥1
+take δ=1/(16C). On the short interval 1/2≤P≤1/2+δ/16 the choice
+H=1−P+δP gives H≥P(1+δ/2). Put β=(δP/2)P^a and adjust the low
+degree to keep density P. The overlap at the common site costs
+at most Cδ. The resulting [pressure bound](FormalResearch/Discrete/FanDichotomyPressure.lean)
+is b P^a≤4C/((δP/2)(δ/2)). Any one P strictly above 1/2 in this
+interval forces a strict rate loss. Conversely the
+[finite diagonal](FormalResearch/Discrete/FanDichotomyCapped.lean)
+has bounded cost when b P^(a−1) is bounded, uniformly as P tends to
+zero. For P≥1/x>1/2 the large-zone sampler or a uniform width
+bound finishes [the proof](FormalResearch/Discrete/FanDichotomyTernary.lean).
+
+### Three ways to see the boundary
+
+1. For b=2^a and fixed d≥2, [two letters pass jointly](FormalResearch/Discrete/FanDichotomyEscape.lean).
+   Every fixed finite cap works jointly for P≤1/2 and separately
+   at every fixed P>1/2. But for any C, **every** P in a sufficiently
+   small right neighborhood of 1/2 fails on three letters at all
+   sufficiently large a. How large a must be can depend on P.
+2. At b=a·2^a two letters still pass jointly. On three, the
+   [one fixed density P=1/2](FormalResearch/Discrete/FanDichotomyPolynomial.lean)
+   already rules out any common factor.
+3. At b=a^r·2^a with fixed integer r≥2, even **binary** fixed-density
+   and joint boundedness [differ](FormalResearch/Discrete/FanDichotomyPolynomial.lean).
+   Every fixed density works on two letters, but no common factor
+   does. Thus the phenomenon itself is not exclusive to three letters.
+
+### Independent checks
+
+`python3 -B scripts/check_dichotomy.py` searches rectangular product
+laws, independently of the extension construction. It tested all 16
+binary relation masks and 9×9 prior pairs on five width/multiplicity
+choices (5,515 positive-density cases), including zero-mass labels.
+It directly summed 91,854 priced cylinders, checked the mass and support,
+and compared 480 matching-law two-word budgets to the two-event cover.
+The rectangular values are upper bounds, not an optimization over
+arbitrary correlated laws. Exact substitutions in the three-letter
+pressure bound rule out C=10 at a=32768, b=2^a, P=1281/2560 and
+at a=10^7, b=a·2^a, P=1/2. No exponentially long row was materialized.
+
+All 15 new modules passed the pinned `lake build` (3,295 jobs),
+`lake env lean FormalResearch/Audit.lean` (2,690 named checks, only
+propext, Classical.choice and Quot.sound), proof-token scan,
+`python3 -B scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

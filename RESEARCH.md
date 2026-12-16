@@ -21,36 +21,85 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
-## Exact cubic and quadratic losses on all six-returns over F₈₁
+## Six-returns over F₈₁: cubic spectrum and quartic rigidity
 
-**Theorem checked (isolated kernel replay).** The final statement is
-[`FormalResearch.Discrete.FiveBlocks.exact_field_returns`](https://github.com/mingulov/formal-research/blob/0a0f0e8c8bc0ecbaa54c8493fefe2f1fee1308c7/FormalResearch/Discrete/FiveBlocks.lean).
-The [original cyclic-model proof](https://github.com/mingulov/formal-research/blob/a48445d0c54cebcfc903276b99501294d2b6c840/FormalResearch/Discrete/FiveCycle.lean)
-is unchanged.
-
-### Statement
-
-Take six **distinct** elements of the field K of order 81 satisfying
+**Theorems checked by isolated kernel replay.** This extension builds on
+the [field bridge](https://github.com/mingulov/formal-research/pull/17)
+at 359cec11a47141e734ae80ac045671614bee597d. In the constructed field
+K of order 81, a return is a set of six **distinct** elements satisfying
 
     Σ x = Σ x² = Σ x⁴ = 0.
 
-Two orderings of the same six elements are identified. One ternary
-check f : K → F₃ misses a set when its six outputs also sum to zero.
-There are exactly **1,296** such unordered returns. The sharp miss counts
-are **81** for checks of coordinate degree at most three and **324** for
-degree at most two. A cubic check can therefore reduce the minimum
-missed fraction from 1/4 to 1/16. Both minima are attained.
+A scalar check f : K → F₃ misses a return when its six outputs also sum
+to zero. There are exactly **1,296 unordered returns**.
 
-The exact class `FiveBlocks.Degree b f` uses `FiveCycle.Poly b` on
-four free ternary coordinates. Append x₄ = −x₀−x₁−x₂−x₃. The generators
-multiply three entries from x₀,…,x₄,1, with repetitions; for `b=false`
-the third factor must be 1. Close under addition, scalar multiplication
-and pointwise equality. The extra coordinate is linear, so this is the
-span of all monomials of total degree ≤3 or ≤2. The statement uses
-coordinate polynomials, not a hypothesis about vanishing iterated
-differences. It is about the fixed prefix (x,x²,x⁴), a single ternary
-output and this concrete field. No claim for unrestricted functions,
-other output widths, larger fields or priority is intended.
+| Additive degree at most | Minimum number missed | Fraction |
+|---:|---:|---:|
+| 2 | 324 | 1/4 |
+| 3 | 81 | 1/16 |
+| 4 | 81 | 1/16 |
+
+All three minima are attained. Raising the degree from three to four
+adds **no minimizers**. For checks of **exactly** degree four we
+prove the minimum lies in **[108, 234]**. Neither endpoint is claimed
+sharp.
+
+Each minimizing cubic misses the 81 translates of a single block.
+For each of the 16 exceptional labels there are exactly two optimal
+response vectors, negatives of each other. Thus two scalar minimizers
+either agree up to sign on return sums or detect every return jointly.
+
+Here `FiveDegree.AdditiveDegree d f` means that every (d+1)-fold
+iterated difference vanishes at every center in arbitrary directions.
+The original `FiveBlocks.Degree b f` means a polynomial of total degree
+≤3 (true) or ≤2 (false) on four free ternary coordinates. Generators
+multiply three entries chosen with repetitions from x₀,…,x₄,1, with
+x₄=−x₀−x₁−x₂−x₃. For degree ≤2 the third factor must be 1. Close
+under addition, scaling and pointwise equality. At both degrees the
+two definitions are proved equivalent.
+
+The table counts **distinct vectors of return sums**, not functions or
+polynomials. These are all possibilities in degree ≤3. Only 324 and
+1296 occur in degree ≤2. We give no quartic histogram or unrestricted
+optimum. All results use this concrete field and fixed prefix
+(x,x²,x⁴). There is no claim of priority.
+
+| Missed returns | Cubic response vectors |
+|---:|---:|
+| 81 | 32 |
+| 324 | 52,200 |
+| 405 | 69,120 |
+| 432 | 4,548,960 |
+| 486 | 103,680 |
+| 567 | 320 |
+| 648 | 8,640 |
+| 810 | 16 |
+| 1,296 | 1 |
+| **Total** | **4,782,969** |
+
+### Source and main declarations
+
+All names below are under `FormalResearch.Discrete`.
+
+* [FiveCycle.exact_totals](https://github.com/mingulov/formal-research/blob/a48445d0c54cebcfc903276b99501294d2b6c840/FormalResearch/Discrete/FiveCycle.lean)
+  proves the original cyclic result.
+* [FiveBlocks.exact_field_returns](https://github.com/mingulov/formal-research/blob/0a0f0e8c8bc0ecbaa54c8493fefe2f1fee1308c7/FormalResearch/Discrete/FiveBlocks.lean)
+  transfers the model to every unordered field return.
+* [FiveDegree.degree_iff](https://github.com/mingulov/formal-research/blob/79002924bee46c11a1db20dd453ccdde86788061/FormalResearch/Discrete/FiveDegree.lean)
+  and `exact_additive` justify the additive-degree formulation.
+* [FiveSpectrum.exact_spectra](https://github.com/mingulov/formal-research/blob/79002924bee46c11a1db20dd453ccdde86788061/FormalResearch/Discrete/FiveSpectrum.lean)
+  gives both exact supports, including sparse witnesses.
+* [FiveExtremes.catalog_exact](https://github.com/mingulov/formal-research/blob/79002924bee46c11a1db20dd453ccdde86788061/FormalResearch/Discrete/FiveExtremes.lean),
+  `missed_class`, `opposite`, `two_optimal` and `perfect_pair` classify
+  the optimal responses and joint misses.
+* [FiveHistogram.exact_histogram](https://github.com/mingulov/formal-research/blob/79002924bee46c11a1db20dd453ccdde86788061/FormalResearch/Discrete/FiveHistogram.lean)
+  gives a list with no duplicate vectors, an equivalence for membership
+  and the count at every natural argument (zero off the table).
+* [FiveQuartic.exact_quartic](https://github.com/mingulov/formal-research/blob/c1c799db49e2e768af6af62daf4101cef0f905c8/FormalResearch/Discrete/FiveQuartic.lean)
+  proves the quartic minimum, unchanged equality class and lower
+  bound for exact degree four.
+* [FiveWitness.exact_degree_example](https://github.com/mingulov/formal-research/blob/6555e289c74ef8197dad30906db272478b17d575/FormalResearch/Discrete/FiveWitness.lean)
+  gives the upper endpoint 234 with a check outside the cubic class.
 
 ### Proof map
 
@@ -76,17 +125,52 @@ other output widths, larger fields or priority is intended.
   table valid for all polynomial coefficients. The witnesses are
   Σᵢ xᵢ²(1+xᵢ₋₁+xᵢ₊₁) and Σᵢ xᵢ², with cyclic indices.
   `FiveCycle.exact_totals` sums these bounds.
+* For the converse degree implication, take successive coordinate
+  steps using g(x+t u)=g(x)+t Δᵤg(x)+(t−t²) Δᵤ²g(x) over F₃.
+* For a cubic, the response for each label is affine in the center.
+  The slopes in any direction are controlled by one ternary pair. A
+  nonzero pair changes twelve columns, forcing at least 324 misses.
+  Two independent slope pairs force exactly 432. This is the
+  translation split in [FiveGap](https://github.com/mingulov/formal-research/blob/79002924bee46c11a1db20dd453ccdde86788061/FormalResearch/Discrete/FiveGap.lean).
+* `FiveExtremes.synth_ok` realizes all 14 scalar parameters by
+  sparse polynomials. `code_returns` says these parameters determine,
+  and are determined by, all return sums. For each centered word,
+  6,240 slope assignments have rank two. The remaining assignments
+  have image in one of four lines, with 3⁴ choices per line including
+  zero. A four-line incidence identity and tables of nine entries
+  per axis give the histogram without evaluating millions of vectors.
+* [FivePlane](https://github.com/mingulov/formal-research/blob/c1c799db49e2e768af6af62daf4101cef0f905c8/FormalResearch/Discrete/FivePlane.lean)
+  evaluates all columns on a common 3 by 3 grid. A binary quadratic
+  with Hessian determinant δ has at least 0, 1 or 2 zeros according
+  to the representative of δ. The four projective determinants force
+  at least 108 misses unless all second responses vanish or factor
+  jointly as p·d(u)d(v) for a nonzero pair p and functional d.
+* [FiveQuarticSpan](https://github.com/mingulov/formal-research/blob/c1c799db49e2e768af6af62daf4101cef0f905c8/FormalResearch/Discrete/FiveQuarticSpan.lean)
+  reduces linear identities to cubics and 19 monomials. Twenty
+  second-response entries and four odd first differences recover
+  the degree-four part. Two linear equations on the first twenty
+  entries exclude every nonzero common square. All matrix entries,
+  the left inverse and the two equations are checked in the kernel.
+  In the remaining low-loss case, the response is constant across
+  centers and the recovered quartic part is zero.
+
+* For the upper bound, in sum-zero cyclic coordinates (a,b,c,d,e),
+  evaluate
+  `c²d² − ac²d − acd² − ce + abc + cde + a²e + abe + b²c`.
+  `FiveWitness.affine_step` bounds the degree of this polynomial. A
+  packed table is proved equal to its values at all 81 points before
+  summing the losses. The cubic gap excludes degree at most three.
 
 ### Reproduction
 
-An isolated rebuild of the four sources with Lean 4.33.0 and only
-`Init` passed, followed by fresh kernel replay of all four modules.
-The 61 named dependency reports for this result used only `propext`,
-`Classical.choice` and `Quot.sound` or had no axiom dependencies.
-This is a local recheck, not an independent mathematical review.
-See the current draft's **Lean proof checks / verify** run for the
-project-wide build and audit. The toolchain, resolved manifest and
-verification workflow are unchanged.
+All thirteen modules use Lean 4.33.0 and only `Init`. Each was compiled
+from source and replayed with a fresh kernel. The combined named audit
+checked 210 distinct declarations: 25 axiom-free, all others using
+subsets of `propext`, `Classical.choice` and `Quot.sound`. This local
+recheck is not an independent mathematical review. The current draft's
+**Lean proof checks / verify** run reports the separate repository-wide
+build and audit. The toolchain, resolved manifest and workflow are
+unchanged.
 
 From the repository root with the pinned Lean binaries on PATH:
 
@@ -94,21 +178,23 @@ From the repository root with the pinned Lean binaries on PATH:
 set -eu
 tmp=$(mktemp -d)
 mkdir -p "$tmp/FormalResearch/Discrete"
-for m in FiveCycle FiveField FiveReturns FiveBlocks; do
+modules='FiveCycle FiveField FiveReturns FiveBlocks FiveDegree FiveGap FiveSpectrum
+FiveExtremes FiveHistogram FivePlane FiveQuarticSpan FiveQuartic FiveWitness'
+for m in $modules; do
   cp "FormalResearch/Discrete/$m.lean" "$tmp/FormalResearch/Discrete/"
   echo "import FormalResearch.Discrete.$m" >> "$tmp/Named.lean"
 done
-grep -E '^#print axioms FormalResearch[.]Discrete[.]Five(Cycle|Field|Returns|Blocks)[.]' \
+grep '^#print axioms FormalResearch[.]Discrete[.]Five' \
   FormalResearch/Audit.lean >> "$tmp/Named.lean"
 (
   cd "$tmp"
   export LEAN_PATH="$PWD" LEAN_NUM_THREADS=1
   lean --version
-  for m in FiveCycle FiveField FiveReturns FiveBlocks; do
+  for m in $modules; do
     lean -j1 -o "FormalResearch/Discrete/$m.olean" "FormalResearch/Discrete/$m.lean"
   done
   lean -j1 Named.lean
-  for m in FiveCycle FiveField FiveReturns FiveBlocks; do
+  for m in $modules; do
     leanchecker --fresh --verbose "FormalResearch.Discrete.$m"
   done
 )

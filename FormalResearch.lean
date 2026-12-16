@@ -3,3 +3,12 @@ import FormalResearch.Discrete.FiveCycle
 import FormalResearch.Discrete.FiveField
 import FormalResearch.Discrete.FiveReturns
 import FormalResearch.Discrete.FiveBlocks
+import FormalResearch.Discrete.FiveDegree
+import FormalResearch.Discrete.FiveGap
+import FormalResearch.Discrete.FiveSpectrum
+import FormalResearch.Discrete.FiveExtremes
+import FormalResearch.Discrete.FiveHistogram
+import FormalResearch.Discrete.FivePlane
+import FormalResearch.Discrete.FiveQuarticSpan
+import FormalResearch.Discrete.FiveQuartic
+import FormalResearch.Discrete.FiveWitness

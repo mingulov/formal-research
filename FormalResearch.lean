@@ -22,3 +22,8 @@ import FormalResearch.Discrete.FiveSignal
 import FormalResearch.Discrete.FiveScreen
 import FormalResearch.Discrete.FiveLedger
 import FormalResearch.Discrete.FiveExact
+import FormalResearch.Discrete.FiveTangent
+import FormalResearch.Discrete.FiveShear
+import FormalResearch.Discrete.FiveAligned
+import FormalResearch.Discrete.FiveOrbit
+import FormalResearch.Discrete.FiveAffine

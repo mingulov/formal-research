@@ -22,6 +22,134 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## The exact quadratic six-return curve at order 729
+
+Continuation of [the quadratic image theorem](https://github.com/mingulov/formal-research/commit/e78201ac19252da96e9b77b15a09507ef700e591).
+Let K have order 729 and H be its order-27 subfield. Consider all
+2·729·728·720 ordered distinct six-tuples x whose power sums at
+1, 2 and 4 vanish. A side packet consists of t ternary functions
+of additive degree at most two. It misses x if all t sums vanish.
+
+**The minimum fraction missed**, at every width, is
+
+    width                 0      1      2     ≥3
+    misses per 728      728    188     32      0
+
+For a scalar packet there are exactly **19,683** distinct vectors
+of aggregates indexed by all x. Exactly **728** are optimal, and
+every other vector misses at least 224/728. The optimal vectors
+are precisely the signed aggregates of
+
+    v ↦ −Tr_K((c v)^10 + (c v)^28),    c ≠ 0.
+
+This classifies the aggregate vectors, not the original functions
+modulo only affine perturbations. See
+[all widths](FormalResearch/Discrete/PackedPeakWidths.lean),
+[scalar classification](FormalResearch/Discrete/PackedPeakSelector.lean)
+and [exact counts](FormalResearch/Discrete/PackedPeakNumber.lean).
+
+### A common scale law
+
+Write Pⱼ for the j-th power sum. In the six-return chart with scale z
+and parameter t, u=t⁹−t is nonzero and
+
+    P₁₀ = −z^10 u⁴,     P₂₈ = z^28 u^84.
+
+Put ε=u^364 and λ=z u^146, multiplying λ by a square root of −1
+if ε=−1. Then P₁₀=−ε λ^10 and P₂₈=ε λ^28. By the quadratic
+band argument and Frobenius symmetry, every scalar aggregate is
+Tr_K(−A P₁₀+B P₂₈) with a unique (A,B) in K × H. Conversely
+every pair occurs. Thus on replacing x by y x the aggregate is
+ε Q(λ y) with
+
+    Q(w)=Tr_K(A w^10 + B w^28).
+
+The sign and scale change apply to **all** coordinates simultaneously.
+If D is the number of common zeros including w=0, the fraction
+missed is exactly (D−1)/728. See
+[chart](FormalResearch/Discrete/PackedPeakMoment.lean),
+[signs](FormalResearch/Discrete/PackedPeakSigns.lean),
+[normal form](FormalResearch/Discrete/PackedPeakReduce.lean),
+[scale law](FormalResearch/Discrete/PackedPeakAll.lean)
+and [uniqueness](FormalResearch/Discrete/PackedPeakUnique.lean).
+
+### The scalar gap and the two-check obstruction
+
+Let ρ be the polar radical size, and n,2u,2v the fiber sizes at
+0,1,−1. The latter two sizes are even by negation. Counting
+collisions by differences gives
+
+    3(n²+4u²+4v²)=729²+2·729ρ,
+    ((729−3n)/2)²+3(u−v)²=729ρ.
+
+Dividing the second norm equation by 9 three times shows that
+ρ≤3 implies n≥225. For n<225 choose two independent radical
+elements, normalizing the first to 1 by a change of scale. Call
+the normalized coefficients U,V and the second element y. Since n<225 the form is nonzero. Then
+the radical polynomial U X⁹−V X²⁷+U^81 X^81 vanishes at 1
+and y. The first root gives U in H and V=U+U³. For the second,
+w=y²⁷−y⁹ is nonzero and (Uw)²=1. Hence w and y lie in H and
+Tr_H(w)=0. This gives (U,V)=±(c^10,−c^28)
+with c=w⁹. Undoing the scale gives the same signed family.
+Equivalently A^28=B^10≠0: for each of 26 nonzero choices of B
+there are 28 choices of A. See
+[descent](FormalResearch/Discrete/PackedPeakDescent.lean),
+[second root](FormalResearch/Discrete/PackedPeakDifference.lean),
+[signed orbit](FormalResearch/Discrete/PackedPeakOrbit.lean),
+[norm criterion](FormalResearch/Discrete/PackedPeakNorm.lean)
+and [gap](FormalResearch/Discrete/PackedPeakGap.lean).
+
+The optimal directions form a projective cap. If pairs (A,B),
+(C,D) and their sum are optimal, put x=C/A and y=D/B. Then
+x+x²⁷=y+y⁹ and x x²⁷=y y⁹, forcing x=y=±1.
+For any two scalar forms, the four zero counts of the forms,
+their sum and their difference therefore total at least
+2·189+2·225=828 (a zero form alone has 729 zeros).
+The same total equals 729+3 times the joint zero count, giving
+at least 33 simultaneous zeros. See
+[cap](FormalResearch/Discrete/PackedPeakCap.lean),
+[four directions](FormalResearch/Discrete/PackedPeakLines.lean)
+and [joint bound](FormalResearch/Discrete/PackedPeakPair.lean).
+
+### Attainment
+
+Take Q₀(w)=Tr_K(w^10−w^28), and use Q₀(w), Q₀(c w) with
+c=t+t²+i t, t³=t+1 and i²=−1. Write
+w=u+v t+a t²+i(b+r t+d t²) in ternary coordinates.
+After an invertible affine change (u,v)↦(X,Y) for fixed a,b,r,d,
+the two forms are
+
+    a²+r²−bd,     X²+Y²+C(C+b),    C=a+r+d.
+
+Of 81 choices of a,b,r,d, 21 give a zero of the first form;
+17 of these have C(C+b)=0. This gives 21·9=189 and
+17·1+4·4=33 zeros respectively. At width three simply take the
+coordinates of the norm v^28, since P₂₈ never vanishes. See
+[coordinates](FormalResearch/Discrete/PackedPeakTwo.lean),
+[small counts](FormalResearch/Discrete/PackedPeakSmall.lean),
+[witness](FormalResearch/Discrete/PackedPeakWitness.lean)
+and [width three](FormalResearch/Discrete/PackedPeakThree.lean).
+
+### Checks
+
+`python3 -B scripts/check_peak.py` independently tests 1,440
+normalized chart seeds and the complete scalar coefficient space.
+It also counts intersections for all 66,066 unordered pairs of
+distinct optimal projective directions. The **computed** distributions
+including the zero scale are
+
+    scalar zeros       189    225    243    261   729
+    profiles           728   4758   6552   7644     1
+    joint zeros         33     39     45     51    57
+    direction pairs   1092   6552  20202  21840 16380
+
+The complete histograms are not needed for the Lean proofs.
+Thirty-six new modules passed the pinned `lake build` (2,896 jobs),
+`lake env lean FormalResearch/Audit.lean` (1,113 named checks, two
+axiom-free and the others within propext, Classical.choice, Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No claim of priority.
+
 ## The sharp threshold for quadratic scale images
 
 Continuation of [the cubic profile theorem](https://github.com/mingulov/formal-research/commit/432274030a09ab69e89aa9ba6627243d80b3828a).

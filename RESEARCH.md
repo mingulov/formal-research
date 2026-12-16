@@ -4414,3 +4414,131 @@ Forty modules passed the pinned `lake build` (3,224 jobs),
 only propext, Classical.choice and Quot.sound), proof-token scan,
 `python3 -B scripts/check_imports.py` and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+## Pointwise path budgets XXXVIII: a density switch at a finite alphabet cap
+
+[Section XXXVII](https://github.com/mingulov/formal-research/commit/3ea112cc9ff4465214fef7723ca7012117a2bf67)
+found that testing one fixed density, 1/d, suffices for the
+repeated-row family over unrestricted finite alphabets. **This
+conclusion fails with an exponential alphabet cap.** The distinction
+is between constants uniform over a family and constants uniform
+also over density. No individual finite pattern lacks a finite factor.
+
+### Statements
+
+There are d identical rows with the same a earlier neighbours and one
+row with b≥a earlier neighbours meeting that set at just one site.
+Use the same simultaneous pointwise cylinder guarantee as before:
+one supported law must pay at most C times the prior times
+P^(−path price), on *all* pins at once. The two part laws can be
+different, with arbitrary atoms, including zeros. Limit their
+common target alphabet to at most 3⌊t^a⌋ letters.
+
+Fix d≥3 and any real 1<t≤d−1. Set
+
+    P₀ = 1/(1+t),   λ = (1+t)/t^((d−1)/d).
+
+* [Exact joint criterion](FormalResearch/Discrete/FanFiniteFamily.lean)
+  (`finite_family_iff`): a family has a common factor, simultaneously
+  in width and density 0<P≤1, iff b≤K x^a for some fixed K≥1 and
+  1<x<λ. The formal parameters m,n omit the common site: a=m+1,
+  b=n+1. The proof tests the equivalent inequality
+  x^d P₀^d t^(d−1)<1. The [necessary test](FormalResearch/Discrete/FanFiniteNecessary.lean)
+  also applies to these rows inside an arbitrary ambient pattern.
+* [Quantifier separation](FormalResearch/Discrete/FanFiniteSeparation.lean)
+  (`finite_separation`): at b=a+⌊λ^a⌋, every fixed P has a common
+  factor over all widths. One factor even works for the whole interval
+  0<P≤P₀. But for every C there exists ε>0 such that **every**
+  P∈(P₀,P₀+ε) defeats C for all sufficiently large a, with the
+  cutoff allowed to depend on P. Thus no joint constant exists and
+  no finite collection of fixed densities detects this failure.
+  At t=d−1 the critical base agrees with Section XXXVII, while
+  the conclusion at P=1/d itself is now the opposite.
+* [The same four rows](FormalResearch/Discrete/FanFiniteFour.lean)
+  (`finite_four`): a=3s, b=7^s+1, d=3. The family has a common
+  factor at t=5/4 but not at t=2, since 27/4<7<729/100.
+  These statements concern caps, not a promise of a uniform prior.
+
+### Why there is a switch
+
+In the small-zone argument of XXXVII let H be the rich columns in
+the zone, of mass β≥P/(16b). Instead of drawing the columns conditionally on all earlier values,
+[repeat a single column](FormalResearch/Discrete/FanFiniteDiagonal.lean)
+v∈H, giving it weight q(v)^d, where q is its prior. Draw the a
+neighbours independently from that column inside the zone.
+The unnormalized mass is S=∑_{v∈H}q(v)^d≥β^d/|V|^(d−1).
+With no later pins the whole S is retained. With l≥1 later pins
+at most one value v survives, and
+
+    (P^a)^l q(v)^(d−l) ≤ max((P^a)^d,q(v)^d).
+
+This [pays for all pins](FormalResearch/Discrete/FanFinitePay.lean)
+with a uniform factor if (P x)^d t^(d−1)≤1. The equality is
+allowed here. This proof avoids a truncation loss from rare labels.
+
+For P>P₀ the [strict tangent](FormalResearch/Discrete/FanFiniteSlope.lean)
+gives P(1−P)^(d−1)<P₀(1−P₀)^(d−1)=λ^(−d). Use the
+[local version](FormalResearch/Discrete/FanFiniteSmall.lean) of the
+diffuse sampler from XXXVII with small slack in the zone-mass cut.
+Slack can be chosen jointly when x<λ, or just for fixed P when
+x=λ. The large-zone argument and the large row extension are
+unchanged. Equality in the scalar tangent at the switch cannot
+justify a joint bound; the next construction rules one out.
+
+### Why a small enough table still obstructs
+
+Use an m×m matrix of independent Bernoulli(α) permissions,
+m=⌊t^a⌋. A letter is a sector tag in {0,1,2} plus an independent
+uniform index in {1,...,m}. Take P just above P₀ and h=tP with
+P+h−1=δP small. The high columns have total mass β=u Q^a.
+They require the high sector of earlier mass h and a permitted
+matrix entry. Low columns require membership in an earlier sector
+of mass L overlapping the high sector in L+h−1. For a matrix with
+mean high degree D≥P(1+ε), take L=P−β(D−P)/(1−β), giving
+density *exactly* P, (L+h−1)/P≤δ and L/P≤1−βε.
+
+Three events [cover every satisfying assignment](FormalResearch/Discrete/FanFiniteCover.lean):
+the b neighbours all lie in the low sector, the common site lies
+in both sectors, or all d small rows use high labels and the full
+a×d grid is permitted. The grid price includes the extra P^(−a)
+for the earlier pins. A union bound throwing away all collisions
+would be too expensive at this alphabet size.
+
+Instead, conditional on the sampled indices the matrix contributes
+α^(number of distinct earlier indices × number of distinct later indices).
+[Weighted occupancy](FormalResearch/Discrete/FanFiniteBudget.lean)
+charges a repeat as a conditional probability rather than an exceptional
+event. With α=(1+2ε)/t and γ=(1+3ε)/t, once
+a/m≤(γ−α)α^(d−1), the expected all-high price is at most
+
+    h^a β^d (γ^a+d/m)^d / P^(a(d+1)).
+
+One can choose 1/λ<Q<1 with Q^d h γ^d≤P^(d+1) and u small.
+The [weighted test](FormalResearch/Discrete/FanFiniteWeight.lean)
+handles *all* matrices by using D−P(1+ε) on the left: nonpositive
+for bad matrices, and of expectation Pε>0. Thus no separate
+concentration assumption is needed. Averaging forces b Q^a bounded.
+The [finite cutoff correction](FormalResearch/Discrete/FanFiniteAdjustRate.lean)
+inflates γ and shrinks Q reciprocally at small sizes, changing only
+the prefactor. For each C the same escape argument works throughout
+a [right neighbourhood](FormalResearch/Discrete/FanFiniteJump.lean)
+of P₀. The upper and lower arguments prove boundedness thresholds,
+not optimal numerical constants.
+
+### Checks
+
+`python3 -B scripts/check_finite.py` constructed 1,039 nonempty
+diagonal laws including the large-row extension, independently
+marginalizing 414,782 positive cylinders. The exact arithmetic
+checks include 90 occupancy laws and 9,504 direct weighted matrix
+evaluations. A separate numerical consequence of the cover and
+expectation inequalities at s=512 rules out C=100 at P=120/359
+using at most 3·2^1536 letters, without materializing a huge matrix.
+That illustrative numerical substitution is checked by the script;
+the general theorems above are proved in Lean.
+
+The thirty-three modules passed the pinned `lake build` (3,257 jobs),
+`lake env lean FormalResearch/Audit.lean` (2,603 named checks;
+only propext, Classical.choice and Quot.sound), proof-token scan,
+`python3 -B scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

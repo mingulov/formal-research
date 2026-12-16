@@ -22,6 +22,116 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## A sharp distance theorem for every affine six-return orbit
+
+Continuation of [the unrestricted order-729 obstruction](https://github.com/mingulov/formal-research/commit/f7aff7177f6c0b46f9ebbea6052d281416b9e94f).
+Let K be any finite field of characteristic three. Take any six
+distinct points S in K with power sums P₁=P₂=P₄=0. There is no
+order restriction: [a seed forces |K|≥81](FormalResearch/Discrete/PackedBeamField.lean).
+Use the inverse scale u≠0 and pretranslation v. For arbitrary
+c in K and arbitrary G : K × K → K form the word
+
+    D(u,v) = c + Σ_{s,t∈S; s≠t} G((v+s)/u, (v+t)/u).
+
+**The minimum nonzero Hamming weight is exactly 30.** This is a
+linear code on affine parameters, not on distinct unordered sets.
+Taking G to indicate (0,1) and c=0 gives the 30 locations
+(u,v)=(t−s,−s), one for each ordered pair in S. The lower bound
+holds for arbitrary field weights, not only indicators. See
+[sharp bound](FormalResearch/Discrete/PackedBeamExact.lean),
+[centering invariance](FormalResearch/Discrete/PackedBeamShift.lean)
+and [actual incidence](FormalResearch/Discrete/PackedBeamIncidence.lean).
+
+### Any single ternary side symbol, without a degree bound
+
+For f : K → F₃ take c=1 and G(a,b)=f(a)²−f(a)f(b).
+The resulting word is precisely 1−(Σ f)², the indicator of a miss.
+Thus each affine seed orbit is either detected everywhere or missed
+at least 30 times when counting parameters. The theorem does **not**
+assert that a single side symbol attains this distance. See
+[packet identity](FormalResearch/Discrete/PackedBeamSquare.lean)
+and [orbit dichotomy](FormalResearch/Discrete/PackedBeamScalar.lean).
+
+Write q=3^k. Let B count ordered distinct six-tuples whose prefix
+(X,X²,X⁴) and side symbol all sum to zero. Then
+
+* Either B=0 or B≥4,320.
+* If 4 divides k, **3B ≥ 2q(q−1)**. Every affine order-81
+  subfield line alone contains at least 4,320 ordered misses.
+* If 6 divides k, **2457B ≥ 100q(q−1)**. Every affine order-729
+  subfield line alone contains at least 21,600 ordered misses.
+
+These improve the previous unrestricted bounds by factors six and
+thirty respectively. The argument first applies the fixed-seed
+obstructions on a line. All 720 orderings are available for each
+of the 30 parameters. The nonzero fifth power sum determines u⁵,
+so at most five scales remain possible, and only one at order 729.
+There is no nontrivial translation symmetry: translating the root
+sextic by d and subtracting leaves a cubic with leading coefficient
+2d³, which cannot vanish on six points unless d=0. Finally two
+preimage coordinates recover the affine embedding of the line.
+See [symmetries](FormalResearch/Discrete/PackedBeamSymmetry.lean),
+[orderings](FormalResearch/Discrete/PackedBeamOrbit.lean),
+[one line](FormalResearch/Discrete/PackedBeamLines.lean),
+[encoding](FormalResearch/Discrete/PackedBeamEncoding.lean)
+and [the prefix itself](FormalResearch/Discrete/PackedBeamCurve.lean).
+
+### Why the distance is thirty
+
+Translate S to the roots of X⁶+B₁X+C with B₁≠0. The root sextic
+initially has only one other possible term, in X³, removable by
+a cube root. Since P₀ through P₄ vanish and
+P_{j+6}=−B₁P_{j+1}−CPⱼ, nonzero Pⱼ require
+j=5m+6n with m≥1, n≥0.
+
+For 0≤a<29 the word has vanishing mixed moments
+
+    Σ_{u≠0,v} D(u,v) v^a u^b = 0
+
+on a consecutive run of ⌊29/(a+1)⌋ exponents b. The start is
+−9 for a=0, zero for a=1, −1 for a=2, three for a in
+{8,13,14,19,20,24,25,26}, and one otherwise. For each ordered
+pair put d=t−s and change variables u=rd, v=dry−s. Then G sees
+(y,y+1/r), independent of the pair. It suffices to show
+
+    Σ_{s≠t} (dL−s)^a d^b = 0
+
+for all L. For nonnegative b expand in s,t. Each term vanishes
+by a binomial coefficient or the support condition on Pⱼ;
+a small kernel calculation checks the alternatives. Diagonal
+subtraction matters only at b=0. For negative b at a=0, odd
+reciprocal powers cancel by transposition, while the even ones
+use d²(s+t)³=−B₁ and P₀ through P₄. The last case (a,b)=(2,−1)
+pairs each summand with its transpose to get −(2L+1)(s+t).
+See [support](FormalResearch/Discrete/PackedBeamHoles.lean),
+[finite test](FormalResearch/Discrete/PackedBeamGate.lean),
+[reciprocals](FormalResearch/Discrete/PackedBeamNegative.lean),
+[exception](FormalResearch/Discrete/PackedBeamMirror.lean)
+and [all mixed moments](FormalResearch/Discrete/PackedBeamTests.lean).
+
+Choose the least a<29 for which some scale has nonzero
+Σᵥ D(u,v)v^a. Interpolation on the support forces at least a+1
+locations in each such scale. Applying the same argument to
+the consecutive b-run forces more than ⌊29/(a+1)⌋ such scales.
+If there is no such a, any nonzero scale slice itself has at
+least 30 locations. See [interpolation](FormalResearch/Discrete/PackedBeamWeighted.lean)
+and [two-dimensional bound](FormalResearch/Discrete/PackedBeamBound.lean).
+
+### Checks
+
+`python3 -B scripts/check_beam.py` examines all 144, 1,440 and
+13,104 ordered chart seeds at orders 81, 729 and 6,561. It finds
+one, two and nineteen affine classes respectively and checks
+all 103 mixed tests (690 coefficients) on each class by direct
+field arithmetic. It also evaluates a sample ternary function on
+every affine parameter of each class at the first two orders.
+
+Twenty-eight new modules passed the pinned `lake build` (2,955 jobs),
+`lake env lean FormalResearch/Audit.lean` (1,242 named checks, two
+axiom-free and the others within propext, Classical.choice, Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No claim of priority.
+
 ## No scalar check works on an order-729 affine copy
 
 Continuation of [the order-729 quadratic curve](https://github.com/mingulov/formal-research/commit/13b682809bc7dd1ac47a129afcd19b6b3d9a1dee).

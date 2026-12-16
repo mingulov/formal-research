@@ -21,7 +21,7 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
-## Six-returns over F₈₁: cubic spectrum and quartic rigidity
+## Six-returns over F₈₁: cubic spectrum and sharp quartic minimum
 
 **Theorems checked by isolated kernel replay.** This extension builds on
 the [field bridge](https://github.com/mingulov/formal-research/pull/17)
@@ -40,9 +40,12 @@ to zero. There are exactly **1,296 unordered returns**.
 | 4 | 81 | 1/16 |
 
 All three minima are attained. Raising the degree from three to four
-adds **no minimizers**. For checks of **exactly** degree four we
-prove the minimum lies in **[108, 234]**. Neither endpoint is claimed
-sharp.
+adds **no minimizers**. For checks of **exactly** additive degree four,
+the sharp minimum is **234/1,296 = 13/72**. The degree-four condition
+means all fifth additive differences vanish and some fourth difference
+does not. The proof gives the lower bound for every such function and
+an explicit attaining polynomial. It does not classify the minimizers
+in this exact-degree class.
 
 Each minimizing cubic misses the 81 translates of a single block.
 For each of the 16 exceptional labels there are exactly two optimal
@@ -99,7 +102,13 @@ All names below are under `FormalResearch.Discrete`.
   proves the quartic minimum, unchanged equality class and lower
   bound for exact degree four.
 * [FiveWitness.exact_degree_example](https://github.com/mingulov/formal-research/blob/6555e289c74ef8197dad30906db272478b17d575/FormalResearch/Discrete/FiveWitness.lean)
-  gives the upper endpoint 234 with a check outside the cubic class.
+  gives the attaining example with 234 misses outside the cubic class.
+* [FiveExact.exact_quartic_minimum](https://github.com/mingulov/formal-research/blob/d67c8e94781970610f26746887cc8cce42463fbc/FormalResearch/Discrete/FiveExact.lean#L278)
+  closes the earlier interval [108,234] from [#18](https://github.com/mingulov/formal-research/pull/18)
+  at abbae60b1c6d8b928b4c16b0e9fe7619ce2fffb4. Source of the new
+  self-contained argument: d67c8e94781970610f26746887cc8cce42463fbc.
+  It uses the same complete, permutation-free enumeration and the same
+  additive-degree and zero-count definitions as the earlier bounds.
 
 ### Proof map
 
@@ -161,16 +170,58 @@ All names below are under `FormalResearch.Discrete`.
   packed table is proved equal to its values at all 81 points before
   summing the losses. The cubic gap excludes degree at most three.
 
+### From the quartic interval to the exact minimum
+
+The key reduction applies only to a **strict** improvement on 234.
+It does not assume periodicity, and it gives no claim that every
+minimizer is periodic.
+
+1. At each of 16 labels the response is quadratic in the center.
+   `FivePolar` counts equal-value pairs via the radical.
+   `FiveIntersection` bounds the sizes and intersections of the
+   radicals of the four projective combinations of two forms.
+   Nonzero motion on the radical forces a balanced column.
+   `FiveNarrow` reduces a hypothetical aperiodic improvement to two
+   rank-one forms on an axis whose odd slopes vanish. The verified
+   interpolation in `FiveFlat` and seven dual tests in `FivePencil`
+   exclude this case. Consequently `FivePencil.period_below` gives
+   a common nonzero translation period of all **responses**, not
+   necessarily of the function.
+2. `FiveNormalize` transports this period to the first coordinate,
+   preserving degree and loss. Seven ternary entries of the 24 probes
+   determine the leading part modulo cubics; negation reduces the
+   nonzero cases to 1,093 codes. `FiveScreen.twenty_five` leaves only
+   25 possible codes using plane determinants and motion on radicals.
+   The lower terms are still unrestricted.
+3. On the quotient each of the 27 centers has three identical lifts.
+   `FiveExact.representation` proves that one pair of gradient triples
+   and one six-trit constant word work simultaneously for all labels.
+   It checks eight interpolation rows on 19 quartic monomials and
+   extends them by quartic induction. It is sufficient to cover the
+   actual checks; there is no assumption that every tuple occurs.
+4. `FiveSignal` proves pointwise ternary arithmetic, binary summation
+   and comparison on bit masks. `FiveLedger.ledger` covers 25 × 729
+   gradient lanes and 729 constant words per lane. Two even constants
+   are shared between the axes; only the two odd constants per axis
+   are minimized independently. The kernel checks the packed inequality:
+   every quotient cost is at least 78. Thus every putative improvement
+   misses at least 3 × 78 = 234 returns, a contradiction. Combining this
+   with `FiveWitness` proves the minimum. No native evaluation, external
+   search or unverified enumeration is a premise.
+
 ### Reproduction
 
-All thirteen modules use Lean 4.33.0 and only `Init`. Each was compiled
-from source and replayed with a fresh kernel. The combined named audit
-checked 210 distinct declarations: 25 axiom-free, all others using
-subsets of `propext`, `Classical.choice` and `Quot.sound`. This local
-recheck is not an independent mathematical review. The current draft's
-**Lean proof checks / verify** run reports the separate repository-wide
-build and audit. The toolchain, resolved manifest and workflow are
-unchanged.
+All 23 six-return modules use Lean 4.33.0 and only `Init` and one
+another. The ten additional modules were compiled from source and
+replayed with a fresh kernel, including the final target
+`FormalResearch.Discrete.FiveExact`. The combined named audit checked
+434 distinct declarations: 35 axiom-free, the rest using subsets of
+`propext`, `Classical.choice` and `Quot.sound`. Of these, 224 are new
+reports, ten axiom-free. This isolated check is not a priority claim
+or independent mathematical review. The draft's **Lean proof checks /
+verify** workflow separately reports the repository-wide build, fresh
+replay, axiom allowlist, named reports and import checks. The toolchain,
+resolved manifest and workflow are unchanged.
 
 From the repository root with the pinned Lean binaries on PATH:
 
@@ -179,7 +230,9 @@ set -eu
 tmp=$(mktemp -d)
 mkdir -p "$tmp/FormalResearch/Discrete"
 modules='FiveCycle FiveField FiveReturns FiveBlocks FiveDegree FiveGap FiveSpectrum
-FiveExtremes FiveHistogram FivePlane FiveQuarticSpan FiveQuartic FiveWitness'
+FiveExtremes FiveHistogram FivePlane FiveQuarticSpan FiveQuartic FiveWitness
+FivePolar FiveIntersection FiveNarrow FiveFlat FivePencil FiveNormalize
+FiveSignal FiveScreen FiveLedger FiveExact'
 for m in $modules; do
   cp "FormalResearch/Discrete/$m.lean" "$tmp/FormalResearch/Discrete/"
   echo "import FormalResearch.Discrete.$m" >> "$tmp/Named.lean"
@@ -194,7 +247,7 @@ grep '^#print axioms FormalResearch[.]Discrete[.]Five' \
     lean -j1 -o "FormalResearch/Discrete/$m.olean" "FormalResearch/Discrete/$m.lean"
   done
   lean -j1 Named.lean
-  for m in $modules; do
+  for m in FiveExtremes FiveHistogram FiveExact; do
     leanchecker --fresh --verbose "FormalResearch.Discrete.$m"
   done
 )

@@ -12,3 +12,13 @@ import FormalResearch.Discrete.FivePlane
 import FormalResearch.Discrete.FiveQuarticSpan
 import FormalResearch.Discrete.FiveQuartic
 import FormalResearch.Discrete.FiveWitness
+import FormalResearch.Discrete.FivePolar
+import FormalResearch.Discrete.FiveIntersection
+import FormalResearch.Discrete.FiveNarrow
+import FormalResearch.Discrete.FiveFlat
+import FormalResearch.Discrete.FivePencil
+import FormalResearch.Discrete.FiveNormalize
+import FormalResearch.Discrete.FiveSignal
+import FormalResearch.Discrete.FiveScreen
+import FormalResearch.Discrete.FiveLedger
+import FormalResearch.Discrete.FiveExact

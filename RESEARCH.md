@@ -22,6 +22,96 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## Classifying quadratic checks: the norm is forced
+
+Continuation of [the output lower bound and obstruction](https://github.com/mingulov/formal-research/commit/5a3b51045b6a262a6e118271ab872f07434214d7).
+In this section s≥2, K has order 3^(2s), 2(3ℓ−1)=3^s+1,
+and hence ℓ=(3^(s−1)+1)/2. Here k=2j in the previous
+construction, with j=s. No necessity claim on other field sizes. Write U for the additive group
+of the fixed field, N(x)=x^(3^s+1) in U, and P(x) for the
+old prefix: all powers up to 3ℓ−2 except multiples of three,
+expanded over the prime field. The first cases are six points
+over F₈₁ and fifteen over F₇₂₉.
+
+For any t ternary functions f of additive degree at most two,
+there is a **unique** additive B : U → F₃^t satisfying
+
+    Σ f(xᵢ) = B(Σ N(xᵢ))
+
+on every 3ℓ-list with ΣP(xᵢ)=0. The encoding (P,f) excludes
+all distinct such returns **iff B is injective**. More strongly,
+there is an additive L on the prefix with the pointwise identity
+
+    f(x) = f(0) + L(P(x)) + B(N(x)).
+
+Only B is asserted unique. In optimal width t=s, safety is
+equivalent to this form with B an additive isomorphism. Thus
+two optimal safe quadratic checks differ by an output
+automorphism, an additive function of the existing prefix,
+and a constant. This is a characterization **within the
+quadratic class**; composing arbitrary L with P need not be
+quadratic. See [the factor and safety criterion](FormalResearch/Discrete/PackedNormRigidity.lean),
+[pointwise splitting](FormalResearch/Discrete/PackedNormSplit.lean)
+and [norm_normal_form and norm_shear](FormalResearch/Discrete/PackedNormShear.lean).
+
+A further consequence concerns **all lengths**, not just the
+length used to define safety. For any safe quadratic checks of
+any width and any list length divisible by three, the complete
+encoding returns iff ΣP(xᵢ)=0 and ΣN(xᵢ)=0. Thus even redundant
+safe quadratic readings cannot reject any extra lists at these
+lengths. See [norm_return and norm_all_lengths](FormalResearch/Discrete/PackedNormAll.lean).
+This concerns the specified field, prefix and degree restriction;
+it does not characterize arbitrary trigger distributions.
+
+### Why only the norm survives
+
+1. Every additive K-valued map on K is a sum of scaled Frobenius
+   powers indexed by 0,…,2s−1. Independence follows by scaling
+   by a multiplicative generator and eliminating terms. Equality
+   on a ternary basis determines an additive function, giving
+   existence by a finite injection. Apply this argument twice to
+   polar forms. See [separation](FormalResearch/Discrete/PackedNormSeparate.lean),
+   [expansion](FormalResearch/Discrete/PackedNormExpand.lean) and
+   [pair products](FormalResearch/Discrete/PackedNormPair.lean).
+2. Subtract the constant from one symbol, obtaining q. Then
+   q(x)+D(x,x) is additive, where D(x,y)=q(x+y)−q(x)−q(y).
+   Hence the only remaining terms are products x^(3^i)x^(3^j).
+   Along the cycle of 2s Frobenius exponents take the shorter
+   gap d≤s. Each product is a conjugate of x^(3^d+1). For d<s
+   the latter power already occurs in P since 3^d+1<3ℓ−1.
+   For d=s it is exactly N(x). See [sums](FormalResearch/Discrete/PackedNormAggregate.lean),
+   [rotation](FormalResearch/Discrete/PackedNormRotate.lean),
+   [reduction](FormalResearch/Discrete/PackedNormReduce.lean),
+   [prefix readings](FormalResearch/Discrete/PackedNormRead.lean),
+   [lifts](FormalResearch/Discrete/PackedNormLift.lean) and
+   [the affine representation](FormalResearch/Discrete/PackedNormPoint.lean).
+3. For a distinct list passing P, the doubled-moment theorem makes
+   ΣN(xᵢ) the negative of a nonzero square. **Every nonzero element
+   of U occurs**, via zero and the scaled b-th roots of unity,
+   b=3ℓ−1. Thus the values of B are forced everywhere, and it is
+   enough to test these orbit lists. See [the fixed group](FormalResearch/Discrete/PackedNormFixed.lean),
+   [realization](FormalResearch/Discrete/PackedNormRealize.lean),
+   [the unique factor](FormalResearch/Discrete/PackedNormFactor.lean)
+   and [injectivity](FormalResearch/Discrete/PackedNormTest.lean).
+
+### Independent checks and the excluded small dimension
+
+Run `python3 -B scripts/check_norm.py`. Across all 81 or 729
+field elements, the ternary prefix-plus-constant span increases
+from rank 13 to 15 or 55 to 58 respectively, whether adding the
+norm, **all** quadratic monomials or both. Each nonzero aggregate
+appears 10 or 28 times among the scales. Exactly 48 of 81 and
+11,232 of 19,683 square matrices in the two dimensions are
+injective. At s=1 the restriction is real: on F₃² the forms
+x²+y² and x²+xy+2y² both work after the identity on all 84
+distinct triples, yet disagree on 108 six-multisets.
+
+Seventeen modules passed `lake build` (2,759 jobs), `lake env
+lean FormalResearch/Audit.lean` (717 checks, one axiom-free and the
+others within propext, Classical.choice and Quot.sound), proof-token
+and import checks, and `lake env leanchecker --fresh FormalResearch`.
+The finite enumerations are not premises. No priority claim.
+
 ## Which lengths allow arbitrary quadratic side checks?
 
 Continuation of [the doubled-moment result](https://github.com/mingulov/formal-research/commit/b77ef9697e6acceccf31cecd721dc919a3980326).

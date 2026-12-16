@@ -132,4 +132,9 @@ import FormalResearch.Discrete.PackedOrbitSafe
 import FormalResearch.Discrete.PackedOrbitAlmost
 import FormalResearch.Discrete.PackedOrbitLift
 import FormalResearch.Discrete.PackedOrbitWindow
+import FormalResearch.Discrete.PackedTwicePolynomial
+import FormalResearch.Discrete.PackedTwiceRecurrence
+import FormalResearch.Discrete.PackedTwiceCount
+import FormalResearch.Discrete.PackedTwiceField
+import FormalResearch.Discrete.PackedTwiceExcess
 import FormalResearch.Discrete.TightLee

@@ -22,6 +22,69 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## A parity-free lower bound from a doubled moment
+
+Continuation of [the earlier parity-restricted results](https://github.com/mingulov/formal-research/commit/e6a14d487bc1048e67c94f502d9f8e64e7fda68f).
+For the same supremum over finite simple hosts, r≥3 and **every** ℓ≥2,
+
+    s(C_{rℓ}^(r)) − rℓ ≥ (r−2)/(8ℓ−2).
+
+This fills the previously missing class ℓ≡0 mod 4. In particular the
+bounds at ℓ=4 and ℓ=8 are (r−2)/30 and (r−2)/62, both stronger than
+the earlier length-independent clock bound. Use the stronger existing
+(r−2)/(4ℓ−2) for ℓ≡2 mod 4 and take the maximum with the clock bound
+for long lengths. No assertion of optimality, finite attainment of
+the endpoint, or asymptotic improvement at fixed r and growing ℓ.
+See [twice_moment_witness, twice_moment_excess, quadrupled_rank and
+octupled_rank](FormalResearch/Discrete/PackedTwiceExcess.lean).
+
+### Why doubling works even when the common slope is a nonsquare
+
+Let n=3ℓ, b=n−1. For n **distinct** field values xᵢ in characteristic
+three write pⱼ=Σxᵢʲ. Suppose p₀,…,p_{n−2} vanish. Then
+
+    p_{2b} = −p_b² ≠ 0.
+
+Indeed P(X)=∏(X−xᵢ) has derivative p_b: its derivative agrees with
+the common slope at all n points and has smaller degree. Consequently
+only powers divisible by three and the linear term p_b X occur in P.
+See [rootBook_derivative and rootBook_sparse](FormalResearch/Discrete/PackedTwicePolynomial.lean).
+The resulting recurrence shows pⱼ=0 when j≡1 mod 3 and **j<2b**.
+For j≥n, the linear term uses index j−n+1<n−1 and each other term
+uses a smaller index of the same residue class. At j=2b the linear
+term instead contributes p_b². The strict cutoff matters.
+See [tally_one and tally_twice](FormalResearch/Discrete/PackedTwiceRecurrence.lean).
+
+Keep the original full powers through n−2 with multiples of three
+omitted as before, then append the half-field projection of X^(2b)
+**in place of** the projection of X^b. If a distinct list returns,
+linearity puts a nonzero square in the kernel, impossible. A returning
+list with a repetition already has at most ℓ distinct entries by the
+existing interpolation argument. See [twice_return and twice_count](FormalResearch/Discrete/PackedTwiceCount.lean).
+Over a field of order 3^(2s) this costs s(4ℓ−1) ternary entries;
+[twice_curve_bound](FormalResearch/Discrete/PackedTwiceField.lean)
+gives normalized return probability at most ℓ^(3ℓ)/3^s. The existing
+role and finite-host construction then proves the claimed exponent.
+
+### Negative controls and verification
+
+The old X^b projection really can fail at the new lengths. For
+(ℓ,s)=(4,5),(8,11), take the b-th roots of unity in F_{3^s}, scale
+by z=1+i with i²=−1 in the quadratic extension and adjoin zero.
+Then τ=z^b is nonsquare; the quotient by τ F_{3^s} annihilates the
+old last moment −τ but detects −τ². This is a failure of those valid
+half-field kernels, not an impossibility theorem for every encoding.
+
+Run `python3 -B scripts/check_twice.py`: 39,365 feasible multiplicity
+patterns/lengths over F₉, 19,674 independent Newton-sum tests for
+distinct splitting-field lists and the two explicit negative controls
+above. On the pinned Lean 4.33.0 and Mathlib, `lake build` (2,734
+jobs), `lake env lean FormalResearch/Audit.lean` (624 named checks:
+one axiom-free, others within propext, Classical.choice and Quot.sound),
+`python3 scripts/check_imports.py`, the proof-token scan, and
+`lake env leanchecker --fresh FormalResearch` passed. No numerical
+check is a premise and no priority claim is made.
+
 ## Linear final checks at all odd lengths
 
 Continuation of [the nine-point results](https://github.com/mingulov/formal-research/commit/302441ab2c21848be074f0d53b8a23b393e6ad20).

@@ -6185,3 +6185,83 @@ All 28 modules passed the pinned `lake build` (3,556 jobs),
 axiom-free, the rest within propext, Classical.choice and Quot.sound),
 proof-token and import checks, and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+## Pointwise path budgets LIV: a closed formula through both transitions
+
+The [finite price envelope](https://github.com/mingulov/formal-research/commit/0c9688998d73500a3f62e71daa26991598f6a70e)
+can be eliminated. There is **no remaining optimization**, even
+when the copy count and the width are tuned to either threshold
+to within a single copy.
+
+### Formula
+
+Keep the assumptions in LIII. For actual widths b≥a≥2, d≥1,
+density 1/2 and alphabet cap 2^a+1, set u=2^(−a), m=2^a−1 and
+
+    t = max(1, ub),            F = (t/(1+log t))^(d/(d+1)),
+    L = b/(1+log b),          B = L/d,             x = B^(1/d),
+    S = [u(2+m x)]^d,         H = 1+max(0,log(S/B^a)),
+    G = min(L^a, 2^d, S, (BH)^a),             U = max(F,G).
+
+In particular B may be below 1. The [closed comparison](FormalResearch/Discrete/FanMesaExact.lean)
+for either optimal factor V, over all targets with at most
+2^a+1 letters, is
+
+    U / mesaDown(a) ≤ V ≤ mesaUp(a) U.
+
+These constants depend only on the short width a. This is
+order equivalence, **not** a 1+o(1) estimate, and not a
+per-target comparison of independent and correlated laws.
+
+### Upper estimate
+
+Consider an admissible test of LIII, with gap g=2P+mQ−1>0,
+and call its cost Y. We have g≤u and P≥u/2. Thus Y≤L^a, 2^d.
+Write w=dg. The key [single-scale bound](FormalResearch/Discrete/FanMesaExcess.lean)
+is
+
+    Y(1+g)^d ≤ (1+w)S.
+
+Indeed if Q≤xP use 1+g≤P(2+mx); otherwise use
+x(1+g)≤Q(2+mx), x^d=B and gL=Bw. Bernoulli gives Y≤S.
+For w≤4H the remaining bound Y≤(4BH)^a is immediate. For
+w≥4H, use log(1+g)≥g/2, 1+w≤4 exp(w/4) and
+S≤B^a exp(H) to obtain [Y≤4 B^a](FormalResearch/Discrete/FanMesaDecay.lean).
+Hence E≤4^a U, for the envelope E of LIII.
+
+### One lower test
+
+Take c=u/4, z=c min(L,BH), g=z/L. Then cB≤z and c^a G≤z^a.
+If z≤1 use E≥1. Otherwise take y=z^(1/d)>1 and balance
+P=(1+g)/(2+m y), Q=yP. If Q>u replace the pair by
+P=(u+g)/2, Q=u. In the latter case u/P≤y, so the second entry
+cannot bind. The [resulting test](FormalResearch/Discrete/FanMesaBalance.lean)
+in either case gives
+
+    E ≥ min(z^a, [u(2+m y)/(1+g)]^d, [2/(1+g/u)]^d).
+
+Since y^d≥c x^d, [u(2+m y)]^d≥c S. Put D=(1+g/u)^d;
+both denominator losses are ≤D and log D≤H/4.
+If S≤B^a then H=1. Otherwise x<2, so S≤2^d. Using
+log H≤log(2a)+H/(2a) now gives the [common bound](FormalResearch/Discrete/FanMesaCommon.lean)
+
+    D G ≤ exp(1) (2a)^a min(S, 2^d).
+
+Consequently U≤max(1,c^(−a),exp(1)(2a)^a/c) E. In
+particular the log correction cannot simply be dropped in
+passing from the finite optimization to a closed expression.
+
+### Checks
+
+`python3 -B scripts/check_mesa.py` exercised 648 exact rational
+profiles and 19,654 admissible price tests. The lower test used
+434 unit bounds, 177 balanced pairs and 37 cap corrections.
+This independent check brackets H by bit lengths and rounds
+the root downward with explicit slack. It uses abstract L=d x^d
+and rational x, not necessarily the index of any integer width.
+
+All 12 modules passed the pinned `lake build` (3,568 jobs),
+`lake env lean FormalResearch/Audit.lean` (3,370 named checks: one
+axiom-free, the rest within propext, Classical.choice and Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

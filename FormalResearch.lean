@@ -1026,3 +1026,15 @@ import FormalResearch.Discrete.FanSaddleCeiling
 import FormalResearch.Discrete.FanSaddleUpper
 import FormalResearch.Discrete.FanSaddleCanonical
 import FormalResearch.Discrete.FanSaddleExact
+import FormalResearch.Discrete.FanMesaBase
+import FormalResearch.Discrete.FanMesaExcess
+import FormalResearch.Discrete.FanMesaDecay
+import FormalResearch.Discrete.FanMesaUpper
+import FormalResearch.Discrete.FanMesaData
+import FormalResearch.Discrete.FanMesaBalance
+import FormalResearch.Discrete.FanMesaChoose
+import FormalResearch.Discrete.FanMesaGain
+import FormalResearch.Discrete.FanMesaCommon
+import FormalResearch.Discrete.FanMesaCost
+import FormalResearch.Discrete.FanMesaLower
+import FormalResearch.Discrete.FanMesaExact

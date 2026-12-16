@@ -5816,3 +5816,110 @@ All 16 modules passed the pinned `lake build` (3,473 jobs),
 axiom-free, the rest within propext, Classical.choice and Quot.sound),
 proof-token and import checks, and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+
+## Pointwise path budgets L: the two-price threshold
+
+The [one-letter jump](https://github.com/mingulov/formal-research/commit/dc3bacbb469966b5063bd10a514e1bdf321874a6)
+leaves a question at the last safe cap: what happens **during**
+the transition to the larger power, as copies are added?
+
+Write a≥2, b≥a, d≥1 for short width, long width and copy count.
+Keep density 1/2 and alphabet cap r+1 where r=2^a. Set
+
+    m=r−1,   u=1/r,   L=b/(1+log b).
+
+For **any** test prices 0<P<Q≤u the
+[finite comparison](FormalResearch/Discrete/FanRidgeCanonical.lean)
+has a threshold at **2P+mQ=1**:
+
+* Below the threshold, a factor of order at most
+  max((u/P)^d, L(u/Q)^d) works by independent sampling.
+* Above it, every common factor is at least a constant times
+  min((u/P)^d, L(u/Q)^d, L^a), even with arbitrary dependence.
+
+Constants depend on a,P,Q, not b,d. These are two one-sided
+claims at **strict** inequalities, not equality or a constant-factor
+formula across the whole transition. The [upper](FormalResearch/Discrete/FanRidgeUpper.lean)
+and [lower](FormalResearch/Discrete/FanRidgeLower.lean) constants
+are explicit; the former permits any positive slack up to
+min(P,Q−P,1−2P−mQ).
+
+### An ordinary repetition must also pay for the bridge
+
+The [full-support example](FormalResearch/Discrete/FanRidgeWitness.lean)
+uses the relation of XLVIII. The high label H now has weight P,
+each ordinary label Q, and the residual 1−P−mQ. Choose
+
+    D=a(1−2P)/(2P+mQ−1),   z=D/(2L),   δ=a/(2L).
+
+Earlier weights are 1/2−δ−z on G, z on each bridge and the rest
+on the other bulk row. This gives density exactly 1/2 with
+positive priors if L≥2(a+(m+1)D); smaller L uses the unit lower
+bound with a width-independent loss.
+
+When the hub is H, repeating a single ordinary label i forces
+the common parent to be bridge i. Pin that earlier coordinate
+and **all d** later coordinates in the [same cylinder](FormalResearch/Discrete/FanRidgePin.lean).
+The four alternatives give
+
+    1 ≤ C [r(1−2δ)^b + (P/u)^d + m(2z)(Q/u)^d + m(2z)^a].
+
+The factor 2z in the third term would be lost by bounding the
+two pins separately. This is where the different prices arise.
+
+### Why two ordinary labels can suffice
+
+Let α=εu/(128(r+1)) for the slack ε above, τ=1/(32L).
+Say a row is macro if its prior is ≥α; ignore columns lighter
+than ατ for the high-column test. Denote row degrees by D_x and
+column degrees by E_y. One of three [routes](FormalResearch/Discrete/FanRidgeEdge.lean)
+must exist:
+
+1. A macro row with D_x≥u sees a nonignored y with E_y≥1/2−τ.
+2. A macro row with D_x≥P sees a nonignored high y (E_y≥1/2).
+3. A support of weight ≥Q has common earlier mass ≥1/4, of
+   which at least ατ sees a nonignored high y.
+
+Use y at the hub. The first route absorbs a small deficit, the
+second pays (u/P)^d, and the third pays (u/Q)^d plus order L
+**as a multiplicative charge on the one common site**.
+
+Suppose none exists. As in XLIX let h be the mass of the union
+of nonignored high neighborhoods and put ξ=h−1/2. Macro rows here
+must have degree below P. We still have uτ/2≤ξ and h≤3/4.
+For K the weight of columns of prior ≥Q, the new
+[pressure inequality](FormalResearch/Discrete/FanRidgePrice.lean) is
+
+    h ξ K ≤ ξ(Ph+(r+1)α) + 2(r+1)ατ.
+
+Consequently **every** column has prior <Q. A peak of degree
+≥1/2 has prior <P. Since 2P+mQ+ε≤1, every other column weighs
+at least P+ε; hence the peak is unique and has degree h.
+
+The total deficit of the other columns equals peak prior times
+ξ. Each such column therefore [shares a bridge](FormalResearch/Discrete/FanRidgeBridge.lean)
+of prior ≥ατ with the peak. None is macro. Any pair of other
+columns has combined weight ≥Q and degree sum ≥1−ξ; their
+common earlier mass is ≥1/4 since the peak overlaps them only
+on nonmacro rows. If they shared a bridge of weight ≥ατ, route
+3 would apply. Thus the bridges are distinct. Counting them
+together with one macro peak neighbor would
+[inject the entire alphabet](FormalResearch/Discrete/FanRidgeCount.lean)
+into the proper subset of peak neighbors, a contradiction.
+
+### Checks
+
+`python3 -B scripts/check_ridge.py` gives five positive examples
+(a=2,…,6) where neither macro route nor any singleton crossing
+works, but one low pair suffices. Ten positive obstruction tests
+compared 2,470 compatible support pairs exactly; the strongest
+tested mixed-cylinder certificate improves the earlier coarsened
+one by at least 27 times. These arithmetic checks are separate
+from the universal proofs.
+
+All 24 modules passed the pinned `lake build` (3,497 jobs),
+`lake env lean FormalResearch/Audit.lean` (3,207 named checks: one
+axiom-free, the rest within propext, Classical.choice and Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

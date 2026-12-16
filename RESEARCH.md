@@ -4894,3 +4894,125 @@ All 22 new modules passed the pinned `lake build` (3,317 jobs),
 propext, Classical.choice and Quot.sound), proof-token and import
 checks, and `lake env leanchecker --fresh FormalResearch`.
 No priority claim.
+
+
+## Pointwise path budgets XLII: the exact price of independence
+
+[Section XLI](https://github.com/mingulov/formal-research/commit/030df88fe44d8518350b2c52a3c0b202dd320325)
+showed that, with a bounded alphabet, independence does not change
+**whether** the cluster family admits a uniform factor. It can change
+**how large** the factor must be by an exponential in the alphabet size.
+
+### Exact separation, including the leading constant
+
+For each integer a≥3 let both widths be a and let d=2a. Use 2a real
+letters and a dummy; take the earlier law uniform on the real letters.
+Choose P>0 by P^(a−1)=1/2. With q=P/(1−1/(2a)), the later law puts
+mass q uniformly on the real letters and the remainder on the dummy.
+An edge accepts exactly when the later letter is real and the two
+letters differ. Thus its density is P.
+
+The [end-to-end theorem](FormalResearch/Discrete/FanPermitExact.lean)
+gives the following two optima on this **same instance**:
+
+* unrestricted sampling: **1**;
+* independent sampling, even allowing arbitrary dependencies
+  within each side but not between sides:
+
+      (2P)^a · [P/(1−1/a)]^(a−1) · (2a−1)/4.
+
+This is [asymptotic to](FormalResearch/Discrete/FanPermitLimit.lean)
+**(e/8) a·2^a**. Even covering the support of a C-sampler by L
+cross-compatible sets requires L·C at least the displayed optimum.
+
+For the unit sampler, draw all earlier letters from their priors,
+then condition each later letter on its own constraints. Each active
+row excludes at most a real letters and retains mass at least
+q/2≥P/2=P^a. [The conditional construction](FormalResearch/Discrete/FanPermitCondition.lean)
+checks every cylinder, not only full assignments.
+
+### Why the product optimum reduces to two subsets
+
+A [cross-compatible cell](FormalResearch/Discrete/FanPermitBox.lean)
+is an event on which the earlier part of any supported draw and
+the later part of any other supported draw fit together. Consider
+such a cell of mass τ>0. Project its support onto each slot; write
+m for that projection's reference mass and w for its path weight.
+Pin precisely the slots with m<P^w to membership in their projected
+sets. Cylinder comparison extends to these local events, giving
+
+    τ · ∏ max(1,P^w/m) ≤ C.
+
+All masses are positive, by applying the same comparison on every
+slot. Independent restrictions to the projected sets therefore
+[cost at most C/τ](FormalResearch/Discrete/FanPermitFees.lean).
+Take the heaviest cell of an L-cover. This proves the L·C bound;
+a law with independent sides has just one cell, so even full
+coordinate independence costs nothing extra. The conclusion
+requires neither disjoint cells nor independence inside a cell.
+
+For any alphabet of size N, group draws by the set of letters used
+on the repeated slots and the single hub letter. This gives
+[at most N·2^N cells](FormalResearch/Discrete/FanPermitAlphabet.lean),
+independent of both widths and the copy count. A single complete
+bipartite block needs only 2^N. Thus exponential dependence on N is
+necessary and sufficient in order of growth, without a claim about
+the optimal universal base.
+
+There is also an [exact test](FormalResearch/Discrete/FanPermitOptimal.lean)
+at each instance and factor. Take Y to be the union of the repeated
+later supports and H the hub support. The earlier supports can be
+enlarged to their full common neighborhoods X and Z, using X∩Z at
+the shared site. Each copy can then use all of Y. The five fees
+x,w,z,y,t are max(1, nominal power / reference mass) at X,Z,X∩Z,Y,H
+respectively, where the powers are P,P,P,P^a,P^b. Skip zero masses.
+Minimize over at most 4^N ordered pairs of subsets:
+
+    x^(a−1) w^(b−1) z y^d t.
+
+### Evaluating that test
+
+In the example above let s=k/(2a), where k is the size of Y.
+Then x,z≥P/(1−s) and y≥max(1,(2a−1)/(4as)).
+The integer gap [forces y²≥2(1−s)](FormalResearch/Discrete/FanPermitScale.lean):
+either s≥1/2 or k≤a−1, in which case 4ys≥1+2s and
+2y≥3−2s. Hence x^(a−1) z y^(2a)≥(2P)^a.
+For the hub let s now denote the fraction occupied by H.
+The [tangent bound](FormalResearch/Discrete/FanPermitHub.lean)
+
+    (1−s)^(a−1) · a s ≤ (1−1/a)^(a−1)
+
+gives the remaining two factors. Equality is attained by
+[choosing a letters for Y and two of those for H](FormalResearch/Discrete/FanPermitUpper.lean).
+The shared site therefore pays only the repeated-side fee.
+
+### Arbitrary caps in the joint independent problem
+
+The [complete independent test](FormalResearch/Discrete/FanPermitArbitrary.lean)
+is exactly the rates from XLI **and bounded alphabet caps**.
+Indeed, on any one nonempty row of width a, choose P^a=1/2.
+Take a Boolean cube of size 2^m, with independent Bernoulli(P)
+earlier bits and a uniform choice among m one-hot later queries.
+The queried bit must be true. If k queries occur on this row under
+a sampler with independent sides, all its parents have ones in
+all k positions. The [whole-row projection](FormalResearch/Discrete/FanPermitQuery.lean)
+gives 1/4≤C (k/m)·2^(−k)≤C/(2m). Hence m≤2C for every
+2^m beneath the cap, regardless of width. This contrasts with
+[fixed d≥2 and equal widths](FormalResearch/Discrete/FanPermitContrast.lean):
+there a uniform correlated factor exists without any alphabet cap.
+
+### Checks
+
+`python3 -B scripts/check_permit.py` checked 511 positive ternary
+instances, comparing 68,329 feasible ordered support triples to the
+two-set reduction; 120 optimal factors exceeded one. Raising fees
+to the power a−1 gives rational arithmetic in the thinned example.
+The script checked 22 optima for 3≤a≤24, including 61,708 explicit
+admissible subset pairs for a=3,4, and 73,602 query supports with widths.
+These finite controls are separate from the Lean theorems.
+
+All 22 modules passed the pinned `lake build` (3,339 jobs),
+`lake env lean FormalResearch/Audit.lean` (2,808 named checks;
+only propext, Classical.choice and Quot.sound), proof-token and
+import checks, and `lake env leanchecker --fresh FormalResearch`.
+No priority claim.

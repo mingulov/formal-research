@@ -5625,3 +5625,97 @@ All 16 modules passed the pinned `lake build` (3,438 jobs),
 axiom-free, the rest within propext, Classical.choice and Quot.sound),
 proof-token and import checks, and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+
+## Pointwise path budgets XLVIII: the last fixed-safe alphabet
+
+The [ternary profile](https://github.com/mingulov/formal-research/commit/1bcbf5be7f3396b8ffce7e2fd9bd649c4a54f6d9)
+is **not** the order at the last cap that is safe for each fixed
+weighted relation. Take short width a≥2, long width b≥a and d≥1
+copies. Keep density exactly 1/2. Write
+
+    r = 2^a,   M = r+1,   m = r−1,
+    t = max(1, b/(2m²a)),   L = t/(1+log t).
+
+At this cap [the optimal common factor](FormalResearch/Discrete/FanCuspExact.lean)
+is **of order L^a** when d≥(2m+3)a log L. Precisely, a product law
+works with factor `cuspConstant a m` times L^a for **every d**;
+when the copy condition holds, even arbitrary joint laws need a
+factor at least L^a/(3m+2) in the worst case. For fixed a this is
+order (b/log b)^a already with logarithmically many copies, versus
+order b/log b on three letters in that range. The prefactor depends
+on a and has not been optimized. The lower assertion is not
+claimed uniformly down to d=1.
+
+### Why all short parents can become expensive together
+
+The [single full-support witness](FormalResearch/Discrete/FanCuspLoss.lean)
+comes before both the proposed factor and the law competing for it.
+Let δ=1/(4m²L). Give the two bulk rows G,B and m light rows T_i
+respective masses
+
+    x=1/2−2mδ,   y=1/2−(2m²−3m)δ,   z=(2m−1)δ.
+
+The special column H sees B and all light rows. Ordinary column i
+sees G and just T_i; the residual column sees only G. Give H and
+each ordinary column mass β=2/(2m+3); the residual gets β/2.
+The density is exactly 1/2.
+
+If the hub is not H its b parents fit a neighborhood of mass
+at most 1/2−δ. Otherwise either all short copies have the same
+nonresidual label, or H and one ordinary i are **both** used by
+short copies. In the latter case **all a** short parents must be
+T_i: every one is tested by both labels. Applying the three
+[cylinder bounds](FormalResearch/Discrete/FanCuspCover.lean) gives
+
+    1 ≤ C [r(1−2δ)^b + r(rβ)^d + m(2z)^a].
+
+Each power in brackets is at most L^(−a) under the stated copy
+condition. In contrast, the ternary bridge could be charged once.
+
+### Why the exponent cannot be larger
+
+Put u=1/r, τ=1/(16m²L), η=u²τ/(100M), and call a column rare
+when its mass is below ητ. Write D for row degrees, E for column
+degrees. The [edge dichotomy](FormalResearch/Discrete/FanCuspEdge.lean)
+finds a nonrare column and a neighbor with D≥u such that either
+
+* the row weighs ≥1/(4M) and E≥1/2−τ, or
+* the row weighs ≥η and E≥1/2.
+
+In the first case pay exp(4bτ) for the long block. In the second
+pay order L per short parent. Both [product samplers](FormalResearch/Discrete/FanCuspSampler.lean)
+pay a bounded hub price since L²·2^(−b)≤3.
+
+To see why some such edge must exist, suppose otherwise. The rows
+B with D<u have mass h. A row outside B of weight ≥1/(4M)
+exists by averaging. On its nonrare neighbors there is a deficit
+of τ. Nonrare high columns see B except for mass ≤Mη. Balance
+forces ξ=h−1/2>uτ/2. A [heavy-row calculation](FormalResearch/Discrete/FanCuspHeavy.lean)
+rules out an individual deficient row of weight above 1/2.
+
+Let I count deficient neighbors. Nonrare columns satisfy
+E≤1−h+ξ I+Mη. The mean of I is ≤|B|u. Averaging forces |B|≥r:
+even one fewer leaves ξu more than the total errors. Thus
+[only one good row G remains](FormalResearch/Discrete/FanCuspSaturation.lean).
+The Mη error now disappears. On any nonrare column seeing G
+and a deficient row the same affine bound has slack ≥τ.
+Consequently [each deficient row overlaps G](FormalResearch/Discrete/FanCuspOverlap.lean)
+on column mass ≤2Mη. Its degree is at most min(u,1−D(G)+2Mη).
+Averaging degrees then gives density strictly below 1/2,
+the contradiction.
+
+### Checks
+
+`python3 -B scripts/check_cusp.py` checked cheap edges on 17,146
+exact-half cases at three tolerances (51,438 checks). On seven
+positive witnesses it enumerated 196,213 compatible support pairs
+and compared the exact product optimum with the joint-law lower
+certificate using rational arithmetic. The script is independent
+of the universal proofs.
+
+All 19 modules passed the pinned `lake build` (3,457 jobs),
+`lake env lean FormalResearch/Audit.lean` (3,137 named checks: one
+axiom-free, the rest within propext, Classical.choice and Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

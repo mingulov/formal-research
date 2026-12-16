@@ -4542,3 +4542,118 @@ The thirty-three modules passed the pinned `lake build` (3,257 jobs),
 only propext, Classical.choice and Quot.sound), proof-token scan,
 `python3 -B scripts/check_imports.py` and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+## Pointwise path budgets XXXIX: the full fixed-density alphabet curve
+
+[Section XXXVIII](https://github.com/mingulov/formal-research/commit/67b98676871d11e0da02cde1f89e37e83c6c2183)
+found a density at which the two uniformity questions separate.
+Here is an exact test at **any fixed density**, allowing the
+alphabet cap N≥3 to vary independently across the family. In particular
+the sequence need not be regular, monotone or even divergent.
+
+### Criterion
+
+As before, d≥2 identical rows of width a meet a row of width b≥a
+in one earlier site, with arbitrary part laws and finite relations.
+The cap is an upper bound on the **common** alphabet size, not on
+the number of rows or the denominator of a probability.
+
+* For fixed 0<P≤1/2, [`phase_iff`](FormalResearch/Discrete/FanPhaseUnrounded.lean)
+  gives a common factor over the family if and only if there exists
+  a real B>(1−P)/P such that the following is bounded:
+
+      (b P^a)^d min(N,B^a)^(d−1).
+
+  The Lean widths m,n again mean a=m+1 and b=n+1. Both B and the
+  bound must work simultaneously at every index. The proof first
+  uses min(⌊N/3⌋,⌊B^a⌋) and then removes all rounding at cost
+  at most 5^(d−1).
+* For fixed 1/2<P≤1, [`phase_high`](FormalResearch/Discrete/FanPhaseHigh.lean)
+  requires **no growth restriction**, even with no alphabet cap.
+  Either the zone is large enough for the existing extension or a rich
+  column in that zone forces P(1−1/(8b))≤1+η−P. Taking
+  0<η<2P−1 bounds b in the latter case.
+
+Write r=(1−P)/P, P≤1/2. For N≤L r^a with fixed L, the
+[low-cap test](FormalResearch/Discrete/FanPhaseLow.lean)
+is exactly boundedness of (b P^a)^d N^(d−1). Thus for
+N=3⌊t^a⌋ with 1≤t≤r, the critical rate
+1/(P t^((d−1)/d)) is **included**, up to a fixed prefactor.
+For t>r the [strict test](FormalResearch/Discrete/FanPhaseRich.lean)
+is b≤K x^a for some 1<x<[P(1−P)^(d−1)]^(−1/d).
+At any fixed 0<P<1/2 and b of order P^(−a), even very slowly
+growing caps destroy a bound which holds for every fixed cap.
+
+At P=1/d this yields a sharp switch at t=d−1.
+[`phase_restore`](FormalResearch/Discrete/FanPhaseRestore.lean)
+proves that every t>d−1 recovers unrestricted **joint** boundedness
+just by testing P=1/d under that cap. For d≥3 the endpoint itself
+does not, by the preceding section.
+
+### The useful pins are not necessarily all the pins
+
+Suppose a common factor C≥1 exists. Choose a small δ>0 with
+Cδ≤1/8 and h=1−P+δP. Pick B strictly between r and h/P,
+then ε>0 so small that for α=(1+2ε)P/h and γ=(1+3ε)P/h,
+
+    γ B ≤ 1,      h γ² B ≤ P.
+
+Use m=min(⌊N/3⌋,⌊B^a⌋) index labels per sector. An m×m iid
+Bernoulli(α) permission table and the low-degree adjustment are
+as in XXXVIII. A bounded number of labels is handled by the
+[three-letter test](FormalResearch/Discrete/FanPhasePlain.lean).
+
+**Trim the earlier grid.** Take only ℓ earlier pins, the smallest
+number with m≤B^ℓ. Then ℓ≤a and
+[ℓ/m≤(γ−α)α^(d−1)](FormalResearch/Discrete/FanPhaseTrim.lean)
+for all sufficiently large m, even where a/m is arbitrarily large.
+The d later pins still pay their full original price ad, not ℓd.
+
+**Split the all-high event.** If all d later indices coincide, use
+only the later pins. Otherwise use the ℓ selected earlier pins too.
+With j≥2 distinct indices, the [weighted occupancy calculation](FormalResearch/Discrete/FanPhaseOccupancy.lean)
+from XXXVIII bounds the mean contribution of the earlier sites
+after pricing by
+
+    (h/P)^ℓ γ^(ℓj) ≤ m^(1−j).
+
+For j=1 the same right-hand side is 1: exactly why the diagonal
+must not be charged earlier pins. Both parts now use the same
+later occupancy estimate with weight 1/m. Each contributes at most
+m [β(1+d)/m]^d / P^(ad) in expectation, where β is the mass of
+high labels. For b≥8C/(δ P ε) choose β=4C/(b ε).
+[Integrating the weighted test](FormalResearch/Discrete/FanPhaseIntegrate.lean)
+and [clearing denominators](FormalResearch/Discrete/FanPhasePrice.lean)
+gives
+
+    (b P^a)^d m^(d−1) ≤ 4C [4C(1+d)]^d / (P ε^(d+1)).
+
+The proof also handles all smaller b and the finite m cutoff,
+and the [necessary test](FormalResearch/Discrete/FanPhaseNecessary.lean)
+applies to the displayed rows inside larger ambient patterns.
+For sufficiency use the [power-weighted diagonal](FormalResearch/Discrete/FanPhaseDiagonal.lean)
+if the label count is the smaller scale. Otherwise the truncated
+test gives a strictly subcritical [width bound](FormalResearch/Discrete/FanPhaseBase.lean),
+so the [diffuse sampler](FormalResearch/Discrete/FanPhaseDiffuse.lean)
+works independently of alphabet size.
+
+### Checks
+
+`python3 -B scripts/check_phase.py` performed 2,112 exhaustive
+weighted table evaluations and 64 trimmed moment checks; the cap
+sweep included 72 caps not divisible by three. A negative control
+quantifies the failure of taking all a earlier pins. For d=3,
+m=2^17 and a=8m, remove the common later multiplier β^d/P^(ad).
+The expected mixed contribution exceeds 2^524237 without trimming,
+but is at most 2^(−28) using 17 earlier sites. This is a comparison
+of two charges in a proof, **not** of the optimum sampler constants.
+The exact integer substitutions at a=10^6, b=3^a, P=1/3 rule
+out C=10 already with N=3a² and 40 earlier pins. No huge array
+is materialized and the numerical examples are not additional
+Lean declarations.
+
+The 23 modules passed the pinned `lake build` (3,280 jobs),
+`lake env lean FormalResearch/Audit.lean` (2,651 named checks;
+only propext, Classical.choice and Quot.sound), proof-token scan,
+`python3 -B scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

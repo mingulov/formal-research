@@ -5016,3 +5016,98 @@ All 22 modules passed the pinned `lake build` (3,339 jobs),
 only propext, Classical.choice and Quot.sound), proof-token and
 import checks, and `lake env leanchecker --fresh FormalResearch`.
 No priority claim.
+
+
+## Pointwise path budgets XLIII: where the long width drops out
+
+[Section XLII](https://github.com/mingulov/formal-research/commit/faa1571c894e76a03c12e514c3e6fec60ec969af)
+tested independent sampling simultaneously over *all* densities.
+Which densities actually require the alphabet to stay bounded?
+Here d≥1 is fixed; the widths 1≤a≤b and alphabet cap N≥3 may all
+vary, with no relation between their growth rates. As before the
+Lean arguments to `clusterPattern` are d, a−1 and b−1. One factor
+must cover every allowed choice of priors and relation, including
+unequal priors, zero masses and smaller alphabets.
+
+### The classifications
+
+* For [fixed 0<P<1](FormalResearch/Discrete/FanApertureExact.lean)
+  a uniform independent factor exists exactly when **w N P^a** is
+  bounded, with w=b at P≤1/2 and **w=a at P>1/2**. No logarithmic loss.
+* For [varying P in a compact subinterval of (0,1)](FormalResearch/Discrete/FanApertureUniform.lean)
+  the same test holds with the switch moved to **some fixed Q>1/2**:
+  w=b at P≤Q, w=a above Q. The order of quantifiers matters.
+  For instance, a=2^k, b=a², N=2^a/a and P=1/2+1/(10a) pass
+  the pointwise short-width test since (1+1/(5a))^a≤exp(1/5).
+  Yet every fixed Q>1/2 eventually charges the long width, with
+  score at least a. Thus no uniform independent factor exists.
+* To cover [all 0<P≤D for fixed 0<D<1](FormalResearch/Discrete/FanApertureBand.lean)
+  test **a N D^a** and **b N min(D,Q)^a** for some Q>1/2.
+  For D≤1/2 testing just the endpoint D suffices.
+* To cover [all Q≤P≤1 for fixed 1/2<Q<1](FormalResearch/Discrete/FanApertureComplete.lean)
+  the exact condition is **bounded caps**, with no restrictions
+  on the widths. This last equivalence does not require N≥3.
+
+The compact-window condition is not a claim that every family must
+use a prescribed breakpoint. A single choice above 1/2 must work
+for that family. The fixed-density and moving-window statements are
+for independent sampling (equivalently, independent sides by XLII).
+The binary exception is real; see XL and XLI.
+
+### Why the switch is sharp
+
+For the upper bound a [single late letter](FormalResearch/Discrete/FanSpreadHub.lean)
+at scale b has prior mass at least P/(9bN), and earlier neighborhood
+of mass at least P/(1+1/b). Restricting to this letter on every
+late site costs a bounded factor if b N P^a is bounded at fixed P.
+Above 1/2, [choose letters separately](FormalResearch/Discrete/FanApertureHigh.lean)
+at scales k a and k b. With 2/k≤P−1/2, their earlier neighborhoods
+overlap by at least P−1/2, enough for the single shared site.
+The hub now needs only b N P^b, at most a N P^a/(1−P).
+
+For necessity take m=floor(N/3). The [incidence-table lemma](FormalResearch/Discrete/FanApertureTable.lean)
+gives, for each required density threshold τ<1, a constant r and
+an m×m table of mean A≥τ with every all-ones rectangle of area
+less than r m. Indeed, at success probability α in (τ,1) the
+union bound over 4^m pairs is (4α^r)^m. Choose r so this is less
+than α−τ, then compare to the expected mean α.
+
+Use three earlier classes with masses L+h−1, 1−h and 1−L,
+each spread uniformly over m indices. Late low labels see classes
+one and two. Late high labels (total mass β, split evenly) see one
+and three subject to the incidence table. Choose h a little above
+max(P,1−P), with hA≥P(1+ε), and tune L for exact density
+(1−β)L+βhA=P. In the large-width regime take β=4C/(wε).
+Then C(L/P)^w≤1/4. The [five projection tests](FormalResearch/Discrete/FanApertureDemand.lean)
+rule out low labels on the repeated support if w=a. If w=b, they
+first rule them out on the hub. A low repeated label would then
+[confine the shared site](FormalResearch/Discrete/FanApertureSector.lean)
+to mass at most L+h−1<P/C. This last strict inequality holds up
+to a fixed positive margin beyond 1/2 when C is fixed and P stays
+in a compact window.
+
+So the repeated support is high. Its prior mass is ≥P^a/C, and
+the shared earlier support has mass ≥P/C. Their index projections
+form an all-ones rectangle, hence
+[m P^a≤C² β r/P](FormalResearch/Discrete/FanApertureArea.lean).
+This gives the required w, since N≤5m. The
+[small-width fallback](FormalResearch/Discrete/FanApertureTest.lean)
+uses β=1 and h=P/A. For the tail through full density, one combines
+a fixed-density probe with the Boolean query obstruction from XLII
+at P^a=1/2.
+
+### Checks
+
+`python3 -B scripts/check_aperture.py` exhausts all 528 binary
+tables of widths two and three, checks 21 exact union estimates
+and 195,651 paid support pairs across 449 two-sector instances.
+Of these, 8,391 meet the sufficient forced-high hypotheses.
+It also checks ten examples approaching 1/2 from above and thirty
+cutoff floors, using rational arithmetic. These are diagnostics,
+not a replacement for the unbounded proofs.
+
+All 18 modules passed the pinned `lake build` (3,357 jobs),
+`lake env lean FormalResearch/Audit.lean` (2,847 named checks;
+only propext, Classical.choice and Quot.sound), proof-token and
+import checks, and `lake env leanchecker --fresh FormalResearch`.
+No priority claim.

@@ -22,6 +22,130 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## The sharp threshold for quadratic scale images
+
+Continuation of [the cubic profile theorem](https://github.com/mingulov/formal-research/commit/432274030a09ab69e89aa9ba6627243d80b3828a).
+Let K have order q=3^k. Fix a length-3ℓ list x satisfying the prefix:
+the power sums through 3ℓ−2 vanish. Repetitions are allowed unless
+specified otherwise. Suppose further that
+
+    Σᵢ xᵢ^(3^j+1) = 0   for 0 ≤ j < s.
+
+This is automatic if 3^j+3 ≤ 3ℓ throughout that range. Let f be any
+t ternary checks of additive degree at most two, and put
+G(z)=Σᵢ f(z xᵢ), R=3^s and M=3^t. The count D(b) below includes z=0.
+
+* Every b compatible with all homogeneous linear relations on G
+  has D(b) ≥ q(R+1−M)/(MR) preimages. **At t≤s, the image is its
+  whole linear span**, although G is quadratic.
+* At arbitrary width, if the image spans the output space, then
+  M R² Σ D(b)² ≤ q²(R²+M−1), hence the image has size at least
+  M R²/(R²+M−1). In particular, **at t=s+1 at most eight points
+  can be missing**.
+* At s≥2 and 2(3ℓ−1)=R+1, over **every proper finite extension**
+  of the order-R² field, a distinct returning list and a width-(s+1)
+  packet exist whose image has full span but misses exactly two points.
+  So the width for guaranteed closure is sharp. The maximum number of
+  missing points at the next width is not determined here.
+
+See [fiber bound](FormalResearch/Discrete/PackedStripVector.lean),
+[span theorem](FormalResearch/Discrete/PackedStripImage.lean),
+[second moment](FormalResearch/Discrete/PackedStripEnergy.lean),
+[support](FormalResearch/Discrete/PackedStripSupport.lean),
+[threshold](FormalResearch/Discrete/PackedStripEdge.lean) and
+[two versus eight](FormalResearch/Discrete/PackedStripCliff.lean).
+
+### Misses on actual ordered distinct returns
+
+A miss means that all side checks sum to zero. Multiplication by a
+nonzero scalar permutes the ordered distinct returns. Therefore the
+zero-target bound gives a global miss fraction of at least
+
+    (q(R+1−M)−MR) / (MR(q−1))
+
+when such returns exist and the gap is automatic. In particular with
+the X,X²,X⁴ prefix at even k, among 2q(q−1)(q−9) ordered six-returns
+one scalar quadratic misses at least **2q(q−9)(7q−27)/27**.
+The fraction tends to at least 7/27 and the bound is sharp at q=81.
+See [double counting](FormalResearch/Discrete/PackedStripOrbit.lean),
+[global inequality](FormalResearch/Discrete/PackedStripBound.lean)
+and [the six-term case](FormalResearch/Discrete/PackedStripSix.lean).
+
+At s≥2, 2(3ℓ−1)=R+1 and **q=R²**, this becomes the sharp fraction
+
+    (3^(s−t)−1) / (3^s−1)     for every 0≤t≤s.
+
+For any width, all the target counts of any distinct return satisfy
+
+    D(b)+R · [b=0] = (R+1) · |{a : B(a)=b}|,
+
+with the **same** unique additive factor B on the order-R fixed
+field from the norm theorem. At t≤s, a packet minimizes the total
+number of misses iff B is onto. Truncating a safe width-s packet
+attains every optimum. Indeed Σ xᵢ^(R+1) is nonzero, so before
+applying B the scale map is a nonzero multiple of the norm. Each
+nonzero fiber has exactly R+1 points by the polynomial degree bound
+and counting. The family of distinct returns is nonempty.
+See [fiber formula](FormalResearch/Discrete/PackedStripSpectrum.lean),
+[existence](FormalResearch/Discrete/PackedStripMinimum.lean) and
+[sharp global result](FormalResearch/Discrete/PackedStripFamily.lean).
+
+### Argument
+
+Represent a scalar polar form by T(L(z) w), with T any fixed nonzero
+additive functional and L a linearized polynomial. In the scale
+aggregate, its j-th coefficient is multiplied by Σ xᵢ^(3^j+1).
+Frobenius symmetry leaves only s≤j≤k−s. Unless the form vanishes,
+extracting the 3^s power leaves degree at most 3^(k−2s); the radical
+has size ρ≤q/R². If the polar form vanishes then the scalar
+aggregate is additive and even, hence zero.
+See [representation](FormalResearch/Discrete/PackedStripPair.lean),
+[band](FormalResearch/Discrete/PackedStripBand.lean),
+[polynomial bound](FormalResearch/Discrete/PackedStripPoly.lean)
+and [radical](FormalResearch/Discrete/PackedStripPolar.lean).
+
+For a nonzero scalar projection with fiber sizes N₀,N₁,N₂,
+count collisions by differences. Off the radical, the difference
+function is nonconstant affine and takes zero exactly q/3 times.
+Thus 3 Σ Nᵢ² ≤ q²+2qρ, giving 3R Nᵢ ≥ (R−2)q. Summing over
+all scalar projections, including the trivial one separately, gives
+the simultaneous target bound. The analogous sum of collision counts
+gives the second moment and Cauchy–Schwarz gives the support bound.
+See [collisions](FormalResearch/Discrete/PackedStripPairs.lean),
+[scalar estimate](FormalResearch/Discrete/PackedStripBalance.lean)
+and [transform](FormalResearch/Discrete/PackedStripCollision.lean).
+
+For sharpness beyond the threshold, embed a distinct base-field return
+in the larger field and split a scale z=a+w into its projection onto
+the base and the complementary kernel. Use a safe norm packet on a
+and one transverse coordinate from a^R w. At any nonzero tail value
+the first coordinate can be arbitrary. Over the zero tail only zero
+is possible. See [splitting](FormalResearch/Discrete/PackedStripSplit.lean),
+[twist](FormalResearch/Discrete/PackedStripTwist.lean) and
+[exact image](FormalResearch/Discrete/PackedStripHoles.lean).
+
+### Checks
+
+`python3 -B scripts/check_strip.py` computes the quadratic monomial
+aggregate vectors on seed orbits, enumerates all output projections
+through width s at s=2,3, and checks the exact counts. At s=3 and
+width 3 there are 11,232 optimizers among 19,683 profiles. At order
+6,561 the explicit width-three extension has zero fiber 81, twenty-four
+fibers of size 270, and two holes. On a separate order-729 **six-term**
+seed, the scalar aggregate rank is 9; direct enumeration gives
+
+    scales reading zero   189   225   243   261   729
+    scalar profiles       728  4758  6552  7644     1
+
+This last computation is for one seed, not used as a proof of
+optimality across all returns.
+
+Thirty-three modules passed the pinned `lake build` (2,860 jobs),
+`lake env lean FormalResearch/Audit.lean` (1,004 named checks, two
+axiom-free and all others within propext, Classical.choice, Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No claim of priority.
+
 ## Exactly 32 optimal cubic aggregate profiles at order 81
 
 Continuation of [the unrestricted obstruction](https://github.com/mingulov/formal-research/commit/bb30bc353ce1ec35f144284cda49e66ee4994215).

@@ -6265,3 +6265,83 @@ All 12 modules passed the pinned `lake build` (3,568 jobs),
 axiom-free, the rest within propext, Classical.choice and Quot.sound),
 proof-token and import checks, and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+## Pointwise path budgets LV: the two critical windows
+
+The [finite order formula](https://github.com/mingulov/formal-research/commit/420054ff826be7ffce4ce7240a1469a6f285d9bd)
+has two distinct boundary layers. The first is a maximum of a
+constant and an exponential after normalizing by L. The second
+has exponential growth on the left and a power law on the right.
+
+### Statement
+
+Keep the hypotheses of LIV, and its notation for u=2^(−a),
+m=2^a−1, L=b/(1+log b), B=L/d, and either common optimum V.
+Let
+
+    A(y) = u(2+m y),       q = d log y − log B.
+
+For each of the two y below the respective comparison holds
+**whenever q²≤d**, with constants depending only on a.
+This allows perturbations on a scale much larger than log d.
+
+* At y=2, the [onset](FormalResearch/Discrete/FanHingeOnsetRight.lean) is
+
+      V ≍ max(L, B exp(u q)).
+
+  The two terms cross at q=2^a log d, not at q=0.
+* Let y now be the [unique root](FormalResearch/Discrete/FanCliffRoot.lean)
+  in (1,2) of y^a=A(y). Put β=m y/(2+m y), γ=a−β. At the
+  [second transition](FormalResearch/Discrete/FanHingeExact.lean),
+
+      V ≍ B^a exp(γ q)     for q≤0,
+      V ≍ B^a (1+q)^a      for q≥0.
+
+  Thus the order continues rising even past the point at which
+  the logarithmic exponent has reached a. At the nominal
+  threshold d log y=log b+O(1) one has q=2 log log b+O_a(1),
+  so the order here is (b log log b/(log b)^2)^a rather than
+  the terminal (b/log b)^a.
+
+### Why the factors are uniform
+
+Write β=m y/(2+m y) also at y=2. The term S of LIV satisfies
+
+    A(y)^d exp(−βq) ≤ S ≤ A(y)^d exp(−βq + 1).
+
+Indeed S/A(y)^d is the d-th power of
+1−β+β exp(−q/d). For |x|≤1 the [log error](FormalResearch/Discrete/FanHingeTangent.lean)
+of this two-point expression relative to βx lies between 0
+and x². The lower bound follows from 1+t≤exp t applied after
+centering, the upper from exp x≤1+x+x². Now d(q/d)²≤1.
+
+For y=2 this gives S between B exp(u q) and e times that.
+The ternary contribution F in LIV is comparable to L since
+L≤(2e²)^d throughout this window. For q≤0 the new term is ≤L.
+For q≥0 it is ≤2^d and ≤e² B², the latter using
+2q−d log 2≤2. If B≥1 it thus [fits all four caps](FormalResearch/Discrete/FanHingeOnsetLeft.lean)
+up to a constant, and if B<1 the unit bound suffices.
+
+At the second root the linearized expression is B^a exp(γ q).
+For q≤0 the excess H is between 1 and 2. For q≥0 it is between
+1+q and a(1+q); also (1+q)^a≤2^a exp(γ q) since γ≥a/2.
+The other terms cannot change the order. In particular the
+linearized term divided by 2^d is bounded by
+exp(1/(4δ)), δ=log 2−a log y>0, since |q|≤δd+1/(4δ).
+A similar argument [absorbs the baseline](FormalResearch/Discrete/FanHingeBaseline.lean).
+The constants are not intended to be uniform as a grows.
+
+### Checks
+
+`python3 -B scripts/check_hinge.py` tested 1,302 in-window
+profiles with b=2^n, n up to 2^60. It checked the linearization
+error and explicit comparison with LIV on 412 ternary, 78 rising,
+180 exponential, and 632 polynomial examples. These are
+84-digit numerical diagnostics with an integer root bracket, not
+certified bounds and not computations of the original infima.
+
+All 15 modules passed the pinned `lake build` (3,583 jobs),
+`lake env lean FormalResearch/Audit.lean` (3,400 named checks: one
+axiom-free, the rest within propext, Classical.choice and Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

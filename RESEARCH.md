@@ -4773,3 +4773,124 @@ All 15 new modules passed the pinned `lake build` (3,295 jobs),
 propext, Classical.choice and Quot.sound), proof-token scan,
 `python3 -B scripts/check_imports.py` and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+
+## Pointwise path budgets XLI: how many copies really matter?
+
+[Section XL](https://github.com/mingulov/formal-research/commit/2327a1baa295ef52efbd7adc1fac1c6607b22dc8)
+kept d fixed. Now let **d≥1 vary arbitrarily** in the same family:
+d copies of the width-a row, one width-b row, a≤b, and one shared
+earlier site. The part laws may differ. The two widths and even
+the alphabet cap may vary from one index to the next.
+
+### The multiplicity obstruction disappears at width two
+
+* For two letters and **moving** positive densities, the
+  [exact test](FormalResearch/Discrete/FanSpreadExact.lean) is
+  boundedness from above of the following two quantities:
+
+      b (1−2P) P^(a−1),      d (1−P) · 1[a=1].
+
+* For the [joint test on two letters](FormalResearch/Discrete/FanSpreadJoint.lean),
+  over all positive densities, this becomes b=O(a·2^a) and
+  bounded d **on indices where a=1**.
+* For [bounded caps 3≤N≤M](FormalResearch/Discrete/FanSpreadFinite.lean),
+  the joint test is b=O(x^a) for some 1<x<2, with the same condition
+  on d where a=1. No d dependence at wider rows. For caps crossing
+  between 1, 2 and 3 or more, use the corresponding condition on
+  each subfamily, as in [spreadRates](FormalResearch/Discrete/FanSpreadRates.lean).
+  Caps below two impose no condition. The m,n inputs still encode a−1,b−1.
+
+In each of these equivalences it makes **no difference to boundedness**
+whether we allow arbitrary correlations or only
+[products of restrictions](FormalResearch/Discrete/FanSpreadProduct.lean).
+The latter draw each coordinate independently after fixing a positive-mass
+subset of its reference law. All sets are chosen in advance, not after
+seeing other draws. This does not assert equality of optimal costs.
+
+### Proof
+
+**One copy versus many.** The two-letter equality test and the
+three-letter pressure test from XL need just one copy and the hub.
+They give the width restrictions without any cost depending on d.
+When a=1 the [binary OR test](FormalResearch/Discrete/FanSpreadOne.lean)
+adds d(1−P)≤8C². For C≥1 and P<1 set q=1−(1−P)/(4C).
+The universal earlier mass is P(1−q)/(1−Pq)≤P/(4C).
+Outside this event every one of the d later vertices must take
+its high label, costing at most C q^d. The inverse Bernoulli
+bound gives the claim.
+
+**Independent construction.** Use one rectangle X×Y at the
+repeated row, and another Z×H at the large row, paying for
+[X∩Z at the one shared site](FormalResearch/Discrete/FanSpreadRectangle.lean).
+For example, a positive conditional restriction of mass m at a slot
+of path price w costs at most max(1,P^w/m). Multiply these factors:
+even a prescription on a strict subset of coordinates is covered.
+The decisive feature is that once the later mass of Y reaches P^a
+the d repetitions are **free**.
+
+On two letters with a≥2, use the higher-degree column on all rows
+if its mass β is at least P^a. Otherwise the [other degree L](FormalResearch/Discrete/FanSpreadSmall.lean)
+satisfies L≥P/2 and a(P−L)≤P by the tangent inequality. If the two
+degrees sum to more than one, the low support is contained in the
+high one up to null sets. Use their common neighborhood on the
+a-row with unrestricted later labels, and either repeat that
+construction or use the high column at the b-row, according as
+β≤P^b or β≥P^b. The [resulting price](FormalResearch/Discrete/FanSpreadCommon.lean)
+is at most exp(5). Otherwise P≤1/2 and the low column alone works:
+P/L≤1+4(1−2P)P^(a−1). Each earlier slot pays this ratio at most once.
+
+At a=1 and P≤7/8 the second test bounds d; it suffices to accept
+a factor of two per later slot when β≥P/2. At higher densities
+pick a hub label with degree at least 7P/8 and mass at least
+P^b/(8M). Inside its neighborhood, [choose an earlier label](FormalResearch/Discrete/FanSpreadDense.lean)
+of mass at least 1/(4M) with row degree at least 1−4(1−P).
+Thus the d-copy multiplier is at most exp(6d(1−P)).
+
+**Any fixed cap M.** For a≥2 bounded and b bounded, the set of
+earlier labels of degree at least P² has mass at least P/2.
+Choosing [one such label](FormalResearch/Discrete/FanSpreadShort.lean)
+of mass at least P/(2M) for every earlier site lets every copy draw
+independently at unit cost. This treats all short rows, apart from
+the separate singleton case.
+
+For large a choose 1/2<Q<1/x. If P≤Q then 9Mb P^(a−1)≤1 eventually.
+One [hub label](FormalResearch/Discrete/FanSpreadHub.lean)
+of mass at least P/(9Mb) with degree P−O(P/b) works everywhere.
+For P≥Q we need a rectangle with later mass at least P^a
+and earlier mass at least P−O_M(1/a). Write λ=a(1−P).
+
+* If λ≥162M, split the power at ⌊a/2⌋ to get λ² P^a≤9.
+  A [single column](FormalResearch/Discrete/FanSpreadFar.lean)
+  with degree ≥P−1/a and mass at least P/(M(1+8λ)) suffices.
+* If λ≤162M and P<1, keep all later labels of mass at least
+  (1−P^a)/M. The discarded mass is at most 1−P^a. Missing even
+  one kept label costs an earlier site at least (1−P^a)/M in
+  rejection probability. Thus the [common earlier support](FormalResearch/Discrete/FanSpreadNear.lean)
+  loses at most M(1−P)/(1−P^a)≤M(1+λ)/a. At P=1 the prior itself works.
+
+In both cases the intersection with the good hub neighborhood
+[has mass bounded below](FormalResearch/Discrete/FanSpreadAbove.lean)
+by Q−1/2 for large enough a. Every earlier cost is now either
+1+O_M(1/a), 1+O(1/b), or a bounded one-time cost. The resulting
+[uniform construction](FormalResearch/Discrete/FanSpreadUniform.lean)
+also applies to arbitrary labelled instances of this shape.
+
+### Independent checks
+
+`python3 -B scripts/check_spread.py` searches repeated and hub
+support subsets over all 512 ternary masks with four prior pairs and
+two width choices. All 4,026 positive-density cases admitted a single
+rectangle scheme valid for **every** d; in this restricted search
+448 cases required more than one, and the largest price was 4.
+The script also checks 40 OR examples on either side of the
+singleton scale. A separate exact calculation for two independent
+uniform bits per edge in the OR relation, a=b=d=1, compares all
+27 cylinders: optimum 27/26 with correlation versus 3/2 for
+product draws. These numerical checks are not extra Lean theorems.
+
+All 22 new modules passed the pinned `lake build` (3,317 jobs),
+`lake env lean FormalResearch/Audit.lean` (2,750 named checks; only
+propext, Classical.choice and Quot.sound), proof-token and import
+checks, and `lake env leanchecker --fresh FormalResearch`.
+No priority claim.

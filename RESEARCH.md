@@ -22,6 +22,96 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## Lifting degree obstructions through ternary fibres
+
+Continuation of [the side-check classification](https://github.com/mingulov/formal-research/commit/c73d49010291ceac7ac430fa7e009fcfa61c7d20).
+Keep the same prefix and allow arbitrary ternary side functions in the
+sense of [SideSafe](FormalResearch/Discrete/PackedTraceOrbit.lean).
+The obstruction now applies even when the relevant order at the tested
+length **does not** act on the field. Also, the earlier nonsemiprimitive
+obstruction has **no converse**, even at compatible orders.
+
+Write K for the field of order 3^k. In the next three examples, degree
+means additive degree, and the minimum degree is taken over **all** widths.
+
+* At ℓ=3^a and k>a the exact minimum degree is 2a+2. A repair
+  with t symbols of degree at most 2a+3 requires k≤a+2t.
+* At ℓ=2·3^a, 4 dividing k and 4a<k, the exact minimum degree
+  is 2a+2 and k/2 symbols suffice. At this degree k≤4a+2t.
+  In particular **ℓ=6** and any positive multiple k of 16 has
+  3ℓ−1=17 dividing **both** 3^k−1 and 3^8+1. Yet no number of
+  cubic checks can be safe. Degree four works.
+* At ℓ=4·3^a, 5 dividing k and 5a<k, the minimum is 2a+3;
+  k symbols suffice.
+
+See [the three towers and the counterexample](FormalResearch/Discrete/PackedTowerExamples.lean),
+[general attainment](FormalResearch/Discrete/PackedTowerAttain.lean) and
+[the width and obstruction theorems](FormalResearch/Discrete/PackedTowerLower.lean).
+No claim of sharp width in general.
+
+### Mixed degrees and arbitrary base lengths
+
+Let ℓ=3^a L, b=3L−1, with b dividing 3^r−1 for some positive
+r dividing k. For each side function of degree at most dᵢ:
+
+1. Subtract 2a, stopping at zero. For even b round this down
+   again to an even integer.
+2. Replace a remaining 1 by 0. If b divides no 3^j+1 for j≥0,
+   also replace a remaining 2 by 0.
+
+With cᵢ the resulting costs, **k≤ar+Σcᵢ**. See
+[tower_bound](FormalResearch/Discrete/PackedTowerCost.lean),
+[towerCost](FormalResearch/Discrete/PackedTowerPrice.lean) and
+[the packet budget](FormalResearch/Discrete/PackedTowerBudget.lean).
+Taking a=0 recovers the quadratic obstructions. The lower bounds above
+come from base lengths L=1,2,4 with r=1,4,5 respectively. For the upper
+bounds the missing power exponent changes by e↦3e+2 in each lift,
+and the doubled exponent by e↦3e+4. Either costs just two additional
+degrees. Use the full missing power at L=4 and the doubled power at
+L=1,2. See [tower_power](FormalResearch/Discrete/PackedTowerPower.lean).
+
+### Descent proof
+
+* A collection passing the first n−1 moment tests lifts to a collection
+  passing the first 3n−1 by taking all three preimages of each y under
+  X³−X, provided they exist. The moments of a fibre satisfy
+  M₀=M₁=0, M₂=−1 and Mⱼ₊₃=Mⱼ₊₁+yMⱼ. Common nonzero scaling
+  is harmless. See [fibres](FormalResearch/Discrete/PackedTowerFiber.lean)
+  and [the weighted recurrence](FormalResearch/Discrete/PackedTowerMoment.lean).
+* At each descent choose the common scale c≠0 in the kernel of all
+  earlier pointwise restrictions. Add one linear condition for membership
+  in the image of X³−X. With R a linear section there, the other conditions
+  are the previous ones on cR(y), hence hold on c(R(y)+{0,1,−1}).
+  The sum of a side check over this triple is a second difference, so
+  loses two degrees. See [section](FormalResearch/Discrete/PackedTowerSection.lean),
+  [restricted safety](FormalResearch/Discrete/PackedTowerShield.lean),
+  [one step](FormalResearch/Discrete/PackedTowerStep.lean) and
+  [iteration](FormalResearch/Discrete/PackedTowerIterate.lean).
+* On the base orbit (zero and the b-th roots of unity times z) each
+  of the a pointwise conditions costs just r linear tests on z:
+  impose it on a basis of the r-dimensional subfield times z. The side
+  sums are invariant under the root-of-unity action; reflection and the
+  earlier Frobenius argument give the stated discounts. Only z=0
+  can be a common zero, so Chevalley–Warning gives the bound.
+  See [basis tests](FormalResearch/Discrete/PackedTowerChart.lean)
+  and [the combined budget](FormalResearch/Discrete/PackedTowerJoin.lean).
+
+### Exact checks
+
+Run `python3 -B scripts/check_tower.py`. Over F₃[T]/Φ₁₇ the ordinary
+17th-root list is detectable by a quadratic. A different list of 18
+distinct points, built by lifting a scaled fifth-root list with zero,
+passes the prefix and all 969 monomial readings through degree three.
+65 quartic readings detect it. The script also checks 3-, 9-, 27- and
+81-point flats and 1,408 pairs of exponent recurrences.
+
+Fifteen modules passed the pinned `lake build` (2,774 jobs),
+`lake env lean FormalResearch/Audit.lean` (760 named checks, one
+axiom-free, all others within propext, Classical.choice, Quot.sound),
+token and import checks, and `lake env leanchecker --fresh FormalResearch`.
+The arithmetic checks are not premises. No priority claim or new
+hypergraph exponent bound from these obstructions.
+
 ## Classifying quadratic checks: the norm is forced
 
 Continuation of [the output lower bound and obstruction](https://github.com/mingulov/formal-research/commit/5a3b51045b6a262a6e118271ab872f07434214d7).

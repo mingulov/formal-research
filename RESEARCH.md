@@ -22,6 +22,109 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## Exactly which six-point returns occur?
+
+Continuation of [the prefix obstruction](https://github.com/mingulov/formal-research/commit/08b449fc18a4592c5d57d484f81f1f974fe6eabd).
+Let K have order q=3^k with k≥1. Keep the existing prefix
+**X, X², X⁴**, in any ternary coordinates (ℓ=2). Safety means
+that no six distinct inputs sum to zero after encoding.
+
+* In **odd** k or k=2 the prefix alone is safe.
+* In k=4 a linear projection of **X⁵** needs exactly **two**
+  ternary symbols. The same minimum holds for arbitrary checks
+  of additive degree at most two.
+* In **every even k≥6**, a linear projection of **X⁵** must be
+  injective, so it needs **k** symbols. In contrast, the exact
+  minimum among arbitrary checks of degree at most two is
+  **k/2**; a projection of **X¹⁰** works. No number of affine
+  checks suffices.
+
+See [the twofold gap](FormalResearch/Discrete/PackedSixWidth.lean),
+[injectivity iff safety](FormalResearch/Discrete/PackedSixSlope.lean),
+[the exceptional two-symbol construction](FormalResearch/Discrete/PackedSixRank.lean)
+and [the mixed-degree budget](FormalResearch/Discrete/PackedSixBudget.lean).
+The last budget, k≤Σ_{dᵢ≥2} dᵢ, applies at **any** length
+admitting one distinct prefix return, not just lengths with
+compatible root-of-unity orbits. Scale that one return by z.
+Affine readings sum to zero and other aggregates cost at most
+dᵢ degrees each. Only z=0 can be a simultaneous zero in a safe
+encoding. The earlier Chevalley–Warning argument gives the claim.
+
+### A bijection, not an asymptotic estimate
+
+For even k, choose v,z,i,t in K with z≠0, i²=−1 and t⁹≠t.
+All **ordered, distinct** prefix returns occur **exactly once** as
+v plus z times the following list, where h=1+t⁴, c=t+t³ and
+w=i(t−t³):
+
+    (1, t⁴, h+c, h−c, w, −w).
+
+The fifth power sum is −z⁵(t⁹−t)². In particular there are
+**2q(q−1)(q−9)** such ordered returns: 933,120 orders or 1,296
+sets at q=81. There are none in odd k by the earlier signed-pair
+obstruction. Repeated entries are excluded from this count.
+
+Proof: translate the last pair to w,−w. The remaining entries
+are A,B,A+B+c,A+B−c by the linear test. Split c=C+D and
+w=i(C−D). The quadratic and quartic equations become
+
+    AB=CD,    C⁴+D⁴=A³B+AB³.
+
+Hence (C³−A²D)(D³−A²C)=0. Distinctness excludes A=0.
+Exchanging C,D negates i, so take C³=A²D. Then z=A,
+t=C/A and D=At³. Both choices would imply t⁹=t.
+See [the frame](FormalResearch/Discrete/PackedSixFrame.lean),
+[fifth moment](FormalResearch/Discrete/PackedSixSeed.lean),
+[centering](FormalResearch/Discrete/PackedSixCenter.lean),
+[coverage](FormalResearch/Discrete/PackedSixCover.lean),
+[uniqueness](FormalResearch/Discrete/PackedSixUnique.lean),
+[bijection](FormalResearch/Discrete/PackedSixCount.lean) and
+[the original prefix count](FormalResearch/Discrete/PackedSixPrefix.lean).
+
+### Why the projection cost jumps
+
+Over order 81, nonzero fifth sums are exactly the **sixteenth
+roots of unity**. Indeed u=t⁹−t satisfies u⁹=−u; conversely a
+scaled fifth-root orbit together with zero supplies each value.
+Project modulo a primitive multiple of the image of t↦t⁹−t.
+The kernel misses all sixteenth roots; the previous quadratic
+bound applied to tenth powers rules out a single linear reading.
+See [the exact set](FormalResearch/Discrete/PackedSixFour.lean).
+
+For every j≥0 the alternating determinant
+
+    u v^(3^j) − u^(3^j) v
+
+is onto K **iff k does not divide 2j**. Necessity follows by
+raising to 3^j when k divides 2j. Otherwise the image of
+T↦T^(3^j)−T has codimension at most gcd(k,j)<k/2. Prescribing
+y here, it therefore costs fewer than k/2 quadratic readings to
+force y·x^(3^j+1) into this image; some x≠0 works. Dividing
+through by the power gives the determinant. See [fixed-point and
+rank bound](FormalResearch/Discrete/PackedSixFixed.lean) and
+[the surjectivity criterion](FormalResearch/Discrete/PackedSixDeterminant.lean).
+
+For even k≥6 use j=2 and y=α⁻² for any α≠0. Take
+t⁹−t=α⁻²x¹⁰ and z=−α/x⁴. This gives fifth moment α even
+with an arbitrary prescribed first point.
+
+### Independent checks
+
+`python3 -B scripts/check_six.py` enumerates distinct six-subsets by
+matching triples at q=3,9,27,81. At 81 all 11,520 distinct chart
+outputs with first coordinate zero match the independent enumeration
+and fifth moments. It also checks every normalized seed at 729 and
+6,561, with all nonzero slopes represented after scaling. At 6,561
+the five multiplicative classes receive unequal seed counts:
+1,584 in the fifth powers, 2,880 in each other class.
+
+Fourteen modules passed the pinned `lake build` (2,788 jobs),
+`lake env lean FormalResearch/Audit.lean` (816 named checks,
+one axiom-free, others within propext, Classical.choice, Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`.
+No claim of priority or of an unrestricted optimum at large k.
+
 ## Lifting degree obstructions through ternary fibres
 
 Continuation of [the side-check classification](https://github.com/mingulov/formal-research/commit/c73d49010291ceac7ac430fa7e009fcfa61c7d20).

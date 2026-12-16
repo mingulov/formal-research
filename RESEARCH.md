@@ -5719,3 +5719,100 @@ All 19 modules passed the pinned `lake build` (3,457 jobs),
 axiom-free, the rest within propext, Classical.choice and Quot.sound),
 proof-token and import checks, and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+
+## Pointwise path budgets XLIX: the full one-letter jump
+
+This closes the gap between three letters and the
+[last fixed-safe cap](https://github.com/mingulov/formal-research/commit/23aa6f4efe83f726a96a3ea788976bc30da174b5).
+Keep the actual widths a≥2, b≥a, copies d≥1, and density exactly
+1/2. For r=2^a define
+
+    t=max(1,b/r),    F=(t/(1+log t))^(d/(d+1)).
+
+**Every cap from 3 through r has order F**, uniformly over b and d
+for each fixed a. [The lower bound](FormalResearch/Discrete/FanRimExact.lean)
+F/16 permits arbitrary dependence; the upper bound
+`rimConstant a r` times F uses independent coordinates. Unlike
+XLVII for three letters, this prefactor can grow with a.
+
+At r+1 the order becomes (b/log b)^a rather than b/log b when
+d is sufficiently large compared with log b (constants depend on a).
+[The jump theorem](FormalResearch/Discrete/FanRimJump.lean)
+uses the very same pattern at both caps: with m=r−1 and L as in
+XLVIII, all targets through r allow independent factor
+`rimSlope a m` times L, while a positive target on exactly r+1
+requires factor ≥L^a/(3m+2) even with correlations.
+[For any proposed ratio D](FormalResearch/Discrete/FanRimSeparate.lean)
+choose s≥1 above (3m+2)D times `rimSlope a m`. The change in
+cap defeats D at **every** b≥8m²as², d≥(2m+3)a log b. In
+particular this is a jump from four to five letters at a=2.
+
+### Why a single common position suffices at cap r
+
+Put u=1/r. Here is the new [sampling dichotomy](FormalResearch/Discrete/FanRimPay.lean)
+for a cap M with Mu≤1. Fix 0<τ≤1/32 and let α=u²/(128M).
+Call a row macro if its prior is at least α, a column large
+if its prior is at least u, and a column high if its degree is
+at least 1/2 and its prior at least ατ. Write D,E for row and
+column degrees. At least one of these is possible:
+
+* A macro row with D≥u sees a column of weight ≥ατ and E≥1/2−τ.
+* A large column of degree ≥1/4 and a high column overlap
+  on earlier mass ≥ατ.
+
+The first route absorbs the small long-block deficit. For the
+second, repeat the large column and use the high one at the
+hub. Only the single shared site pays order 1/τ.
+
+To prove it, suppose both fail. Let B be the union of high
+neighborhoods and h its mass. Macro rows in B have D<u; the
+total prior on the others in B is ≤Mα. Thus the contribution of
+B to the mean degree is ≤uh+Mα and h≤3/4. On the other hand a
+macro row with D≥u exists. It sees only deficits ≥τ except on
+rare columns of weight <ατ. Averaging forces ξ=h−1/2≥uτ/2.
+
+Every large column has degree at most 1−h+Mατ: trivial below
+1/4, and otherwise use the failed overlap test with all high
+columns. Meanwhile on high columns the excess satisfies
+E−1/2≤ξE/h. Hence if K is the total weight of large columns,
+
+    h ξ K ≤ ξ(uh+Mα) + 2Mατ.
+
+[This forces K<3u/2](FormalResearch/Discrete/FanRimNarrow.lean).
+At least one large column exists since Mu≤1. A second label
+of mass below u/2 would leave total mass below one, so every
+label is funded at ≥u/2.
+
+[Only one label can be near half](FormalResearch/Discrete/FanRimUnique.lean).
+Two such columns would have disjoint macro neighborhoods, since
+a shared macro row would have D≥u. Yet their union has mass
+at most 3/4 by the same macro-row argument. Their degrees
+cannot both reach 1/2−τ. Thus the unique peak weighs <u; one
+large column weighs ≥u and pays for its surplus up to Mατ.
+All remaining labels are deficient by τ and weigh at least
+3/8 in total. This contradicts exact half density.
+
+### Recovering the copy-count dependence
+
+Write F=s^d. If s≥4M(M−1), the XLVII surplus proof applies
+[with the actual cutoff](FormalResearch/Discrete/FanRimSparse.lean)
+max(u/s,2^(−b)), using s≤F≤b. Otherwise take M=r and
+τ=1/(64M²(M−1)F). The profile inequality bu≤4Fs(1+log F)
+gives 4bτ≤1+log F. The first sampling route costs order
+exp(4bτ), the second order 1/τ, and the hub cost is bounded
+since b·2^(−b)≤1. This gives the required order F throughout.
+
+### Checks
+
+`python3 -B scripts/check_rim.py` ran 65,574 direct integer
+dichotomy checks on 21,858 exact-half four-letter cases. For
+a=2,…,7 it also gives positive examples where only the crossing
+route works at r, and where both routes fail at r+1. These
+controls are separate from the proof of the optimal rates.
+
+All 16 modules passed the pinned `lake build` (3,473 jobs),
+`lake env lean FormalResearch/Audit.lean` (3,167 named checks: one
+axiom-free, the rest within propext, Classical.choice and Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

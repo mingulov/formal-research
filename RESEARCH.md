@@ -22,6 +22,104 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## Exactly 32 optimal cubic aggregate profiles at order 81
+
+Continuation of [the unrestricted obstruction](https://github.com/mingulov/formal-research/commit/bb30bc353ce1ec35f144284cda49e66ee4994215).
+Use the same **X, X², X⁴** prefix and just **one** ternary symbol f.
+Count the six-element sets with zero prefix sum on which Σf also
+vanishes. There are 1,296 candidate sets. Degrees below mean additive
+degree (all differences of order d+1 vanish).
+
+* At degree at most two, the miss count is **324 or 1,296**.
+  Both occur.
+* At degree at most three, the miss count is **81 or at least 324**.
+  Every check below 324 has exactly the same aggregate vector, up
+  to sign, as one of the 16 trace selectors
+  fₐ(X)=Tr(X⁵/a + X¹⁰/a²), a¹⁶=1. Conversely every such vector
+  gives 81 misses, precisely the entire class with fifth sum a.
+
+The two signs differ, and different a give different zero sets. Thus
+there are exactly **32 optimal vectors** of aggregate values, not just
+32 functions. The optimum improves by a factor of four, with no
+intermediate value. We do not assert that arbitrary functions have
+the same minimum. Lean counts **ordered** distinct inputs: multiply the
+numbers of sets by 720.
+
+See [exact optima and gap](FormalResearch/Discrete/PackedDefectGap.lean),
+[classification](FormalResearch/Discrete/PackedDefectClassify.lean) and
+[the original ordered predicate](FormalResearch/Discrete/PackedDefectCount.lean).
+
+### Recovering the center
+
+Write S for zero and the five fifth roots of unity. The returns are
+uniquely v−a¹³S up to ordering, for arbitrary v and a¹⁶=1. Indeed their
+fifth and eighth sums are a and −av³. Those recover a and v, and the
+earlier count proves that the parametrization is onto.
+See [the two moments](FormalResearch/Discrete/PackedDefectSeed.lean) and
+[bijection](FormalResearch/Discrete/PackedDefectChart.lean).
+
+### Why the gap is so large
+
+Let Hₐ(v) be the aggregate at center v. At **each prescribed center**,
+the number of slopes with Hₐ(v)=0 is 1 modulo 3. The function
+z↦(Σ_{s∈S} f(v+zs))² has degree at most 6, strictly below 2·4.
+Its sum over z therefore vanishes. At z=0 its value is zero; elsewhere
+it reads the nonzero indicator of H, each slope counted five times.
+See [the congruence](FormalResearch/Discrete/PackedDefectColumns.lean).
+
+Every translation difference Hₐ(v+w)−Hₐ(v) equals B_w(−a²) for
+an additive map on the order-nine fixed field. This follows from
+the earlier quadratic factorization applied to the difference of f.
+If any difference is nonzero, at least 12 slopes see that direction.
+Each then has exactly 27 missed centers. Otherwise H is independent
+of v and we miss whole classes of 81. The congruence finishes the
+gap proof. For a quadratic f, H itself is a single such norm test.
+See [translation](FormalResearch/Discrete/PackedDefectShift.lean),
+[quarter bound](FormalResearch/Discrete/PackedDefectMove.lean),
+[constant case](FormalResearch/Discrete/PackedDefectStatic.lean) and
+[quadratic dichotomy](FormalResearch/Discrete/PackedDefectQuadratic.lean).
+
+### Why even the nonzero entries are forced
+
+Compare two optimal profiles with the same missed class a. They are
+independent of the center; change sign to agree at −a. For either
+profile H, the even part H(b)+H(−b) factors through −b² since even
+cubics are quadratic. It vanishes on four slopes. Its odd counterpart
+H(b)−H(−b) is nonzero on those four slopes and on ±a, nowhere else.
+
+If the two even parts differ, their zero sets are disjoint: they are
+different projective tests on a two-dimensional space. Then the
+difference of the odd parts is nonzero on exactly eight slopes. But
+its squared sum must vanish in the ternary field by the same
+low-degree argument. Thus the even parts agree. The two original
+profiles can now differ only on the four zero slopes of this common
+even part. The number of disagreements is a multiple of three, and
+they occur in opposite pairs. There are none.
+See [projective count](FormalResearch/Discrete/PackedDefectDisjoint.lean),
+[even-part agreement](FormalResearch/Discrete/PackedDefectCommon.lean)
+and [uniqueness](FormalResearch/Discrete/PackedDefectUnique.lean).
+
+### Independent finite check
+
+`python3 -B scripts/check_defect.py` starts from the six-subsets
+enumerated by matching triples in the original prefix. On all 31
+reduced monomials of degree at most three, the aggregate map has rank
+14. Its constant and translation parts have ranks 6 and 8, so the
+two projections vary independently. Grouping by zero masks gives
+the following exhaustive diagnostic for **distinct aggregate vectors**:
+
+    misses       81    324    405      432     486  567   648 810 1296
+    vectors      32  52200  69120  4548960  103680  320  8640  16    1
+
+The histogram is a separate computation. Lean proves the two optima,
+the gap and signed classification without enumerating these 3¹⁴ vectors.
+
+Nineteen modules passed the pinned `lake build` (2,827 jobs),
+`lake env lean FormalResearch/Audit.lean` (920 named checks, two
+axiom-free, others within propext, Classical.choice, Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No claim of priority.
+
 ## No scalar check works at order 81, with no degree bound
 
 Continuation of [the six-point classification](https://github.com/mingulov/formal-research/commit/376d2051da49c0b2a026fd6a18a6e9cf746123ca).

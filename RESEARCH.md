@@ -22,6 +22,89 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## No scalar check works at order 81, with no degree bound
+
+Continuation of [the six-point classification](https://github.com/mingulov/formal-research/commit/376d2051da49c0b2a026fd6a18a6e9cf746123ca).
+Keep the prefix **X, X², X⁴** on K of order q=3^k. A check misses
+a return if its values sum to zero on a list of six distinct inputs
+whose prefix sum vanishes.
+
+* At **q=81**, the minimum side width is exactly **two ternary
+  symbols**, even for completely arbitrary functions. The earlier
+  quadratic construction attains the bound.
+* Whenever **4 divides k**, every ternary scalar function misses a
+  return on **every affine copy of the 81-element subfield**. In total
+  it misses at least **q(q−1)/9 ordered** distinct returns.
+* At q=81 the 16 classes of fifth moments are individually essential.
+  For each a satisfying a¹⁶=1 there is a cubic scalar whose misses are
+  **exactly** the returns with fifth moment a. Using any two different
+  selectors gives another optimal encoding, outside the earlier
+  quadratic classification.
+
+See [the width theorem](FormalResearch/Discrete/PackedPivotArbitrary.lean),
+[affine lines](FormalResearch/Discrete/PackedPivotLine.lean),
+[count](FormalResearch/Discrete/PackedPivotCount.lean),
+[necessity of all classes](FormalResearch/Discrete/PackedPivotComplete.lean)
+and [cubic pair](FormalResearch/Discrete/PackedPivotPair.lean).
+The count uses all embeddings v↦Av+B with A≠0 and all 720 orders
+of a missed set in each. Remember the two distinct subfield coordinates
+of the first two points to reconstruct A and B: multiplicity is at
+most 81·80. It is a lower bound, not an exact count.
+
+### Eleven coefficient identities suffice
+
+Work over order 81. Write the function minus its value at zero as
+Σ cₘ Xᵐ (1≤m≤80). Since its cube is itself, nonzero coefficients are
+closed under multiplying the index by 3 modulo 80. Put S equal to zero
+together with the fifth roots of unity. Each z(v+S), z≠0, is a distinct
+six-point return. Its aggregate is
+
+    H(v,z) = −Σ cₘ zᵐ Pₘ(v),
+    Pₘ(v) = Σ_{1≤5a≤m} binom(m,5a) v^(m−5a).
+
+If there were no miss, H²=1 for every v and nonzero z. Read the
+z-character y=h+5d modulo 80 and sum against v^(80−h), 1≤h<80.
+The resulting zero relation contains only products cᵢ cⱼ with
+i+j≡y mod 80. Up to a common sign their coefficients are
+
+    Σ_{1≤a,b≤16; a+b≡d mod 16} binom(i,5a) binom(j,5b) mod 3.
+
+Eleven choices leave just one product, up to swapping factors, at
+each stage. The two indices are in the same Frobenius orbit. Thus
+one whole orbit vanishes per step, represented successively by
+80, 78, 75, 79, 69, 76, 67, 70, 60, 58, 40. At v=0 the trivial
+character of H² is now zero, contradicting 1.
+See [expansion](FormalResearch/Discrete/PackedPivotExpand.lean),
+[orbit sum](FormalResearch/Discrete/PackedPivotRow.lean),
+[weighted product](FormalResearch/Discrete/PackedPivotProduct.lean),
+[relations](FormalResearch/Discrete/PackedPivotRelations.lean) and
+[kernel-checked eliminations](FormalResearch/Discrete/PackedPivotClear.lean).
+
+### Sharpness by slope
+
+Use the absolute trace to the prime field and take
+fₐ(X)=Tr(X⁵/a + X¹⁰/a²). For y equal to the fifth sum divided by a,
+the earlier doubled-moment identity gives aggregate Tr(y−y²).
+On y¹⁶=1 this vanishes iff y=1, by separating y⁸=1 and y⁸=−1.
+The check has **exactly** additive degree three: a quadratic has
+equal aggregates on x and −x for every return, while this check can
+separate them. See [trace identity](FormalResearch/Discrete/PackedPivotTrace.lean)
+and [selectors](FormalResearch/Discrete/PackedPivotChoose.lean).
+
+### Reproduction
+
+`python3 -B scripts/check_pivot.py` verifies the eliminations by
+integer binomial arithmetic and checks all 16 selectors on 1,296
+distinct sets in an independent finite-field implementation. Each
+selector misses 81 sets. No enumeration of 3^81 functions is needed.
+
+Twenty modules passed the pinned `lake build` (2,808 jobs),
+`lake env lean FormalResearch/Audit.lean` (875 named checks,
+two axiom-free, others within propext, Classical.choice, Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`.
+No priority claim or general optimum asserted for larger fields.
+
 ## Exactly which six-point returns occur?
 
 Continuation of [the prefix obstruction](https://github.com/mingulov/formal-research/commit/08b449fc18a4592c5d57d484f81f1f974fe6eabd).

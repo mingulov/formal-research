@@ -5111,3 +5111,153 @@ All 18 modules passed the pinned `lake build` (3,357 jobs),
 only propext, Classical.choice and Quot.sound), proof-token and
 import checks, and `lake env leanchecker --fresh FormalResearch`.
 No priority claim.
+
+
+## Pointwise path budgets XLIV: the golden threshold and the cost of growing two parameters
+
+[Section XLIII](https://github.com/mingulov/formal-research/commit/9baf3801949fbeb300defe437d588801f26cc0b5)
+allowed a growing alphabet cap, with d fixed. Here fix 0<P<1 and
+allow the two widths 1≤a≤b and copy count d≥1 to vary. For **every
+fixed cap M** ask for a factor C(M) uniform in the family, the priors
+and the target relation of exact density P. A single factor for
+unbounded alphabets is not required. Nor is this a claim about
+necessity at each particular cap, e.g. M=2.
+
+### The switch
+
+Fix just a, allowing **all** d and b. The
+[exact test](FormalResearch/Discrete/FanGameSwitch.lean) is
+
+    P^(a+1) ≤ 2P−1.
+
+For a=2 this means **P≥(√5−1)/2**, including the endpoint.
+Below the switch one finite target, independent of b and d, forces
+a factor ≥K^min(d,b−1)/M² for some K>1, even with arbitrary
+correlations. Above or at it the upper bound uses only independent
+coordinate restrictions.
+
+More generally the [complete test](FormalResearch/Discrete/FanGameExact.lean)
+for any family is:
+
+* d is bounded where a=1.
+* For P≤1/2, also require bounded b P^a.
+* For P>1/2, instead require bounded min(d,b−1) on the indices
+  where P^(a+1)>2P−1. There are only finitely many such short
+  widths, even if there are infinitely many such indices.
+
+In the family theorems m=a−1 and n=b−1. The
+[rate predicate](FormalResearch/Discrete/FanGameRates.lean) and
+the criterion are the same for correlated and independent sampling.
+
+### Why one edge decides a fixed target
+
+Write D(x) for a row degree under the later prior q, and E(y) for
+a column degree under the earlier prior p. For a fixed finite target
+and a fixed short width, a uniform factor over all d,b exists
+[exactly when](FormalResearch/Discrete/FanGameInstance.lean)
+some edge x,y has positive prior on both ends, D(x)≥P^a and E(y)≥P.
+
+Indeed, split a successful sample by the letters x,y at the shared
+earlier site and the later hub. The heaviest cell has probability
+at least 1/M². This is **not** in general a cross-compatible cell.
+But all d repeated letters must be neighbors of x, and every
+nonshared hub parent must be a neighbor of y. Charge just the
+deficient coordinate projections of this cell as in XLII. With
+[z,w,u,t](FormalResearch/Discrete/FanGameEdge.lean) equal respectively
+to P/p(x), P/E(y), P^a/D(x), P^b/q(y), each raised to at least one
+by taking a maximum, we get
+
+    w^(b−1) z u^d t ≤ M² C.
+
+For any such edge, [pinning every short parent](FormalResearch/Discrete/FanGamePoint.lean)
+to x, the hub to y, and restricting the rest to their neighborhoods
+costs only a further z^(a−1) times the left side. In particular
+one may upgrade C to (M² C)^a, an alternative to XLII's
+alphabet-exponential bound. On a fixed target with no qualifying
+edge, the finite minimum of max(w,u) over supported edges exceeds one.
+
+### The endpoint needs uniformity in the weights
+
+Let u=P^a and let B be the earlier rows of degree <u.
+Averaging gives P≤1−(1−u)p(B), so uP≤2P−1 forces p(B)≤P.
+This alone does not give an atom of uniformly positive mass
+outside B in a near-optimal column at equality.
+
+The remedy is a [frozen credit](FormalResearch/Discrete/FanGameCredit.lean).
+For fixed relation and mask B take a limiting earlier law p of a
+hypothetical bad sequence. If p(B)<P set f=0. If p(B)=P put
+
+    F(y)=p(B∩N(y)),     f(y)=(F(y)−uP)/2.
+
+Against **every** later law keeping the B-row degrees ≤u,
+the mean of f is nonpositive. At each y either E(y)−f(y)<P
+strictly or f(y)≥0 and p(N(y)∖B)>0. Indeed F<uP implies the
+strict alternative by E≤F+1−P, and zero good overlap implies it
+by E=F≤P and u<1.
+
+The credit stays fixed as the earlier law varies nearby.
+[Compactness](FormalResearch/Discrete/FanGameCompact.lean)
+and [finiteness of the masks and relations](FormalResearch/Discrete/FanGameUniform.lean)
+give one δ>0 such that for each earlier law a credit exists and
+score E−f≥P−δ guarantees f≥0 and good overlap ≥δ. No continuity
+of the threshold mask or convergence of the later laws is needed.
+Since the score has mean ≥P and is ≤2, a column within P/(2b)
+of the required score has q-mass at least P/(4bM).
+For b large this [simultaneously pays the hub](FormalResearch/Discrete/FanGameHub.lean)
+and supplies an earlier good atom of mass ≥δ/M. All d copies
+are free. Bounded b uses the short-block argument of XLI.
+
+### Exact lower construction
+
+Below the switch choose a rational v strictly between
+max(0,(2P−1)/P) and u. Split the earlier law into a class of mass h
+and its complement. A high column, of total mass β, accepts exactly
+the first class. Low columns accept all of the complement and a
+balanced fraction v of the first class. Translate a fixed subset
+on a finite cycle to give [both margins exactly v](FormalResearch/Discrete/FanGameCyclic.lean).
+Choose
+
+    β = min((u−v)/2,(1−P)/2),   D = β+(1−β)v,
+    h = (1−β−P)/(1−β−D).
+
+Then h>P, first-class rows have degree D<u, and low columns
+have degree 1−h+hv<P. The density is exactly P; no edge qualifies.
+
+For varying widths, the [low-density construction](FormalResearch/Discrete/FanGameLow.lean)
+chooses a hub at a smaller scale j proportional to b so its mass
+reaches P^a, making all repetitions free. At high density
+[large a is automatic](FormalResearch/Discrete/FanGameHigh.lean)
+by XLI. Only finitely many smaller widths remain; each uses the
+endpoint argument, a bounded-b construction, or XLIII for bounded d.
+
+### Uniform squares are a different question
+
+For rational 0<P<1, both laws uniform on the same alphabet,
+[the exact condition](FormalResearch/Discrete/FanGameMatrices.lean)
+is just bounded min(d,b−1) **separately for each fixed a** with
+P^(a+1)>2P−1. Necessity lifts the rational construction above
+[by cloning to a single uniform alphabet](FormalResearch/Discrete/FanGameLift.lean).
+For sufficiency, when M P^a≤1 one high-degree column already gives
+a [unit sampler](FormalResearch/Discrete/FanGameSquare.lean).
+In the finitely many remaining widths, positive atoms cannot shrink.
+
+This distinction is strict. At P=1/2, b=a·2^a+1 and a growing
+through all positive integers, even with arbitrary d, every fixed
+cap of uniform squares [eventually costs exactly one](FormalResearch/Discrete/FanGameContrast.lean).
+With arbitrary priors there is no uniform factor even on three letters.
+
+### Checks
+
+`python3 -B scripts/check_game.py` compared the edge test to
+119,080 admissible pairs of later supports in 6,008 target/width
+cases, including zero-prior letters. There were 72 cases without
+a qualifying edge and 1,476 uniform cases in the large-width unit
+regime. It also checked 29 exact subcritical constructions, explicitly
+expanding 168,116 cells in the smaller tables. All controls use
+rational arithmetic and are independent of the universal proofs.
+
+All 22 modules passed the pinned `lake build` (3,379 jobs),
+`lake env lean FormalResearch/Audit.lean` (2,908 named checks;
+only propext, Classical.choice and Quot.sound), proof-token and
+import checks, and `lake env leanchecker --fresh FormalResearch`.
+No priority claim.

@@ -6072,3 +6072,116 @@ All 13 modules passed the pinned `lake build` (3,528 jobs),
 axiom-free, the rest within propext, Classical.choice and Quot.sound),
 proof-token and import checks, and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+
+## Pointwise path budgets LIII: a sharp finite price envelope
+
+The last fixed-safe alphabet now has a **single finite comparison**
+for all copy counts. In particular, correlations do not improve
+the optimal order anywhere in the transition. This strengthens
+the logarithmic exponent in LI and uses the [sparse theorem](https://github.com/mingulov/formal-research/commit/8d3d33377007e26d7104562bc52afb64f50c349b)
+where a direct mixed-price argument would be too expensive.
+
+### Statement
+
+Assume actual widths b≥a≥2, d≥1 copies and density exactly 1/2.
+Let r=2^a, u=1/r, M=r+1, m=r−1, L=b/(1+log b).
+Keep the ternary F from LII. For each pair of real prices
+
+    0 < P < Q ≤ u,    g = 2P+mQ−1 > 0,
+
+form the [test cost](FormalResearch/Discrete/FanSaddleClass.lean)
+
+    min((u/P)^d, gL (u/Q)^d, (gL)^a).
+
+Let E be the least common upper bound of 1, F, and all these
+test costs. Then for either optimum V over all targets of size
+at most M, allowing arbitrary laws or requiring independent
+coordinates,
+
+    E / saddleLoss(a,m) ≤ V ≤ saddleConstant(a,m) E.
+
+The [comparison](FormalResearch/Discrete/FanSaddleExact.lean)
+uses constants depending **only** on a. In fact
+[`saddle_product`](FormalResearch/Discrete/FanSaddleCanonical.lean)
+takes any valid common factor for arbitrary laws to a common
+product factor with a width-only loss. This is about the worst
+case over the target class, **not** a rounding theorem for a
+given correlated law and the same target.
+
+The location of the gap g in the formula matters. The factor
+g^a belongs on the saturated term, just g on the crossing term,
+and no loss on the single-column term. Applying L with prices
+varying with d would not give these uniform bounds.
+
+### Necessary tests
+
+Take the full-support construction of L with D=a(1−2P)/g.
+In the mixed-cylinder proof replace L by gL and D by Dg:
+the same bridge size z satisfies **2z(gL)=a(1−2P)**. Hence
+the loss in the [new test](FormalResearch/Discrete/FanSaddleWitness.lean)
+is bounded in terms of a alone. The width range too small for
+this construction has gL bounded in terms of a, so the unit
+lower bound suffices. The ternary lower bound controls F.
+
+### Sufficiency: allowing a small overshoot
+
+Start with a simultaneous scalar upper bound C. A sufficiently
+large multiple T of C, depending only on a, is ≥L outside the
+sparse case. If T≥L^a use XLVIII. Otherwise balance
+
+    (u/P)^d = T = L(u/Q)^d.
+
+With ε=u²/(32a), either P≤u/4 and the fixed prices u/4,u in L
+suffice, or the [finite tests force](FormalResearch/Discrete/FanSaddleForce.lean)
+
+    P ≥ ε,    P+ε ≤ Q ≤ u,    2P+mQ ≤ 1+ε/16.
+
+Indeed nearby prices would force the saturated lower obstruction
+already at u(1−u/4), u(1−u/8). A larger overshoot would give
+a test at P,Q exceeding C. Here the price sum may be **above**
+one, so the earlier strict upper result does not apply.
+
+Keep τ=1/(32L), α=εu/(128M) and try the three routes of L.
+Any one costs at most a fixed multiple of T. Suppose none works.
+
+1. The macro part of the high neighborhoods gives a
+   [pressure inequality](FormalResearch/Discrete/FanSaddlePrice.lean)
+   forcing every column prior below Q. Any two priors sum to
+   at least u and at least 2P−ε/16. High columns have prior <P.
+   Two highs would share only small rows yet both miss a row of
+   weight >Mα, which is impossible. Call the unique high y and
+   its degree 1/2+ξ.
+2. Each other label has prior ≥P−ε/16. As in L, low pairs
+   have large common neighborhoods. Thus no two share a
+   significant bridge to y. Counting locates a
+   [residual label z](FormalResearch/Discrete/FanSaddleResidual.lean)
+   with overlap ≤Mατ. Write q for the column prior. A macro row
+   of degree ≥u sees another cold label with deficit ≥τ.
+   The deficit balance then yields **(q_y−q_z)ξ ≥ ετ/2**;
+   all remaining labels have deficits ≤ξ/2.
+3. [Reprice](FormalResearch/Discrete/FanSaddleChoose.lean) at
+   the heaviest remaining label, of weight Q′. Then P<Q′≤Q
+   and g′=2P+mQ′−1 ≥ q_y−q_z, so g′Lξ ≥ ε/64.
+   Repeating this label over a shared crossing costs order
+   g′L (u/Q′)^d. Alternatively, one bridge row sees both
+   labels and costs order (g′L)^a. In the test at P,Q′ the
+   remaining entry is T>C. Thus one of the two new
+   [payments](FormalResearch/Discrete/FanSaddlePayment.lean)
+   costs at most a fixed multiple of C.
+
+### Checks
+
+`python3 -B scripts/check_saddle.py` constructs 28 exact
+full-support walls, with a=2,…,8 and positive overshoots from
+ε/16 down to ε/2^30. There were 175,768 support-pair checks.
+The three direct routes fail, the residual is unique and both
+new payments are verified. These are tests of the finite wall
+lemma for its abstract scalar L; no assertion is made that the
+chosen rational values are normalized integer widths.
+
+All 28 modules passed the pinned `lake build` (3,556 jobs),
+`lake env lean FormalResearch/Audit.lean` (3,342 named checks: one
+axiom-free, the rest within propext, Classical.choice and Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

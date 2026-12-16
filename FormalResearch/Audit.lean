@@ -207,3 +207,8 @@ import FormalResearch
 #print axioms FormalResearch.Discrete.FiveQuartic.below_threshold
 #print axioms FormalResearch.Discrete.FiveQuartic.genuine_quartic
 #print axioms FormalResearch.Discrete.FiveQuartic.exact_quartic
+#print axioms FormalResearch.Discrete.FiveWitness.affine_step
+#print axioms FormalResearch.Discrete.FiveWitness.degree
+#print axioms FormalResearch.Discrete.FiveWitness.count
+#print axioms FormalResearch.Discrete.FiveWitness.genuine
+#print axioms FormalResearch.Discrete.FiveWitness.exact_degree_example

@@ -11,3 +11,4 @@ import FormalResearch.Discrete.FiveHistogram
 import FormalResearch.Discrete.FivePlane
 import FormalResearch.Discrete.FiveQuarticSpan
 import FormalResearch.Discrete.FiveQuartic
+import FormalResearch.Discrete.FiveWitness

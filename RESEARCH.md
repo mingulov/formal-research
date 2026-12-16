@@ -5261,3 +5261,139 @@ All 22 modules passed the pinned `lake build` (3,379 jobs),
 only propext, Classical.choice and Quot.sound), proof-token and
 import checks, and `lake env leanchecker --fresh FormalResearch`.
 No priority claim.
+
+
+## Pointwise path budgets XLV: separated obstruction windows in square matrices
+
+[Section XLIV](https://github.com/mingulov/formal-research/commit/cb9eac4bab804e789811b9ba9ff91bb43d1050a4)
+reduced uniformity in the two long parameters to a single edge
+of a fixed target. Now fix just the **order n, number e of ones,
+and repeated width a**. Both priors are uniform on the same n letters;
+the matrix need not be symmetric or have zero diagonal. Assume
+1≤e≤n² and a≥1. Does a single finite factor work for **every**
+such target, all copy counts d≥1 and all long widths b≥a?
+
+There is a [linear scan](FormalResearch/Discrete/FanCutoffScan.lean)
+in n integer candidates (not a bit-complexity claim). A negative
+obstruction test gives an independent factor n^(a+1). A positive
+test gives one fixed target forcing C≥K^min(d,b−1)/n² for some K>1,
+even with arbitrary correlations. See
+[cut_bounded_iff, cut_success and cut_exponential](FormalResearch/Discrete/FanCutoffDecision.lean).
+Here n is the **alphabet order**; the third argument of
+`clusterPattern` is b−1.
+
+### The exact test
+
+Set
+
+    l = floor((e−1)/n),  s = floor((e^a−1)/n^(2a−1)),  w = e−n·l.
+
+These floors are strict: a degree equal to the real threshold
+qualifies. XLIV's free edge has row degree >s and column degree >l.
+To ask if **some** matrix has no free edge, try each integer k
+from max(l+1,n−l) through n. Put t=ceil(w/(k−l)). Answer yes
+exactly if some candidate has t≤n and
+
+    e ≤ k·s + (n−k)(n−t).
+
+Indeed let k count deficient rows (degree ≤s) and t count high
+columns (degree >l). Every high column sees only deficient rows.
+The [three bounds](FormalResearch/Discrete/FanCutoffMargins.lean) are
+
+    e ≤ t·k + (n−t)l,   e ≤ k·s + (n−k)(n−t),   e ≤ k·s + (n−t)l.
+
+Since e>nl we have t≥1 and k≥l+1. If k<n−l, enlarge the **numeric
+parameter** to n−l: the third bound supplies the second at that
+parameter. The first bound only improves. Now choosing the smallest
+t permitted by the first bound is optimal for the second.
+
+For the converse, take n−t low columns. Fill their n−k unrestricted
+rows completely. Fill the top k rows in min(s,t) high columns.
+In the remaining low-column block place
+
+    D = min(k·max(s−t,0), (n−t)(l−(n−k)))
+
+tokens. For z=0,…,D−1 use [slot](FormalResearch/Discrete/FanCutoffSlots.lean)
+(z div (s−t), z mod (n−t)). The column cycle never repeats in a row.
+Every column receives at most l−(n−k) tokens. If either divisor is
+zero, there are no tokens. The [result](FormalResearch/Discrete/FanCutoffCapacity.lean)
+has at least e cells; trim to exactly e. Both caps are upper bounds
+for the final e, so deletion preserves the required exclusions.
+
+### First failure above one half
+
+For **a≥2**, a uniform factor for all n≤M and all e>n²/2 exists
+[if and only if M<3·2^a](FormalResearch/Discrete/FanCutoffExact.lean).
+For a=2 the first failure is a 12×12 matrix with 73 ones.
+
+In fact [every even n=2m≥3·2^a](FormalResearch/Discrete/FanCutoffSharp.lean)
+has a witness with 2m²+1 ones. Use m+1 deficient rows. One column
+meets exactly those rows. Every other column meets the m−1 other
+rows and one of the first m deficient rows, using paired slots.
+Each deficient degree is at most three, strictly below nP^a,
+where P=e/n². The normal columns have degree m<nP.
+
+For [minimality](FormalResearch/Discrete/FanCutoffMinimum.lean)
+the small case n<12 is an ordinary kernel check over integer
+**pairs** (n,e), not over all matrices. If n≥12 is smaller than
+3·2^a we must have a≥3. Absence of a free edge forces
+P^(a+1)>2P−1, hence (2P)^a≤4/3 by
+[comparison with a test density](FormalResearch/Discrete/FanCutoffScale.lean).
+Thus s≤3. The cuts then force even n and **exactly** e=n²/2+1.
+Using j=min(a,n/2), inverse Bernoulli gives
+n(2P)^j≤n+2≤3·2^j. Thus nP^a≤3, so s≤2, a contradiction.
+
+### The obstruction areas need not form an interval
+
+For e>n²/2 and n≥(s+1)², the test simplifies to
+
+    8w ≤ max(s+2n−4l,0)².
+
+Write j=k−l. The column cut requires w≤jt. The row cut forces
+2j+t≤s+2n−4l. To see the integer step, put E=2k−n,
+g=2l−n≥−1 and D=E+g+t−s. The row cut implies nD<E(s+t).
+If D≥1, [completing a square](FormalResearch/Discrete/FanCutoffPressure.lean)
+gives the contradiction
+
+    nD−E(s+t) = (n−E)(D−1) + n−(s+1)²
+                  + (E−s−1)² + E(g+1) ≥ 0.
+
+Conversely this linear budget pays the row cut. With total
+2j+t fixed, rounding j to the nearest quarter of that total
+attains the floor of its square divided by eight.
+
+In particular, take n=c·2^a for a positive integer c with
+2^a≥2a(c+1). Write e=n²/2+rn+w with 0≤r<n/2 and 1≤w≤n.
+The [exact bad windows](FormalResearch/Discrete/FanCutoffBands.lean)
+are
+
+    8w ≤ max(c−4r,0)².
+
+The [key point](FormalResearch/Discrete/FanCutoffCritical.lean)
+is that s≥c always, and s=c at every obstruction, by XLIV's
+strict density inequality. Sufficiency uses only the cap c.
+
+For c=4D+3 this gives D+1 separated intervals of lengths
+(D−r+1)(2(D−r)+1) for r=0,…,D. The
+[full set equality and exact count](FormalResearch/Discrete/FanCutoffSpectrum.lean)
+give (D+1)(D+2)(4D+3)/6 distinct bad areas. Such examples exist
+for **every** D. For instance c=11, a=8, n=2816 gives just 22 bad
+areas above half: 15, 6, and 1 consecutive values starting one
+above n²/2, n²/2+n and n²/2+2n, respectively. A bad area means
+at least one obstructing matrix, not that every matrix fails.
+
+### Checks
+
+`python3 -B scripts/check_cutoff.py` compared 1,710 area/width
+instances to 9,334 independent augmenting-path flows over all
+partitions, reconstructing all 111 positive cases. Additional checks
+include 79,785 direct table/width cases above half through n=4,
+795,274 subcritical cut screens for a=2,…,9, 6,303,632 explicit
+witness cells and 131 window/gap samples. These are diagnostics,
+not the universal proofs.
+
+All 19 modules passed the pinned `lake build` (3,398 jobs),
+`lake env lean FormalResearch/Audit.lean` (2,993 named checks: one
+axiom-free, all others using only subsets of propext, Classical.choice
+and Quot.sound), proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

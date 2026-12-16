@@ -5533,3 +5533,95 @@ All 24 modules passed the pinned `lake build` (3,422 jobs),
 axiom-free, the rest within propext, Classical.choice and Quot.sound),
 proof-token and import checks, and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+
+## Pointwise path budgets XLVII: the sharp ternary growth profile
+
+The [preceding section](https://github.com/mingulov/formal-research/commit/4cf3432fc523977dbf3fd2c0e125989503bd3654)
+shows that a common factor over all weighted targets at half
+density already fails on three letters, even though each fixed
+ternary target is safe. How quickly does that common factor grow?
+
+For all repeated widths **a≥2**, long widths **b≥a** and copy
+counts **d≥1** put
+
+    t = max(1, b/2^a),   F = (t/(1+log t))^(d/(d+1)).
+
+Here log is natural. Uniformly in all three parameters the optimal
+factor has [order F](FormalResearch/Discrete/FanGaugeExact.lean).
+Specifically any factor valid for every ternary target of density
+1/2 is at least F/16 even allowing correlated laws. A constant
+times F suffices with independent coordinates, with an absolute
+constant. No optimization of that prefactor is claimed.
+The theorem also holds with cap M≥3 and an M-dependent constant
+when M(M−1)≤3·2^(a−2). No claim here about larger alphabets.
+
+Thus even the power of the logarithm varies with the number of
+copies. With t large, d=1 gives order sqrt(t/log t), while for
+d≥log t the order is t/log t. The meanings of a,b,d in
+`gauge_canonical` are the actual widths and copy count.
+
+### Every copy contributes to the lower bound
+
+Write u=2^(−a). A ternary [cover](FormalResearch/Discrete/FanGaugeCover.lean)
+has an earlier bridge row and two rows accepting only high and
+only low, respectively. Later mass β is high, the rest low.
+Let L,H be the two neighborhood masses (low, high).
+The bridge mass is L+H−1. If the hub is low then its b parents
+all lie in a set of mass L. If the hub is high and some repeated
+letter is low, the shared site must be the bridge. Otherwise
+all d repeated letters are high. Consequently
+
+    1 ≤ C ((β/u)^d + (2L)^b + 2(L+H−1)).
+
+Write C=s^d and choose
+[β=u/(4s), ε=1/(8C), D=βε/(1−2β)](FormalResearch/Discrete/FanGaugeInput.lean).
+Then L=1/2−D and H=1/2+D+ε give exact density 1/2. The first
+and last terms after multiplying by C are each ≤1/4. Exponential
+decay of the middle term forces
+
+    b u ≤ 16 C s (1+log C).
+
+### A bridge costs once, not once per parent
+
+Conversely suppose b u ≤ 4 C s (1+log C) with C=s^d and s≥1.
+Write E for the column degrees; let β=max(u/s,2^(−b)).
+Any column of degree ≥1/2 with later mass ≥β
+[pays for everything](FormalResearch/Discrete/FanGaugePay.lean)
+by repetition. Otherwise choose a column z of mass ≥1/M.
+Its degree is 1/2−δ. Some other column y has surplus A=E(y)−1/2
+with [q(y)A≥δ/K](FormalResearch/Discrete/FanGaugeSurplus.lean),
+where K=M(M−1). In the range Ku≤3/4 we have A≥4δ/3,
+so δ≤3/8 and E(z)≥1/8.
+
+If 24bδ≤1+log C then z alone works. Otherwise q(y)≥2δ/K
+pays the hub up to a constant, and β≤96 C δ. The two columns
+have common earlier mass ≥A−δ≥A/4≥δ/(4Kβ).
+[Use z on every short copy and y at the hub](FormalResearch/Discrete/FanGaugeCross.lean).
+Long-only parents are free. Each short-only parent costs at most
+exp(8δ), and 2δ≤Ku with au≤1. Only the single common parent
+pays order C.
+
+For M=3, a=2 the preceding surplus estimate might be too weak.
+If A<4δ/3 then [the third column](FormalResearch/Discrete/FanGaugeThird.lean)
+is also high, both high columns have mass ≥1/12 and together
+they have mass ≥1/4. If their common earlier mass is ≥1/8,
+use both as the repeated support. Otherwise at least one has
+overlap ≥1/16 with z and [separate roles](FormalResearch/Discrete/FanGaugeThree.lean)
+again suffice. The two scalar tests give the stated F by
+[explicit power and log comparisons](FormalResearch/Discrete/FanGaugeProfile.lean).
+
+### Checks
+
+`python3 -B scripts/check_gauge.py` compared 12,800 compatible
+support pairs across 1,130 exact-density cases. Another 27 calibrated
+covers used full support on both sides (a split low column), testing
+1,323 support pairs against the correlated lower certificate.
+All comparisons use rational arithmetic with dyadic enclosures for
+logarithms. The checks are separate from the universal proofs.
+
+All 16 modules passed the pinned `lake build` (3,438 jobs),
+`lake env lean FormalResearch/Audit.lean` (3,097 named checks: one
+axiom-free, the rest within propext, Classical.choice and Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

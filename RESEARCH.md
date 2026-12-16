@@ -5923,3 +5923,79 @@ All 24 modules passed the pinned `lake build` (3,497 jobs),
 axiom-free, the rest within propext, Classical.choice and Quot.sound),
 proof-token and import checks, and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+
+## Pointwise path budgets LI: the exact logarithmic transition
+
+On the critical alphabet, [the two-price test](https://github.com/mingulov/formal-research/commit/57be1f395b81224bc40a3e46ebd2f3c331483b0a)
+determines the growth exponent **throughout** the logarithmic
+window. It is not a step from 1 to a. For instance with a=2
+and d/log b → 1/log(3/2), the exact limiting exponent is
+[log(13/8)/log(3/2)](FormalResearch/Discrete/FanCliffTilt.lean),
+strictly between 1 and 2.
+
+### Statement and scope
+
+Use the repeated-width patterns with actual short width a≥2,
+long width b≥a and d≥1 copies. Let r=2^a, m=r−1, u=1/r.
+Keep density exactly 1/2. Write V for either [infimum](FormalResearch/Discrete/FanCliffValue.lean)
+of common factors over **all** targets of size at most r+1.
+In `cliffValue a b d o`, false allows arbitrary joint laws, true
+requires independent sampling. These are not per-target infima.
+No existence of an optimizer is needed.
+
+Fix a. Along **any** sequences b → ∞, d/log b → c ∈ (0,∞),
+
+    log V / log b → min(a, max(1, c log((2+m exp(1/c))/r))).
+
+Both [limits](FormalResearch/Discrete/FanCliffAbove.lean) are
+proved in Lean, as are the [endpoint 1](FormalResearch/Discrete/FanCliffZero.lean)
+if d/log b → 0 **and d → ∞** and [endpoint a](FormalResearch/Discrete/FanCliffInfinity.lean)
+if d/log b → ∞. Integer-valued sequences need not be monotone.
+This is equality of logarithmic exponents, not equality of
+infima or a uniform constant-factor estimate in the window.
+
+### Both thresholds
+
+Put x=exp(1/c)>1 and B(x)=x+(2−x)/r. There is a [unique](FormalResearch/Discrete/FanCliffRoot.lean)
+y in (1,2) with y^a=B(y). The [phase diagram](FormalResearch/Discrete/FanCliffExact.lean)
+is:
+
+* x≥2 (c≤1/log 2): exponent 1.
+* y<x<2: exponent log B(x)/log x, strictly between 1 and a.
+  It [decreases strictly](FormalResearch/Discrete/FanCliffTilt.lean)
+  with x, hence increases strictly with c.
+* x≤y (c≥1/log y): exponent a.
+
+### Why strict price inequalities suffice
+
+For any trial exponent s>1 choose
+[P=u exp(−s/c), Q=u exp((1−s)/c)](FormalResearch/Discrete/FanCliffChoice.lean).
+Both finite costs (u/P)^d and L(u/Q)^d, L=b/(1+log b),
+then have [exponent s](FormalResearch/Discrete/FanCliffRates.lean).
+Their price sum is
+
+    2P+mQ = exp((c log B(x)−s)/c).
+
+A proposed lower exponent below the limit can be strictly
+separated from it by such an s as long as the proposal is at
+least 1; then the sum is >1, so the mixed-cylinder bound applies.
+Below 1 use the ternary floor. On the other side choose an s
+strictly between the limit and the proposed upper exponent
+unless that exponent exceeds a, when XLVIII suffices. No
+constant has to be controlled as the price sum tends to 1.
+
+### Checks
+
+`python3 -B scripts/check_cliff.py` encloses 23 roots (a=2,…,24)
+in exact rational intervals of width 2^(−128). It tests 11,868
+rational parameters, eliminating the two prices independently
+and checking the two sides without logarithms: 5,911 baseline,
+5,848 intermediate, 109 saturated. These are arithmetic checks of
+the price argument, not finite evaluations of either infimum.
+
+All 18 modules passed the pinned `lake build` (3,515 jobs),
+`lake env lean FormalResearch/Audit.lean` (3,252 named checks: one
+axiom-free, the rest within propext, Classical.choice and Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

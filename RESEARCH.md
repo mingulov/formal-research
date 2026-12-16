@@ -6345,3 +6345,75 @@ All 15 modules passed the pinned `lake build` (3,583 jobs),
 axiom-free, the rest within propext, Classical.choice and Quot.sound),
 proof-token and import checks, and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+## Pointwise path budgets LVI: exact log-log shifts in the original width
+
+The [two finite windows](https://github.com/mingulov/formal-research/commit/0d6ef82fdc5ecb314e01de0aa3d4e93cf61f866d)
+identify two different shifts when written directly in the original
+integer widths. At the upper exponent threshold neither of two
+natural normalizations gives even the correct order.
+
+### Log-log phase diagram
+
+Fix a≥2, u=2^(−a), m=2^a−1, and a real ν. Use the hypotheses of
+LIV–LV, in particular density 1/2 and the critical alphabet cap 2^a+1.
+Let b → ∞ and let d be any integer copy count satisfying
+
+    d log y = log b + ν log log b + O(1).
+
+No monotonicity or convergence of the bounded rounding error is
+required. All orders below hold for each common optimum V, with
+constants allowed to depend on a, ν and the rounding bound.
+
+* **First threshold**, y=2. The [exact order](FormalResearch/Discrete/FanDriftOnsetExact.lean) is
+
+      V ≍ (b/log b) (log b)^max(0,u(ν+2)−1).
+
+  Thus the enhancement above the ternary order starts for
+  ν>2^a−2, not at the nominal coefficient ν=0.
+* **Saturation threshold**, y the unique root in (1,2) of
+  y^a=u(2+m y). Put γ=a−m y/(2+m y). The
+  [second order](FormalResearch/Discrete/FanDriftExact.lean) is
+
+      V ≍ [b/(log b)^2]^a times
+           (log b)^(γ(ν+2))       if ν≤−2,
+           (log log b)^a          if ν>−2.
+
+  At ν=−2 the multiplier is exactly 1 in this expression, and
+  **no** log-log factor is present. At d=⌊log b/log y⌋ the
+  [two limits](FormalResearch/Discrete/FanDriftCritical.lean) are
+
+      V / [b/(log b)^2]^a → ∞,         V / [b/log b]^a → 0.
+
+  In particular having reached the terminal *exponent* need
+  not mean having reached the terminal *order*.
+
+### Proof map
+
+For z=log b, t=log z, the [window lemma](FormalResearch/Discrete/FanDriftWindow.lean)
+gives log L=z−t+O(1), log B=z−2t+O(1) and
+q=(ν+2)t+O(1). Here L=b/(1+log b), B=L/d as before. It checks
+q²≤d eventually using the elementary estimate (log z)²≤16√z
+for z≥1. For y=2 apply the [maximum comparison](FormalResearch/Discrete/FanDriftOnsetLog.lean).
+At the second root, the logarithm of the piecewise factor of LV
+is [globally a-Lipschitz](FormalResearch/Discrete/FanDriftShape.lean) in q. Replacing q
+by (ν+2)t therefore costs only a multiplicative constant, even
+at the kink. If ν>−2, log(1+(ν+2)t)−log t is bounded, while
+ν≤−2 uses the linear part exactly. Finally the
+[integer sequence](FormalResearch/Discrete/FanDriftRounded.lean)
+at ν=0 satisfies the hypotheses, and log z → ∞, log z/z → 0
+give the stated strict separations.
+
+### Checks
+
+`python3 -B scripts/check_drift.py` tests 2,144 rounded
+in-window profiles in 84-digit arithmetic, including 136 at
+the onset coefficient and 160 at the upper boundary −2. It
+uses exact integer indices b=2^(2^k) through their logarithms
+and compares LV to LVI. These are numerical diagnostics only.
+
+All 14 modules passed the pinned `lake build` (3,597 jobs),
+`lake env lean FormalResearch/Audit.lean` (3,420 named checks: one
+axiom-free, the rest within propext, Classical.choice and Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

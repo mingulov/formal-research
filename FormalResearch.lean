@@ -1053,3 +1053,17 @@ import FormalResearch.Discrete.FanHingeFloor
 import FormalResearch.Discrete.FanHingeBaseline
 import FormalResearch.Discrete.FanHingeCap
 import FormalResearch.Discrete.FanHingeExact
+import FormalResearch.Discrete.FanDriftSetup
+import FormalResearch.Discrete.FanDriftCount
+import FormalResearch.Discrete.FanDriftScale
+import FormalResearch.Discrete.FanDriftWindow
+import FormalResearch.Discrete.FanDriftTransfer
+import FormalResearch.Discrete.FanDriftOnset
+import FormalResearch.Discrete.FanDriftOnsetLog
+import FormalResearch.Discrete.FanDriftOnsetExact
+import FormalResearch.Discrete.FanDriftShape
+import FormalResearch.Discrete.FanDriftTail
+import FormalResearch.Discrete.FanDriftPeak
+import FormalResearch.Discrete.FanDriftExact
+import FormalResearch.Discrete.FanDriftRounded
+import FormalResearch.Discrete.FanDriftCritical

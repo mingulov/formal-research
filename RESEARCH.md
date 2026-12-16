@@ -22,6 +22,89 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
+## Which lengths allow arbitrary quadratic side checks?
+
+Continuation of [the doubled-moment result](https://github.com/mingulov/formal-research/commit/b77ef9697e6acceccf31cecd721dc919a3980326).
+Keep the powers through 3ℓ−2, skipping multiples of three, in the
+field K of order 3^k. Append any t prime-field functions, not
+necessarily readings of the missing or doubled power. Safety means
+that **no list of 3ℓ distinct values** has zero sum in this complete
+encoding. Degree ≤d means all (d+1)-fold additive differences vanish.
+
+Put b=3ℓ−1. Assume b divides 3^k−1.
+
+* Any safe quadratic checks require **2t≥k**. For odd ℓ the
+  same is true even for cubics.
+* If b divides **no** 3^j+1 for j≥0, **no number** of quadratic
+  checks can be safe. Again this includes cubics for odd ℓ.
+  In particular this rules out every such quadratic repair at
+  ℓ=4 when 5 divides k and at ℓ=8 when 11 divides k. At ℓ=4
+  the degree bound is sharp: k cubic symbols always suffice,
+  by keeping X^11=X·X·X^9 in full.
+* For j≥1, ℓ=(3^(j−1)+1)/2 and k=2s with s any positive
+  multiple of j, the minimum for quadratics is **exactly s**.
+  At the odd lengths in this family the minimum stays s for
+  cubics. Here 2b=3^j+1, so the doubled power is quadratic by
+  Frobenius. The **same** projection of the doubled power on K
+  works for every ℓ≥1 (degree two is asserted only in the family).
+* Separately, consider linear readings of X^b, which can have
+  much higher degree. For odd ℓ, k=2s and b dividing some 3^j+1,
+  the minimum is s, still assuming b divides 3^k−1. It is **not**
+  necessary here that b divide 3^s+1 as in the previous sufficient
+  condition for sharpness. For instance ℓ=5, s=6 has b=14, j=3.
+
+See [side_quadratic and side_cubic](FormalResearch/Discrete/PackedTraceGrade.lean),
+[trace_obstruction, trace_four and trace_eight](FormalResearch/Discrete/PackedTraceObstruction.lean),
+[trace_four_sharp and trace_family](FormalResearch/Discrete/PackedTraceAttain.lean)
+and [trace_orbit, twice_common](FormalResearch/Discrete/PackedTraceLinear.lean).
+No converse to the general nonexistence test, no sharp minimum
+width for arbitrary cubics at ℓ=4 or ℓ=8, and no bound on all
+trigger laws or on the hypergraph exponent from these obstructions.
+
+### Why more symbols need not help
+
+Fix u of order b. For a scalar f let
+
+    q(z) = f(0) + Σ_{i=0}^{b−1} f(z u^i).
+
+At z≠0 this list passes the old prefix and has distinct entries.
+The sum q is invariant under multiplication by u, has q(0)=0 and
+does not increase the degree. If b is even, invariance under −1
+drops a cubic bound to two. A safe t-tuple has no common nonzero
+zero of these sums; Chevalley–Warning gives k≤2t. For readings
+σ(X^b), safety implies σ(z^b)≠0 at z≠0, hence also
+σ(z^(3^j+1))≠0 if b divides 3^j+1. Apply the same quadratic
+bound to this last system. See [the orbit sums](FormalResearch/Discrete/PackedTraceOrbit.lean).
+
+For the stronger impossibility, polarize the quadratic q to
+B(x,y)=q(x+y)−q(x)−q(y). This is biadditive and
+
+    B(ux,y) = B(x,u⁻¹y).
+
+Thus B(P(u)x,y)=B(x,P(u⁻¹)y) for every polynomial P with
+prime-field coefficients. Take P(X)=∏_{i<k}(X−u^(3^i)).
+Its coefficients are fixed by Frobenius, P(u)=0, and P(u⁻¹)≠0
+exactly when the inverse is not a Frobenius conjugate. So B
+vanishes identically. Now q is additive and q((u−1)x)=0, hence
+q=0 identically. The same distinct list defeats all the symbols.
+See [the separating polynomial](FormalResearch/Discrete/PackedTraceFrobenius.lean),
+[polarization](FormalResearch/Discrete/PackedTracePolar.lean) and
+[adjoint transfer](FormalResearch/Discrete/PackedTraceAdjoint.lean).
+
+### Verification
+
+Run `python3 -B scripts/check_trace.py`: all 21 and 78 monomials
+through degree two vanish on the two basic bad orbits and their
+15 and 66 spanning scale tests. Over F₈₁ and F₇₂₉, respectively,
+all 80 and 728 nonzero scales of the positive examples give
+nonzero fixed-field moments; the monomial reading tables have
+ranks 2 and 3. Of 768 family parameter tests, 192 odd-length
+cases miss the old divisibility condition. Eight Lean modules:
+`lake build` (2,742 jobs), `lake env lean FormalResearch/Audit.lean`
+(665 checks, one axiom-free, others within propext, Classical.choice
+and Quot.sound), the proof-token scan, `python3 scripts/check_imports.py`
+and `lake env leanchecker --fresh FormalResearch` passed. No priority claim.
+
 ## A parity-free lower bound from a doubled moment
 
 Continuation of [the earlier parity-restricted results](https://github.com/mingulov/formal-research/commit/e6a14d487bc1048e67c94f502d9f8e64e7fda68f).

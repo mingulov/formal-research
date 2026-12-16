@@ -137,4 +137,12 @@ import FormalResearch.Discrete.PackedTwiceRecurrence
 import FormalResearch.Discrete.PackedTwiceCount
 import FormalResearch.Discrete.PackedTwiceField
 import FormalResearch.Discrete.PackedTwiceExcess
+import FormalResearch.Discrete.PackedTraceOrbit
+import FormalResearch.Discrete.PackedTraceGrade
+import FormalResearch.Discrete.PackedTraceLinear
+import FormalResearch.Discrete.PackedTraceFrobenius
+import FormalResearch.Discrete.PackedTracePolar
+import FormalResearch.Discrete.PackedTraceAdjoint
+import FormalResearch.Discrete.PackedTraceObstruction
+import FormalResearch.Discrete.PackedTraceAttain
 import FormalResearch.Discrete.TightLee

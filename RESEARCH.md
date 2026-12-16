@@ -5999,3 +5999,76 @@ All 18 modules passed the pinned `lake build` (3,515 jobs),
 axiom-free, the rest within propext, Classical.choice and Quot.sound),
 proof-token and import checks, and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+
+## Pointwise path budgets LII: sharp sparse growth at the critical cap
+
+The [logarithmic exponents](https://github.com/mingulov/formal-research/commit/bb2ac3eb1c42c2d8df3f5d2ebb7a27e5aa54eae1)
+leave open the precision of the estimates and the case of
+bounded copy counts. Here is a finite comparison that includes
+**all** sublogarithmic counts as b grows.
+
+As in LI take a≥2, b≥a, d≥1 copies, density 1/2, M=2^a+1,
+K=M(M−1), t=max(1,b/2^a), and set
+
+    X=t/(1+log t),   F=X^(d/(d+1)).
+
+Whenever (4K)^(d+1)≤X, **both** optimal factors satisfy
+
+    F/16 ≤ V ≤ slateConstant(a,M) F.
+
+The [upper bound](FormalResearch/Discrete/FanSlateExact.lean)
+is by independent sampling, the lower from XLVII permits
+arbitrary laws. The condition is sufficient, not a predicted
+cutoff. For fixed a it holds [eventually](FormalResearch/Discrete/FanSlateWindow.lean)
+if d/log b → c with c log(4K)<1. In particular
+for each fixed d, [log V/log b → d/(d+1)](FormalResearch/Discrete/FanSlateLimit.lean).
+Thus the extra letter giving the power jump in XLIX costs at
+most a constant factor in this range.
+
+### Why a tiny high column does not spoil the rate
+
+Write u=2^(−a), s=X^(1/(d+1)), so s≥4K and F=s^d.
+A high column (degree ≥1/2) of prior at least
+β=max(u/s,2^(−b)) suffices directly. Otherwise every high
+prior is <β≤1/(4K). A column of prior ≥u is handled by
+[the existing surplus argument](FormalResearch/Discrete/FanSlateMain.lean).
+
+Suppose now all column priors are <u. Then any two sum to
+at least u. Let y be high, ξ its excess above 1/2. Every
+other label z must have prior ≥1/M, so y is unique. From
+the [surplus balance](FormalResearch/Discrete/FanSlateDebt.lean)
+each deficit δ_z satisfies
+
+    0 < δ_z ≤ K q_y ξ ≤ ξ/4.
+
+A row of prior ≥1/(4M) and degree ≥u exists. It sees some
+low column z. If 24 b δ_z ≤ 1+log F use that row and z.
+Otherwise the [far-case bound](FormalResearch/Discrete/FanSlatePay.lean)
+gives F ξ bounded away from zero and q_y at least a constant
+times 2^(−b), both with M-dependent constants.
+
+If a row as above sees y, use it immediately. Otherwise
+overlaps of y and any low column lie entirely on small rows.
+Every pair of low columns then has common earlier mass ≥1/4.
+Every low column overlaps y by at least ξ/2. Some two must
+[share a bridge](FormalResearch/Discrete/FanSlateCount.lean)
+of mass ≥ξ/(2M): if not, assigning a bridge to each low and
+a large neighbor to y injects the alphabet into a proper
+subset of itself. Repeat the pair, use y at the hub, and
+pay for the bridge only once.
+
+### Checks
+
+`python3 -B scripts/check_slate.py` gives 24 full-support
+examples, a=2,…,7 and d=1,2,4,8, all at exact density 1/2.
+The tests rule out the earlier cheap routes, check 43,176 low
+pairs in rational arithmetic and find exactly one significant
+double crossing per example. This tests the construction, not
+optimality of the constants.
+
+All 13 modules passed the pinned `lake build` (3,528 jobs),
+`lake env lean FormalResearch/Audit.lean` (3,281 named checks: one
+axiom-free, the rest within propext, Classical.choice and Quot.sound),
+proof-token and import checks, and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.

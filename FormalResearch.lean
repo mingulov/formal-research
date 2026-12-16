@@ -985,3 +985,16 @@ import FormalResearch.Discrete.FanCliffRoot
 import FormalResearch.Discrete.FanCliffRange
 import FormalResearch.Discrete.FanCliffTilt
 import FormalResearch.Discrete.FanCliffExact
+import FormalResearch.Discrete.FanSlateSetup
+import FormalResearch.Discrete.FanSlatePair
+import FormalResearch.Discrete.FanSlateDebt
+import FormalResearch.Discrete.FanSlateCross
+import FormalResearch.Discrete.FanSlateCount
+import FormalResearch.Discrete.FanSlatePay
+import FormalResearch.Discrete.FanSlateMacro
+import FormalResearch.Discrete.FanSlateLight
+import FormalResearch.Discrete.FanSlateMain
+import FormalResearch.Discrete.FanSlateSplit
+import FormalResearch.Discrete.FanSlateExact
+import FormalResearch.Discrete.FanSlateWindow
+import FormalResearch.Discrete.FanSlateLimit

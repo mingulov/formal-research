@@ -21,7 +21,7 @@ Initial lemma: FormalResearch.Discrete.positive_left_of_shortest_split captures 
 
 For each future proof record the original commit, exact declaration and statement mapping, missing lemmas, check results, and remaining gaps. Status: not started / counterexample / conditional / lemma checked / theorem checked / independently reviewed.
 
-## Six-returns over F₈₁: cubic spectrum and sharp quartic minimum
+## Six-returns over F₈₁: cubic spectrum, quartic minimum and equality
 
 **Theorems checked by isolated kernel replay.** This extension builds on
 the [field bridge](https://github.com/mingulov/formal-research/pull/17)
@@ -44,8 +44,8 @@ adds **no minimizers**. For checks of **exactly** additive degree four,
 the sharp minimum is **234/1,296 = 13/72**. The degree-four condition
 means all fifth additive differences vanish and some fourth difference
 does not. The proof gives the lower bound for every such function and
-an explicit attaining polynomial. It does not classify the minimizers
-in this exact-degree class.
+an explicit attaining polynomial. The [equality theorem](#equality-in-exact-degree-four)
+classifies all minimizers in this exact-degree class.
 
 Each minimizing cubic misses the 81 translates of a single block.
 For each of the 16 exceptional labels there are exactly two optimal
@@ -209,15 +209,67 @@ minimizer is periodic.
    with `FiveWitness` proves the minimum. No native evaluation, external
    search or unverified enumeration is a premise.
 
+### Equality in exact degree four
+
+The formal statement is [FiveAffine.classification](https://github.com/mingulov/formal-research/blob/bb7a2cb939551d7679553b6ec0a4b0c61721f71f/FormalResearch/Discrete/FiveAffine.lean#L343),
+source commit `bb7a2cb939551d7679553b6ec0a4b0c61721f71f`. It builds on the
+[sharp minimum in #19](https://github.com/mingulov/formal-research/pull/19)
+at fbf13e5e6b3740b07ebd790afba6d4fc2b46bab7
+([successful checks](https://github.com/mingulov/formal-research/actions/runs/49906714003)).
+
+Let F be the explicit polynomial in `FiveWitness.witness` displayed
+above. For an **arbitrary** f : K → F₃ the following are equivalent:
+
+* f has exact additive degree four and misses 234 returns;
+* there are a ≠ 0 and w in K, a sign σ in {1,−1}, j in {0,1}, and
+  g : K → F₃ of additive degree at most three summing to zero on
+  **every** return, such that for all x in K
+
+      f(x) = σ F(((x+w) a)^(3^j)) + g(x).
+
+In the source, `reframe` applies translation, nonzero dilation and a
+choice of output sign. `model` chooses F or its pullback by cubing
+(`FiveField.cube`). `Invisible` includes both the degree condition and
+the universal vanishing condition. These parameters need not be unique.
+The result classifies checks up to adding such a g. In particular, it
+neither asserts that f itself is periodic nor counts distinct supports.
+
+1. The strict argument alone cannot handle equality. `FiveTangent`
+   shows that an aperiodic optimum would have a normalized common
+   radical vector and an axis with zero odd slopes and at most 36
+   misses. `FiveShear` recovers the remaining three trits of the leading
+   form by linear interpolation. Two plane tests show that a nonzero
+   leading part then costs at least 72 on that axis. Hence all sixteen
+   responses have a common nonzero period.
+2. The weaker plane screen at equality admits 16 additional codes.
+   `FiveAligned` checks the coupled constant minimization on both
+   groups of gradient pairs. The 54 remaining lanes have code 92 or
+   392, and each gradient pair is obtained by applying the two
+   Hessians to a common vector. Translating by its negative kills
+   both gradients, without changing the top probes. The remaining
+   centered calculation leaves four explicit response arrays.
+   `FiveOrbit.normal_form` proves the equivalence in the field model.
+3. `FiveAffine.realized` obtains all four arrays from the witness. Its
+   four packed function tables are verified pointwise before checking
+   the probes, gradients and origin entries. The first-coordinate
+   period follows from the mixed differences on a basis and first
+   differences at the origin. Inverting the changes of frame gives
+   `FiveAffine.response_orbit` for entire arrays, not only zero sets.
+   Subtracting the appropriate model gives an invisible term: every
+   return is accounted for up to permutation, and
+   `FiveQuartic.static_is_cubic` bounds its degree. Conversely such a
+   term preserves the loss, and the cubic gap excludes degree at
+   most three for the resulting check.
+
 ### Reproduction
 
-All 23 six-return modules use Lean 4.33.0 and only `Init` and one
-another. The ten additional modules were compiled from source and
-replayed with a fresh kernel, including the final target
-`FormalResearch.Discrete.FiveExact`. The combined named audit checked
-434 distinct declarations: 35 axiom-free, the rest using subsets of
-`propext`, `Classical.choice` and `Quot.sound`. Of these, 224 are new
-reports, ten axiom-free. This isolated check is not a priority claim
+All 28 six-return modules use Lean 4.33.0 and only `Init` and one
+another. The five classification modules were compiled from source
+and replayed with a fresh kernel, including the final target
+`FormalResearch.Discrete.FiveAffine`. The combined named audit checked
+498 distinct declarations: 36 axiom-free, the rest using subsets of
+`propext`, `Classical.choice` and `Quot.sound`. Of these, 64 are new
+reports, one axiom-free. This isolated check is not a priority claim
 or independent mathematical review. The draft's **Lean proof checks /
 verify** workflow separately reports the repository-wide build, fresh
 replay, axiom allowlist, named reports and import checks. The toolchain,
@@ -232,7 +284,8 @@ mkdir -p "$tmp/FormalResearch/Discrete"
 modules='FiveCycle FiveField FiveReturns FiveBlocks FiveDegree FiveGap FiveSpectrum
 FiveExtremes FiveHistogram FivePlane FiveQuarticSpan FiveQuartic FiveWitness
 FivePolar FiveIntersection FiveNarrow FiveFlat FivePencil FiveNormalize
-FiveSignal FiveScreen FiveLedger FiveExact'
+FiveSignal FiveScreen FiveLedger FiveExact
+FiveTangent FiveShear FiveAligned FiveOrbit FiveAffine'
 for m in $modules; do
   cp "FormalResearch/Discrete/$m.lean" "$tmp/FormalResearch/Discrete/"
   echo "import FormalResearch.Discrete.$m" >> "$tmp/Named.lean"
@@ -247,7 +300,7 @@ grep '^#print axioms FormalResearch[.]Discrete[.]Five' \
     lean -j1 -o "FormalResearch/Discrete/$m.olean" "FormalResearch/Discrete/$m.lean"
   done
   lean -j1 Named.lean
-  for m in FiveExtremes FiveHistogram FiveExact; do
+  for m in FiveExtremes FiveHistogram FiveAffine; do
     leanchecker --fresh --verbose "FormalResearch.Discrete.$m"
   done
 )

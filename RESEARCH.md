@@ -4135,3 +4135,130 @@ Twenty modules passed the pinned `lake build` (3,156 jobs),
 only propext, Classical.choice and Quot.sound), proof-token scan,
 `python3 -B scripts/check_imports.py` and
 `lake env leanchecker --fresh FormalResearch`. No priority claim.
+
+## Pointwise path budgets XXXVI: classifying two exceptional rows
+
+Continuation of [the single-incidence theorem](https://github.com/mingulov/formal-research/commit/521c263e2bb3422759baeb6eba659623c36a8e99).
+There is a strict base-two growth threshold even when the overlap
+consists of just one vertex. The general criterion accounts for
+overlaps of unbounded size.
+
+### Criterion and examples
+
+Consider any family of patterns with **at most two exceptional later
+rows**. As in Section III, a row is exceptional if it touches an
+earlier site occurring in at least two different rows. All other
+nonempty rows are disjoint reverse stars; their sizes and number are
+unrestricted. Isolates, edge repetitions, arbitrary finite priors,
+zero-mass atoms and arbitrary positive-density relations are allowed.
+
+If exceptional rows exist, write a≤b for their numbers of distinct
+earlier neighbours and t≥1 for the number shared. For 0<δ<1 put
+
+    x = δ^(1/t),    Q = 1/(2−x).
+
+[`overlap_iff`](FormalResearch/Discrete/FanOverlapFamily.lean):
+a single finite factor C works throughout the family **iff** there
+are constants 0<δ<1 and K≥1 such that for every such pair
+
+    (b/t) Q^(a−t) ≤ K.                                   (1)
+
+The constants do not depend on the pattern. The Lean definition
+[`overlapGauge`](FormalResearch/Discrete/FanOverlapPivot.lean)
+specifies the positive root and reciprocal by equations. The result
+applies in particular when t=a and the smaller row is nested in
+the larger one. There b/a must be bounded, and that suffices.
+
+* [`single_fork_iff`](FormalResearch/Discrete/FanOverlapOne.lean):
+  if in addition there is at most one branching earlier site, t=1
+  whenever relevant. The criterion becomes b≤K r^(a−1) for some
+  **fixed 1<r<2**.
+* [`hinge_iff`](FormalResearch/Discrete/FanOverlapHingeClass.lean)
+  realizes this as an actual one-incidence question. Take m private
+  earlier sites at one row and n at the other, plus one common site.
+  [Deleting just one incidence](FormalResearch/Discrete/FanOverlapHinge.lean)
+  restores factor 1. For n=f(m)≥m the factors before deletion are
+  uniformly bounded iff f(m)+1≤K r^m as above.
+* [`hinge_exponential`, `hinge_polynomial`](FormalResearch/Discrete/FanOverlapWindow.lean):
+  m=2k, n=3^k permits a fixed C. By contrast, for **every** fixed
+  natural d, m and n=⌊2^m/m^d⌋ defeat every fixed C for all sufficiently
+  large m. Dividing the critical exponential by a polynomial does
+  not suffice.
+
+### Three letters force the scale
+
+The [necessary bound](FormalResearch/Discrete/FanOverlapLower.lean)
+holds for any overlapping pair even if the rest of the pattern is
+arbitrary. For a feasible C≥1 take δ=1/(16C). Set the relation
+density P=Q. A high column has probability β=δ P^a and degree
+H=L+δ/t; the remaining low column has degree L=P−βδ/t.
+Use three earlier letters: low only, high only and shared, with
+masses 1−H, 1−L and L+H−1. The [probability checks](FormalResearch/Discrete/FanOverlapLetters.lean)
+include H≤1 and ((L+H−1)/P)^t≤3δ. For the latter, the base exceeds x
+by at most 2δ/t and the t-th power is t-Lipschitz on [0,1].
+
+Every fit has the smaller row high, the larger row low, or all
+t common sites shared. In the second case all b neighbours must
+accept low. The [three-event cover](FormalResearch/Discrete/FanOverlapTest.lean)
+and the cylinder constraints therefore yield
+
+    1 ≤ C [4δ + (1−δ² P^a/(tP))^b].
+
+Use (1−z)^b≤1/(1+bz) and P^t≥x^t=δ. This gives (1) with
+K=max(1,2C/δ³), independently of the ambient pattern.
+
+### Two sampling orders prove sufficiency
+
+Now let P be the actual relation density, set θ=δ/4 and let D(y)
+be the acceptance mass of column y. A width-j column is good when
+D(y)≥P(1−θ/j); let G_j denote these columns. For 1≤k≤j,
+
+    M(j,k) := E[1_{G_j} D^k] ≥ (θ k/j) P^k.
+
+Indeed the tangent at P has mean P^k; off G_j it is at most
+(1−θ k/j)P^k. This [truncated moment](FormalResearch/Discrete/FanOverlapMoment.lean)
+is needed at k=t as well as k=j.
+
+1. **P≤Q.** For t iid shared earlier sites X let F(X) be the mass
+   of columns in G_b accepting every site. Its mean is M(b,t),
+   at least (θ/K)P^a by (1). Tilt by F, discarding F<(θ/(2K))P^a.
+   This retains at least half the moment. Pinning k shared sites
+   leaves a mean at most M(b,t−k) (the same definition includes k=t).
+   By Bernoulli, P^k M(b,t−k)≤2 M(b,t). Next draw both columns
+   independently from the common good set. Each conditional pin
+   costs at most (2K/θ)P^(−a), which also suffices for width b.
+   See [`overlap_low_sampler`](FormalResearch/Discrete/FanOverlapLow.lean).
+2. **P≥Q.** Draw the columns first, independently restricted to G_a
+   and G_b. The moment bound guarantees mass at least θP^j in G_j.
+   Their common earlier neighbourhood has mass at least
+   P(x−2θ/t)≥Px(1−1/(2t)). Draw all t shared sites independently
+   there. Pinning any k≤t costs at most (2/δ)P^(−k).
+   See [`overlap_pair_price`](FormalResearch/Discrete/FanOverlapIntersect.lean)
+   and [`overlap_high_sampler`](FormalResearch/Discrete/FanOverlapHigh.lean).
+
+In both cases the two sets of private earlier sites are filled from
+the appropriate column neighbourhoods. Each private set costs at most
+2 beyond the path prices, again by Bernoulli.
+[`overlap_build`](FormalResearch/Discrete/FanOverlapBuild.lean)
+transfers the shared law to all pins simultaneously;
+[`overlap_upper`](FormalResearch/Discrete/FanOverlapUpper.lean)
+combines the regimes. A valid common factor is the maximum of
+1, 16(2K/θ)² and 8/(δθ²). These numerical constants need not be
+optimal. No sufficiency claim is made for more exceptional rows.
+
+### Checks and recovery
+
+`python3 -B scripts/check_overlap.py` directly forms each joint law
+and compares all positive cylinders for 13 shapes, 15 nonempty
+two-by-two tables and 25 prior pairs (skipping density zero).
+It checks 2,145 high-density and 1,898 low-density instances,
+403,557 positive cylinders, 196 ternary controls and a finite
+one-incidence obstruction to C=7 at m=4,096 and n=⌊2^m/m⁴⌋.
+The finite obstruction uses the reciprocal estimate, not a giant
+enumeration. No floating-point thresholds are used.
+
+Twenty-eight modules passed the pinned `lake build` (3,184 jobs),
+`lake env lean FormalResearch/Audit.lean` (2,413 named checks;
+only propext, Classical.choice and Quot.sound), proof-token scan,
+`python3 -B scripts/check_imports.py` and
+`lake env leanchecker --fresh FormalResearch`. No priority claim.
